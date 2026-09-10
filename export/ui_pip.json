@@ -1,0 +1,43 @@
+{ "frames": [
+   {
+    "filename": "ui_pip 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 8, "h": 8 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 8, "h": 8 },
+    "sourceSize": { "w": 8, "h": 8 },
+    "duration": 120
+   },
+   {
+    "filename": "ui_pip 1.aseprite",
+    "frame": { "x": 8, "y": 0, "w": 8, "h": 8 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 8, "h": 8 },
+    "sourceSize": { "w": 8, "h": 8 },
+    "duration": 120
+   },
+   {
+    "filename": "ui_pip 2.aseprite",
+    "frame": { "x": 16, "y": 0, "w": 8, "h": 8 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 8, "h": 8 },
+    "sourceSize": { "w": 8, "h": 8 },
+    "duration": 120
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.3-17-ge784f4dac-dev",
+  "image": "ui_pip.png",
+  "format": "RGBA8888",
+  "size": { "w": 24, "h": 8 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "empty", "from": 0, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "full", "from": 1, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "max", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

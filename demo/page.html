@@ -1,0 +1,20 @@
+<title>Meadow Survivors</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+  :root { --ground:#1a1c2c; --ink:#c0cbdc; --accent:#fee761; }
+  html, body { height:100%; margin:0; overflow:hidden; background: var(--ground); color: var(--ink); }
+  body { display:grid; place-items:center; font-family: system-ui, sans-serif; }
+  .stage { position:relative; line-height:0; }
+  canvas { display:block; image-rendering: pixelated; image-rendering: crisp-edges; background:#3e8948; touch-action:none; outline: none; }
+  #loading { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font: 10px "Press Start 2P", monospace; color: var(--accent); line-height:1; }
+  #loading[hidden] { display:none; }
+  #fs { position:fixed; top:10px; right:10px; z-index:2; width:34px; height:34px; border:0; border-radius:4px; cursor:pointer;
+        background: rgba(24,20,37,.75); color: var(--ink); font: 8px/1 "Press Start 2P", monospace; opacity:.55; transition: opacity .2s; }
+  #fs:hover, #fs:focus-visible { opacity:1; outline: 2px solid var(--accent); }
+  body.idle #fs { opacity:0; pointer-events:none; }
+  @media (display-mode: fullscreen) { #fs { display:none; } }
+</style>
+<div class="stage"><canvas id="game" tabindex="0" aria-label="Meadow Survivors game"></canvas><div id="loading">LOADING...</div></div>
+<button id="fs" title="Fullscreen (F)" aria-label="Toggle fullscreen">[ ]</button>
+<!--ASSETS-->
+<!--GAME-->

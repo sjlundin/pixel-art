@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.log
+scratch/*.png
+.claude/settings.local.json

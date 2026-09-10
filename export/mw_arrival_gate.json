@@ -1,0 +1,33 @@
+{ "frames": [
+   {
+    "filename": "mw_arrival_gate 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 144, "h": 112 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 144, "h": 112 },
+    "sourceSize": { "w": 144, "h": 112 },
+    "duration": 1000
+   },
+   {
+    "filename": "mw_arrival_gate 1.aseprite",
+    "frame": { "x": 144, "y": 0, "w": 144, "h": 112 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 144, "h": 112 },
+    "sourceSize": { "w": 144, "h": 112 },
+    "duration": 1000
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.3-17-ge784f4dac-dev",
+  "image": "mw_arrival_gate.png",
+  "format": "RGBA8888",
+  "size": { "w": 288, "h": 112 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "open", "from": 0, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "shut", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

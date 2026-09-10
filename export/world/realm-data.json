@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "name": "The Lumenwild",
+  "coordinateSpace": {
+    "width": 1000,
+    "height": 1000,
+    "purpose": "visual-atlas"
+  },
+  "regions": [
+    {
+      "id": "meadow",
+      "name": "Willow Meadows",
+      "short": "Meadow",
+      "icon": "❀",
+      "tier": 1,
+      "x": 505,
+      "y": 696,
+      "focus": [
+        500,
+        805
+      ],
+      "color": "#c0d77a",
+      "landmark": "Kingshill",
+      "description": "Petals drift over the old king’s hill. Beyond the orchards, a pale causeway disappears into blue water.",
+      "objective": "Wake King Shroomp at Kingshill. Choose home or the roads beyond.",
+      "needs": [],
+      "reward": "Violet; routes to the woods and marsh.",
+      "terrain": "Broad forgiving meadow loops, orchard edges and a clear hilltop arena.",
+      "life": "Blossom petals, bees, ducks, windmill sails and lanterns."
+    },
+    {
+      "id": "woods",
+      "name": "Whispering Woods",
+      "short": "Woods",
+      "icon": "♧",
+      "tier": 2,
+      "x": 173,
+      "y": 765,
+      "focus": [
+        185,
+        800
+      ],
+      "color": "#85b89b",
+      "landmark": "The Hollow Oak",
+      "description": "An ancient oak keeps a little pink light beneath its roots. The woodcutter has left a lantern burning.",
+      "objective": "Wake the Hollow Oak. Light three beacons to open the root vault.",
+      "needs": [
+        "meadow"
+      ],
+      "reward": "The lych gate to Haunted Hollow.",
+      "terrain": "Looping forest clearings with generous exits; roots shape enemy approaches.",
+      "life": "Fireflies, spore drifts, glowing caps and a timber camp."
+    },
+    {
+      "id": "marsh",
+      "name": "Reedmarsh",
+      "short": "Marsh",
+      "icon": "≋",
+      "tier": 2,
+      "x": 840,
+      "y": 813,
+      "focus": [
+        820,
+        825
+      ],
+      "color": "#8acac0",
+      "landmark": "Sunken Chapel",
+      "description": "The chapel bells are under water now. Follow the lanterns across the reeds; something still answers.",
+      "objective": "Silence the Marsh Hag at the chapel. Restore the canyon route.",
+      "needs": [
+        "meadow"
+      ],
+      "reward": "The canyon into Scorched Dunes.",
+      "terrain": "Large islands connected by broad boardwalk loops; no single-exit combat pockets.",
+      "life": "Reeds, lily pads, dragonflies, tiny ripples and warm fishing huts."
+    },
+    {
+      "id": "hollow",
+      "name": "Haunted Hollow",
+      "short": "Hollow",
+      "icon": "♱",
+      "tier": 3,
+      "x": 155,
+      "y": 484,
+      "focus": [
+        175,
+        470
+      ],
+      "color": "#b4aad0",
+      "landmark": "The Mausoleum",
+      "description": "Violet lights wander among crooked stones. A broken courtyard waits behind the old iron gate.",
+      "objective": "Banish Grand Spook and chart the northern pass.",
+      "needs": [
+        "woods"
+      ],
+      "reward": "Fern; the Frozen Crown pass; half of the lake seal.",
+      "terrain": "Grave rows create readable lanes around an open mausoleum court.",
+      "life": "Wisps, fallen leaves, candlelight and weathered memorials."
+    },
+    {
+      "id": "dunes",
+      "name": "Scorched Dunes",
+      "short": "Dunes",
+      "icon": "☼",
+      "tier": 3,
+      "x": 848,
+      "y": 488,
+      "focus": [
+        835,
+        490
+      ],
+      "color": "#e3c18b",
+      "landmark": "Sandstone Temple",
+      "description": "Four pillars hold the last shade of a lost kingdom. Below them, the oasis shines like a promise.",
+      "objective": "Break the Bone Knight at the temple.",
+      "needs": [
+        "marsh"
+      ],
+      "reward": "A future frost hero; Ember Peaks; half of the lake seal.",
+      "terrain": "Open sand arenas, flanking ridges and a sheltered oasis circuit.",
+      "life": "Sand motes, palms, cool water and half-buried relics."
+    },
+    {
+      "id": "lake",
+      "name": "Lake Lumen",
+      "short": "Lumen",
+      "icon": "✧",
+      "tier": 4,
+      "x": 510,
+      "y": 470,
+      "focus": [
+        510,
+        475
+      ],
+      "color": "#93dbe0",
+      "landmark": "Sunken Cathedral",
+      "description": "Every stream remembers this place. Cross the causeway to a cathedral full of sky and borrowed light.",
+      "objective": "Clear Hollow and Dunes to restore the span. Face the Drowned Bishop.",
+      "needs": [
+        "hollow",
+        "dunes"
+      ],
+      "reward": "The crown seal for the Citadel’s final keep.",
+      "terrain": "Broad causeway approaches and a large island courtyard for circling.",
+      "life": "Waterfalls, white birds, drifting light and glints on deep water."
+    },
+    {
+      "id": "frost",
+      "name": "Frozen Crown",
+      "short": "Frost",
+      "icon": "❄",
+      "tier": 5,
+      "x": 160,
+      "y": 180,
+      "focus": [
+        180,
+        180
+      ],
+      "color": "#c2e6ee",
+      "landmark": "Summit Shrine",
+      "description": "The lake has held its breath for a hundred winters. Above the firs, three crowns wait in the snow.",
+      "objective": "Defeat the three crowns at the summit stone.",
+      "needs": [
+        "hollow"
+      ],
+      "reward": "The western plateau pass.",
+      "terrain": "Wide ice arena with safe snow shoulders and clearly marked passes.",
+      "life": "Slow snowfall, chimney smoke, crystals and frosted firs."
+    },
+    {
+      "id": "ember",
+      "name": "Ember Peaks",
+      "short": "Ember",
+      "icon": "♨",
+      "tier": 5,
+      "x": 840,
+      "y": 175,
+      "focus": [
+        815,
+        180
+      ],
+      "color": "#e7a080",
+      "landmark": "The Cinder Crater",
+      "description": "The mountain has a heartbeat. Old roads climb between rivers of fire toward a shattered temple.",
+      "objective": "Quench the Cinder Wyrm and open the eastern pass.",
+      "needs": [
+        "dunes"
+      ],
+      "reward": "The eastern plateau pass.",
+      "terrain": "Broad basalt terraces; lava belongs at the edges, not beneath enemy telegraphs.",
+      "life": "Ember drift, lava pulses, ash and distant campfires."
+    },
+    {
+      "id": "citadel",
+      "name": "Ruined Citadel",
+      "short": "Citadel",
+      "icon": "♜",
+      "tier": 6,
+      "x": 500,
+      "y": 170,
+      "focus": [
+        500,
+        170
+      ],
+      "color": "#cdc9b1",
+      "landmark": "The Last Court",
+      "description": "Roots have found the throne. Every road, every risk, every small victory has been bringing you here.",
+      "objective": "Reach the plateau through Frost or Ember. Bring the Cathedral seal to face the Hollow King.",
+      "needs": [
+        "lake"
+      ],
+      "anyOf": [
+        "frost",
+        "ember"
+      ],
+      "reward": "The final crown — and the journey home.",
+      "terrain": "A monumental open final arena, courtyard loops and distinct approach stairs.",
+      "life": "Torn banners, high birds, vines and the spring that feeds the realm."
+    }
+  ],
+  "gates": [
+    {
+      "from": "meadow",
+      "to": "woods",
+      "name": "Fallen oak",
+      "via": [
+        335,
+        820
+      ]
+    },
+    {
+      "from": "meadow",
+      "to": "marsh",
+      "name": "Reed Bridge",
+      "via": [
+        660,
+        830
+      ]
+    },
+    {
+      "from": "woods",
+      "to": "hollow",
+      "name": "Lych gate",
+      "via": [
+        160,
+        635
+      ]
+    },
+    {
+      "from": "marsh",
+      "to": "dunes",
+      "name": "Canyon rockfall",
+      "via": [
+        820,
+        650
+      ]
+    },
+    {
+      "from": "hollow",
+      "to": "frost",
+      "name": "Icebound pass",
+      "via": [
+        180,
+        320
+      ]
+    },
+    {
+      "from": "dunes",
+      "to": "ember",
+      "name": "Basalt pass",
+      "via": [
+        850,
+        320
+      ]
+    },
+    {
+      "from": "meadow",
+      "to": "lake",
+      "name": "Broken causeway",
+      "needs": [
+        "hollow",
+        "dunes"
+      ],
+      "via": [
+        510,
+        650
+      ]
+    },
+    {
+      "from": "frost",
+      "to": "citadel",
+      "name": "Western crown gate",
+      "via": [
+        330,
+        190
+      ]
+    },
+    {
+      "from": "ember",
+      "to": "citadel",
+      "name": "Eastern crown gate",
+      "via": [
+        665,
+        190
+      ]
+    },
+    {
+      "from": "lake",
+      "to": "citadel",
+      "name": "Crown-sealed keep",
+      "needs": [
+        "lake"
+      ],
+      "via": [
+        505,
+        320
+      ]
+    }
+  ],
+  "progression": {
+    "initialWeaponSlots": 3,
+    "upgradedWeaponSlots": 4,
+    "rerolls": "Permanent shrine progression; limited charges per run.",
+    "combinations": "Plan synergies in the existing evolution and resonance systems.",
+    "riskWarning": "If you die, you lose everything unbanked from this run.",
+    "implementation": "Design intent. This atlas does not alter the existing playable game."
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lumenwild — Meadow Survivors</title>
+<link rel="stylesheet" href="world.css">
+</head>
+<body>
+<header><a class="brand" href="../../demo/index.html" title="Open the existing survivor game"><span class="sigil">✧</span><span>MEADOW SURVIVORS<small>WORLD ATLAS · VOLUME I</small></span></a><div class="header-note">A little light. A very large world.</div><button id="overview">↗ Whole realm</button></header>
+<main>
+<aside>
+<div class="eyebrow">BEYOND THE VILLAGE GATE</div>
+<h1>The<br><em>Lumenwild.</em></h1>
+<p class="intro">Follow the river. Wake the old stones.<br>Come home with a story.</p>
+<div class="divider"></div>
+<div class="section-label">YOUR NEXT HORIZON <span id="region-index">01 / 09</span></div>
+<nav id="region-list" aria-label="Regions"></nav>
+<section id="region-detail" aria-live="polite"></section>
+<div class="field-note"><span>✦ FIELD NOTE</span><p>Clear a region, then return home to bank your haul — or press on. Death costs everything unbanked from that run.</p></div>
+<footer>Visual world study · progression shown as a preview.<br><a href="README.md">Source & build notes ↗</a></footer>
+</aside>
+<section class="map-panel" aria-label="Interactive world atlas">
+<div class="map-top"><div><span class="live-dot"></span> NINE LANDS. ONE JOURNEY.</div><span id="mode-caption">The entire world, waiting.</span></div>
+<div id="viewport" tabindex="0" role="application" aria-label="World map. Drag to pan, scroll or plus and minus to zoom, arrow keys to pan, Home to fit.">
+<div id="scene"><img id="world-image" src="../../export/world/lumenwild.png" alt="An original pixel art realm with a welcoming meadow, ancient woodland, marsh, haunted hollow, sapphire lake and cathedral, desert, snowy mountains, volcano and ruined citadel." draggable="false"><svg id="routes" viewBox="0 0 1000 1000" aria-hidden="true"></svg><div id="pins"></div><canvas id="ambient" width="1000" height="1000" aria-hidden="true"></canvas></div>
+<div class="compass" aria-hidden="true">N<br><b>✧</b></div>
+<div id="loading">Unfolding the realm…</div>
+<div class="map-caption"><span>THE LUMENWILD</span><small>From the first footstep to the last crown</small></div>
+</div>
+<div class="toolbar"><div class="toggles"><button id="labels" aria-pressed="true">Landmarks</button><button id="route-toggle" aria-pressed="false">Routes</button><button id="first-run" aria-pressed="false">First arrival</button><button id="life" aria-pressed="true">Life</button></div><div class="zoom"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-value">100%</output><button id="zoom-in" aria-label="Zoom in">+</button></div></div>
+<div class="map-bottom"><span>DRAG TO EXPLORE <i>·</i> SCROLL TO LOOK CLOSER <i>·</i> SELECT A LANDMARK</span><span>ART DIRECTION / 001</span></div>
+</section>
+</main>
+<script src="realm-data.js"></script><script src="world.js"></script>
+</body></html>

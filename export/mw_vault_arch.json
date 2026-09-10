@@ -1,0 +1,33 @@
+{ "frames": [
+   {
+    "filename": "mw_vault_arch 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 96, "h": 112 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 112 },
+    "sourceSize": { "w": 96, "h": 112 },
+    "duration": 1000
+   },
+   {
+    "filename": "mw_vault_arch 1.aseprite",
+    "frame": { "x": 96, "y": 0, "w": 96, "h": 112 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 96, "h": 112 },
+    "sourceSize": { "w": 96, "h": 112 },
+    "duration": 1000
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.3-17-ge784f4dac-dev",
+  "image": "mw_vault_arch.png",
+  "format": "RGBA8888",
+  "size": { "w": 192, "h": 112 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "closed", "from": 0, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "open", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

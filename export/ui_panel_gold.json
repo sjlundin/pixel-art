@@ -1,0 +1,33 @@
+{ "frames": [
+   {
+    "filename": "ui_panel_gold 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 24, "h": 24 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 24, "h": 24 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 120
+   },
+   {
+    "filename": "ui_panel_gold 1.aseprite",
+    "frame": { "x": 24, "y": 0, "w": 24, "h": 24 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 24, "h": 24 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 120
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.3-17-ge784f4dac-dev",
+  "image": "ui_panel_gold.png",
+  "format": "RGBA8888",
+  "size": { "w": 48, "h": 24 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "gold", "from": 0, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "wood", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}
