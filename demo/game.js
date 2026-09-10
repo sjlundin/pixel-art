@@ -191,8 +191,9 @@ function elemMul(type, elem) { const d = ETYPES[type]; return d.weak && d.weak.i
 const L = (a, b, c, d, e) => [a, b, c, d, e];
 // Weapons. `locked` ones join the pool once bought at the library; `hero` ones are that hero's exclusive
 // and join the pool at mastery rank 1 (a stage cleared with that hero). `elem` defaults to steel.
+// `melee` weapons knock a beast out of a telegraphed attack when they hit (see interruptEnemy).
 const WEAPONS = {
-  slash: { name: 'Star Sword', desc: 'Swing at what is in front of you', icon: 'slash', cd: L(750, 680, 610, 540, 440), dmg: L(4, 5, 6, 8, 10) },
+  slash: { name: 'Star Sword', desc: 'Sweep a sword at the nearest foe', upgrades: ['Sweep a sword at the nearest foe', 'Faster cuts leave a bright silver trail', 'A wider sweep with a sharp cyan edge', 'Follow each swing with a returning cut', 'Golden sparks trace your strongest cuts'], icon: 'slash', cd: L(750, 680, 610, 540, 440), dmg: L(4, 5, 6, 8, 10), melee: true },
   fireball: { name: 'Fireball', desc: 'Shoots the nearest enemy', icon: 'fireball', cd: L(1300, 1150, 1000, 900, 700), dmg: L(4, 5, 6, 8, 10), count: L(1, 1, 2, 2, 3), elem: 'fire' },
   boomerang: { name: 'Boomerang', desc: 'Flies out and comes back', icon: 'boomerang', cd: L(1900, 1700, 1500, 1300, 1000), dmg: L(3, 4, 5, 6, 8), count: L(1, 1, 2, 2, 3) },
   star: { name: 'Super Star', desc: 'Stars orbit around you', icon: 'star', cd: L(0, 0, 0, 0, 0), dmg: L(2, 2, 3, 3, 4), count: L(1, 2, 3, 4, 5), elem: 'holy' },
@@ -202,7 +203,7 @@ const WEAPONS = {
   orb: { name: 'Magic Orb', desc: 'Homing orbs of light', icon: 'orb', cd: L(1200, 1050, 950, 800, 600), dmg: L(2, 3, 3, 4, 5), count: L(1, 1, 2, 2, 3), locked: true, elem: 'holy' },
   holy_book: { name: 'Holy Book', desc: 'Wide orbit that shoves crowds back', icon: 'holy_book', cd: L(0, 0, 0, 0, 0), dmg: L(3, 4, 5, 6, 8), count: L(1, 1, 2, 2, 3), locked: true, elem: 'holy' },
   hammer: { name: 'Sky Hammer', desc: 'Flies straight, hits like a wall', icon: 'hammer', cd: L(1800, 1600, 1400, 1200, 950), dmg: L(8, 10, 12, 15, 20), count: L(1, 1, 2, 2, 3), hero: 'pip' },
-  whip: { name: 'Vine Whip', desc: 'A long lash out to the side', icon: 'whip', cd: L(900, 800, 720, 640, 520), dmg: L(5, 6, 8, 10, 13), hero: 'fern' },
+  whip: { name: 'Vine Whip', desc: 'A long lash out to the side', icon: 'whip', cd: L(900, 800, 720, 640, 520), dmg: L(5, 6, 8, 10, 13), hero: 'fern', melee: true },
   ice_shard: { name: 'Ice Shard', desc: 'Pierces and slows what it hits', icon: 'ice_shard', cd: L(1100, 1000, 900, 800, 650), dmg: L(3, 4, 5, 6, 8), count: L(1, 2, 2, 3, 4), hero: 'violet', elem: 'frost' },
 };
 // Passives. The first four use pickup sprites as icons; the rest reuse the shrine's 8x8 stat glyphs (`stat`).
@@ -215,7 +216,7 @@ const PASSIVES = {
   might: { name: 'Whetstone', desc: '+12% weapon damage', stat: 'might' },
   area: { name: 'Candle', desc: '+12% weapon size', stat: 'area' },
   cooldown: { name: 'Hourglass', desc: '-8% weapon cooldown', stat: 'cooldown' },
-  amount: { name: 'Duplicator', desc: '+1 projectile', stat: 'amount', max: 2 },
+  amount: { name: 'Duplicator', desc: '+1 projectile', stat: 'amount', max: 2, vault: true },   // vault treasure: never on a level-up card, always in the vault chest
   haste: { name: 'Wing Boots', desc: '+8% move speed', stat: 'haste' },
   luck: { name: 'Clover', desc: 'Beasts drop more', stat: 'luck' },
 };
@@ -224,7 +225,7 @@ const MAX_PASSIVE_LV = 3, MAX_PASSIVES = 4, BASE_WEAPON_SLOTS = 3;   // a 4th we
 // something much bigger. Numbers are multipliers on the Lv 5 stats; flags are picked up by the weapon code.
 // This is the first tier of "combinations that scale hard"; see docs/GAME_DESIGN.md section 6 for the plan.
 const EVOS = {
-  slash: { name: 'Comet Blade', desc: 'Three swings, one of them huge', with: 'might', dmg: 1.6, area: 1.2 },
+  slash: { name: 'Star Sword', desc: 'Mastered cuts with a golden edge', with: 'might', dmg: 1.6, area: 1.2 },
   fireball: { name: 'Inferno', desc: 'Fireballs pierce and explode on hit', with: 'area', dmg: 1.3, boom: 26 },
   boomerang: { name: 'Gale Rangs', desc: 'More rangs that fly far longer', with: 'amount', dmg: 1.4, count: 2, life: 9 },
   star: { name: 'Nova Ring', desc: 'A wide, fast ring of stars', with: 'cooldown', dmg: 1.5, count: 3, radius: 1.3, spin: 1.7 },
@@ -275,7 +276,7 @@ const SOLID_CH = new Set('XMhFw#');
 const GRASSY = new Set("G,'o"), PATHY = new Set('p'), COBBLE = new Set('cq'), WATERY = new Set('w~=');
 const CANOPY = new Set('F'), HEDGE = new Set('h'), CLIFFY = new Set('XM#'), MOUNTAIN = new Set('#'), CROP = new Set('fd');
 const FACE_H = 2;            // a raised mass shows two courses of face on its south side
-const TSHEETS = ['mw_tiles', 'mw_tiles_village', 'mw_tiles_pond', 'mw_tiles_cliff', 'tiles_canopy', 'mw_tiles_farm', 'mw_tiles_stair', 'mw_tiles_desert', 'mw_water', 'mw_ground'];
+const TSHEETS = ['mw_tiles', 'mw_tiles_village', 'mw_tiles_pond', 'mw_tiles_cliff', 'tiles_canopy', 'mw_tiles_farm', 'mw_tiles_stair', 'mw_tiles_desert', 'mw_water', 'mw_ground', 'zen_gravel', 'zen_path'];
 const TS_WATER = 8;          // the animated one: its frame is looked up every draw
 function tframe(name, anim) { const s = sheets[name]; return s.anim(anim).from; }
 
@@ -321,6 +322,11 @@ const COBBLE_MINE = U(COBBLE, U(CLIFFY, new Set('S')));
 const ROCK_MINE = new Set('Rp=');
 // returns [sheetIndex, frame] for one tile
 function groundTile(ch, get, x, y) {
+  if(x>58 && x<118 && y>=23 && y<42) {
+    if(ch==='s') return [10,0];
+    if(ch==='p') return [11,Math.floor(hash(x,y,711)*4)];
+    if(ch==='q') return [9,tframe('mw_ground','paving')];
+  }
   if (ch === '=' && x>=147 && x<=161 && y>=69 && y<=75) return [9,tframe('mw_ground','paving')];
   if (ch === 'F') return [9,tframe('mw_ground','forest')];
   if (GRASSY.has(ch)) return [9,tframe('mw_ground','grass'+Math.floor(hash(x,y,5)*4))];
@@ -411,7 +417,7 @@ const PROPS = {
   smithy: { s: 'smithy', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_brann', who: 'BRANN', menu: 'shop', shop: 'smithy', title: 'THE SMITHY', line: 'Tempered steel for your next run. It will not last past one, mind.' },
   tavern: { s: 'tavern', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_marta', who: 'MARTA', menu: 'records', title: 'THE TAVERN', line: 'Sit down, hero. Every death is a story here, and the realm loves a story.' },
   apothecary: { s: 'apothecary', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_morrel', who: 'MORREL', menu: 'shop', shop: 'apothecary', title: 'THE APOTHECARY', line: 'Brews and tonics! One dose lasts one run. Do not drink two.' },
-  library: { s: 'library', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_elwin', who: 'ELWIN', menu: 'unlocks', title: 'THE LIBRARY', line: 'Knowledge costs acorns. Everything worth knowing does.' },
+  library: { s: 'library', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_elwin', who: 'ELWIN THE WIZARD', menu: 'unlocks', title: 'MOONLEAF SPELL PAVILION', line: 'Thunder, enchanted orbs and ancient spellbooks. Bring acorns, apprentice, and I will teach you their magic.' },
   shrine: { s: 'mw_village_shrine', a: 'idle', anchor: 'base', shadow: 0, solid: [3, 2], npc: 'npc_sera', who: 'SERA', menu: 'shrine', title: 'SHRINE OF THE MEADOW', line: 'Offer acorns and grow stronger. The meadow deepens each blessing only for those who have charted its regions.' },
   market_stall: { s: 'market_stall', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 1], npc: 'npc_ollo', who: 'OLLO', menu: 'talk', title: 'THE MARKET STALL', line: 'Acorns fall from beasts, from coins, from every minute you last and from every quest you finish. Bring me stories.' },
   castle_wall: { s: 'castle_wall', a: 'plain', anchor: 'base', shadow: 0 },
@@ -424,6 +430,25 @@ const PROPS = {
     title: 'SET OUT', line: 'South lies Willow Meadows. Once you have lit a camp or cleared the stones you may start from there instead.' },
   waterfall: { s: 'waterfall', a: 'flow', anchor: 'base', shadow: 0 },
 };
+// Keep service IDs and save data stable while giving each place its own architecture.
+const GARDEN_BUILDINGS={hero_hall:'dojo',smithy:'forge',tavern:'tea_house',apothecary:'herbs',library:'wizard_house',market_stall:'market'};
+for(const [name,art] of Object.entries(GARDEN_BUILDINGS)) Object.assign(PROPS[name],{s:'zen_'+art,a:'idle',solid:[name==='hero_hall'||name==='tavern'?5:3,2]});
+for(const d of Object.values(PROPS)) if(d.npc) d.npc=d.npc.replace('npc_','garden_');
+Object.assign(PROPS.hero_hall,{title:'THE GARDEN DOJO',who:'GRETA THE CAPTAIN'});
+Object.assign(PROPS.smithy,{who:'BRANN THE SMITH',line:'Blades and supplies for your next run. My axe and bomb blueprints unlock weapons permanently.'});
+Object.assign(PROPS.tavern,{title:'MAPLE TEA HOUSE',who:'MARTA THE HOST'});
+Object.assign(PROPS.apothecary,{who:'MORREL THE ALCHEMIST'});
+for(const name of ['lantern','bridge_deck','bridge_rail','torii','pine','maple','cherry','bamboo','stone','koi']) {
+  PROPS['zen_'+name]={s:'zen_'+name,a:'idle',anchor:name==='koi'?'tile':'base',shadow:0};
+  if(['pine','maple','cherry','bamboo','stone'].includes(name)) PROPS['zen_'+name].solid=[1,1];
+  if(name==='bridge_rail') PROPS['zen_'+name].solid=[7,1];
+}
+PROPS.zen_foot={s:'zen_stone',a:'idle',anchor:'base',shadow:0,solid:[1,1],hidden:true};
+const GARDEN_SERVICES={hero_hall:['heroes','HEROES'],smithy:['forge','WEAPONS & SUPPLIES'],tavern:['tea','TEA HOUSE & RECORDS'],apothecary:['herbs','POTIONS'],library:['spells','SPELLS'],shrine:['blessings','BLESSINGS'],market_stall:['market','MARKET']};
+for(const [building,[symbol,label]] of Object.entries(GARDEN_SERVICES)) {
+  PROPS[building].service=label;
+  PROPS['zen_sign_'+symbol]={s:'zen_service_sign',a:symbol,anchor:'base',shadow:0};
+}
 const MINI_COL = {
   G: '#63c74d', ',': '#7bd15b', "'": '#3e8948', o: '#8ccd78', p: '#e4a672', c: '#8b9bb4',
   q: '#c0cbdc', S: '#c0cbdc', w: '#124e89', '~': '#0099db', '=': '#b86f50', X: '#5a6988',
@@ -457,11 +482,12 @@ function buildWorld(key) {
     if (!d) continue;
     if (['oak','oak2','blossom','_canopy'].includes(name)) d={...d,s:'mw_canopy',a:name==='blossom'?'blossom':name==='_canopy'&&hash(Math.floor(px/8),Math.floor(py/8),32)<.72?'shade':'oak'};
     if (name==='gate' && px===src.objects?.gate_west?.x && py===src.objects?.gate_west?.y) d={...d,s:'mw_fallen_oak_gate'};
-    const homes={house:0,hero_hall:1,smithy:2,tavern:0,apothecary:3,library:1,barn:2};
+    const homes={house:0,barn:2};
     if (Object.hasOwn(homes,name)) d={...d,s:'mw_houses',a:'house'+homes[name],solid:[3,2]};
     const p = { x: px * TS + 8, y: py * TS + 8, tx: px, ty: py, name, d, t: rnd(0, 1000) };
     p.sy = d.anchor === 'base' ? py * TS + 16 : py * TS + 10;
-    if(name==='stone_rail'||name==='timber_rail')p.sy-=8; // Sort against the railing foot, so deck-side actors stay in front.
+    if(name==='stone_rail'||name==='timber_rail'||name==='zen_bridge_rail')p.sy-=8; // Sort against the railing foot, so deck-side actors stay in front.
+    if(name==='zen_bridge_deck')p.sy-=1000; // The walking surface is always under actors.
     if(name==='_canopy'){p.x+=Math.floor(hash(px,py,56)*11)-5;p.visualY=Math.floor(hash(px,py,57)*7)-3;}
     M.props.push(p);
     if (d.solid) for (let dy = 0; dy < d.solid[1]; dy++) for (let dx = 0; dx < d.solid[0]; dx++) {
@@ -483,6 +509,7 @@ function buildWorld(key) {
     }
   }
   M.props.sort((a, b) => a.sy - b.sy);
+  M.foliage=M.props.filter(p=>['zen_maple','zen_cherry','zen_pine','zen_bamboo','blossom'].includes(p.name));
   // the way out of the ward: the two named gates carry what lies beyond them
   for (const gkey of ['gate_west', 'gate_east']) {
     const o = M.objects[gkey];
@@ -576,6 +603,7 @@ const HEROES = {
     unlock: { text: 'CLEAR THE HAUNTED HOLLOW', test: () => regionClears('hollow') > 0 } },
 };
 const HERO_ORDER = ['pip', 'violet', 'fern'];
+for(const k of HERO_ORDER) HEROES[k].sheet='garden_'+k;
 // placeholder for the hero who arrives with the fifth region (see docs/GAME_DESIGN.md section 9)
 const FUTURE_HERO = { name: '???', blurb: 'A HERO OF THE SKY ISLES', hint: 'ARRIVES WITH THE FIFTH REGION' };
 const MASTERY = ['EXCLUSIVE WEAPON JOINS THE POOL', 'HERO PERK', 'STARTING WEAPON BEGINS AT LV 2', 'STRONGER PASSIVE'];
@@ -594,8 +622,8 @@ const SHOPS = {   // one-run boosts; META.boosts[key] = count, consumed in newGa
 };
 const UNLOCKS = [   // library: weapons for the shared pool. `req` = regions charted
   { key: 'lightning', name: 'Thunder', desc: 'Adds Thunder to the power pool', cost: 40, weapon: 'lightning' },
-  { key: 'axe', name: 'Battle Axe', desc: 'Adds the Axe to the power pool', cost: 40, weapon: 'axe' },
-  { key: 'bomb', name: 'Bob-Bomb', desc: 'Adds Bombs to the power pool', cost: 55, weapon: 'bomb' },
+  { key: 'axe', name: 'Battle Axe', desc: 'Permanently unlocks the Battle Axe', cost: 40, weapon: 'axe', vendor: 'smithy' },
+  { key: 'bomb', name: 'Bob-Bomb', desc: 'Permanently unlocks Bombs', cost: 55, weapon: 'bomb', vendor: 'smithy' },
   { key: 'orb', name: 'Magic Orb', desc: 'Adds Orbs to the power pool', cost: 55, weapon: 'orb' },
   { key: 'holy_book', name: 'Holy Book', desc: 'Adds the Book to the power pool', cost: 70, weapon: 'holy_book', req: 2 },
 ];
@@ -675,7 +703,7 @@ function newGame(spawnKey) {
 // where a sortie can start. The Ward is always open; a camp opens the moment it is lit, and stays
 // open even if that run is lost; a waystone opens once its region has been cleared and carried home.
 function spawnPoints() {
-  const M = G ? G.map : null, out = [{ key: 'ward', name: 'THE OUTER WARD', desc: 'Safe ground. Full quest clock.', open: true }];
+  const M = G ? G.map : null, out = [{ key: 'ward', name: 'THE MAPLE GARDEN', desc: 'Safe ground. Full quest clock.', open: true }];
   out.push({ key: 'camp', name: 'THE FORD CAMP', desc: 'East, by the river. Straight into the field.', open: !!META.camps.ford });
   out.push({ key: 'stone', name: 'KINGSHILL WAYSTONE', desc: 'The stones themselves. The boss wakes at once.', open: regionClears('meadow') > 0 });
   return out;
@@ -772,6 +800,7 @@ function returnToWard() {
 const keys = {};
 let touch = null;
 addEventListener('keydown', e => {
+  if(HUB.menu && ['Enter','Escape','Backspace'].includes(e.key))e.preventDefault();
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault();
   keys[e.key.toLowerCase()] = true; audioInit();
   if (!e.repeat && !DBG && e.key.toLowerCase() === 'f') { toggleFullscreen(); return; }
@@ -832,8 +861,8 @@ function onPress(k) {
   else if (DBG && lk === 'b') G.bot = G.bot ? null : { goAt: 200 };
 }
 function choiceAt(p) { for (let i = 0; i < 3; i++) if (inRect(p, choiceRect(i))) return i; return -1; }
-function choiceRect(i) { return { x: W / 2 - 150, y: 58 + i * 52, w: 300, h: 46 }; }
-function rerollRect() { return { x: W / 2 - 60, y: H - 44, w: 120, h: 18 }; }
+function choiceRect(i) { return { x: 30, y: 53 + i * 58, w: 420, h: 54 }; }
+function rerollRect() { return { x: 155, y: 234, w: 170, h: 19 }; }
 function choiceBtnRect(i) { return { x: W / 2 - 200 + i * 210, y: 168, w: 190, h: 40 }; }
 function choiceBtnAt(p) { for (let i = 0; i < 2; i++) if (inRect(p, choiceBtnRect(i))) return i; return -1; }
 
@@ -852,6 +881,7 @@ function rollChoices(vault) {
     const d = PASSIVES[k], lv = G.passives[k] || 0;
     if (k === 'potion') { if (G.player.hp >= G.player.maxHp) continue; }
     else { if (lv >= (d.max || MAX_PASSIVE_LV)) continue; if (lv === 0 && ownedP.length >= MAX_PASSIVES) continue; }
+    if (d.vault) { if (vault && out.length < 3) out.push({ type: 'passive', key: k, lv }); continue; }   // vault treasure: guaranteed there, offered nowhere else
     opts.push({ type: 'passive', key: k, lv, w: 1 });
   }
   while (out.length < 3 && opts.length) {
@@ -998,6 +1028,18 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, elem = 'steel', quiet = false) {
   }
   if (e.hp <= 0) killEnemy(e);
 }
+// A melee hit knocks a beast out of whatever it was about to do: the spiny's wind-up or roll
+// (it stands stunned, then winds up again), the storm cloud's bolt telegraph, any wind-up or rush.
+// Bosses are too big to stagger. Returns whether an attack was actually cut short.
+function interruptEnemy(e) {
+  if (e.dead || e.boss) return false;
+  const d = ETYPES[e.type];
+  let cut = false;
+  if (d.charger && (e.aim || e.charge > 0.8)) { e.aim = null; e.vx = e.vy = 0; e.charge = 1.1; cut = true; }
+  if (e.tele > 0) { e.tele = 0; e.cd1 = 2.5; cut = true; }
+  if (e.wind > 0 || e.rush > 0) { e.wind = e.rush = 0; e.vx = e.vy = 0; cut = true; }
+  return cut;
+}
 function killEnemy(e) {
   const d = ETYPES[e.type]; G.kills++; e.dead = true; beast(e.type).kills++;
   addFx('poof', 'poof', e.x, e.y); SFX.kill();
@@ -1029,6 +1071,36 @@ function nearestEnemies(n, maxD = 260) {
   return G.enemies.filter(e => !e.dead && dist(e, p) < maxD).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
 }
 function shoot(type, x, y, vx, vy, dmg, extra = {}) { const pr = Object.assign({ type, x, y, vx, vy, dmg, t: 0, hits: {}, life: 3, elem: (WEAPONS[type] && WEAPONS[type].elem) || 'steel' }, extra); G.projectiles.push(pr); return pr; }
+// One pose drives both the sword and its swept collision. Lock the aim at
+// release, but keep the hand attached while walking. Times are in seconds.
+const SWORD = { windup: 0.055, end: 0.225, duration: 0.34, halfArc: 1.15, reach: 20 };
+function swordAngle(pr, t) {
+  const u = clamp((t - SWORD.windup) / (SWORD.end - SWORD.windup), 0, 1);
+  const sweep = u * u * (3 - 2 * u);
+  const wind = t < SWORD.windup ? 0.15 * (1 - t / SWORD.windup) : 0;
+  const settle = t > SWORD.end ? 0.12 * clamp((t - SWORD.end) / (SWORD.duration - SWORD.end), 0, 1) : 0;
+  return pr.rot + pr.swingDir * (-SWORD.halfArc + 2 * SWORD.halfArc * sweep + wind - settle);
+}
+function swingSword(angle, dmg, scale, delay = 0, swingDir = 1, rank = 1, speed = 1) {
+  const follow = { dx: Math.cos(angle) * 5, dy: 3 + Math.sin(angle) * 4 };
+  return shoot('slash', G.player.x + follow.dx, G.player.y + follow.dy, 0, 0, dmg,
+    { rot: angle, life: SWORD.duration / speed, scale, delay, swingDir, rank, speed, follow });
+}
+function swordHits(pr, e, dt) {
+  const from = Math.max(SWORD.windup, pr.t - dt), to = Math.min(SWORD.end, pr.t);
+  if (to <= from) return false; // Wind-up and recovery never deal damage.
+  const dx = e.x - pr.x, dy = e.y - pr.y, d = Math.hypot(dx, dy);
+  const reach = SWORD.reach * pr.scale;
+  if (d > reach + e.r) return false;
+  const a = swordAngle(pr, from), b = swordAngle(pr, to), mid = (a + b) / 2;
+  const delta = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - mid), Math.cos(Math.atan2(dy, dx) - mid)));
+  if (delta <= Math.abs(b - a) / 2) return true;
+  // Circle against each end of this frame's swept sector, including the tip.
+  return [a, b].some(angle => {
+    const along = clamp(dx * Math.cos(angle) + dy * Math.sin(angle), 0, reach);
+    return Math.hypot(dx - along * Math.cos(angle), dy - along * Math.sin(angle)) <= e.r;
+  });
+}
 // weapon level helpers: G.weapons[k] is 1..5, or 6 once evolved (Lv 5 stats times the EVOS multipliers)
 const wEvo = k => G.weapons[k] >= 6 ? EVOS[k] : null;
 const wLv = k => Math.min(4, G.weapons[k] - 1);
@@ -1057,10 +1129,16 @@ function updateWeapons(dt) {
     if (!['slash', 'bomb', 'boomerang', 'axe', 'hammer', 'whip'].includes(k) && targets.length === 0) { G.cds[k] = 200; continue; }
     G.cds[k] = wd.cd[lv] * G.mods.cd * (ev && ev.cd || 1); const dmg = Math.max(1, Math.round(wd.dmg[lv] * G.mods.dmg * (ev ? ev.dmg : 1))), area = G.mods.area * (ev && ev.area || 1);
     if (k === 'slash') {
-      const f = p.face, a = Math.atan2(f.y, f.x);
-      shoot('slash', p.x + f.x * 14, p.y + f.y * 14, 0, 0, dmg, { rot: a, life: 0.21, scale: (lv >= 4 ? 1.35 : lv >= 2 ? 1.15 : 1) * area, follow: { dx: f.x * 14, dy: f.y * 14 } });
-      if (lv >= 3) shoot('slash', p.x - f.x * 14, p.y - f.y * 14, 0, 0, dmg, { rot: a + Math.PI, life: 0.21, scale: (lv >= 4 ? 1.35 : 1.15) * area, follow: { dx: -f.x * 14, dy: -f.y * 14 }, delay: 0.1 });
-      if (ev) shoot('slash', p.x + f.x * 22, p.y + f.y * 22, 0, 0, dmg * 2, { rot: a, life: 0.24, scale: 2.2 * area, follow: { dx: f.x * 22, dy: f.y * 22 }, delay: 0.22 });   // Comet Blade
+      // Cut at the nearest beast; with nobody close, cut where the hero faces. The sweep always
+      // falls top to bottom, so it mirrors when the target is on the left.
+      const tgt = targets[0], a = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : Math.atan2(p.face.y, p.face.x);
+      const dir = Math.cos(a) < 0 ? -1 : 1;
+      const scale = (lv >= 4 ? 1.35 : lv >= 2 ? 1.15 : 1) * area, rank = G.weapons[k];
+      // Fit the entire combo inside the cooldown, even with haste upgrades.
+      // The returning cut starts after the first finishes: one held sword.
+      const speed = Math.max(1, SWORD.duration * (lv >= 3 ? 2 : 1) / (G.cds[k] / 1000 * 0.9));
+      swingSword(a, dmg, scale, 0, dir, rank, speed);
+      if (lv >= 3) swingSword(a, dmg, scale, SWORD.duration / speed, -dir, rank, speed);
       SFX.shoot();
     } else if (k === 'whip') {
       const dir = p.flip ? -1 : 1, sc = (lv >= 4 ? 1.3 : lv >= 1 ? 1.15 : 1) * area;
@@ -1110,7 +1188,7 @@ function updateProjectiles(dt) {
   const p = G.player;
   for (const pr of G.projectiles) {
     if (pr.delay > 0) { pr.delay -= dt; if (pr.follow) { pr.x = p.x + pr.follow.dx; pr.y = p.y + pr.follow.dy; } continue; }
-    pr.t += dt; pr.life -= dt;
+    pr.t += dt * (pr.type === 'slash' ? pr.speed : 1); pr.life -= dt;
     if (pr.follow) { pr.x = p.x + pr.follow.dx; pr.y = p.y + pr.follow.dy; }
     if (pr.grav) pr.vy += pr.grav * dt;
     if (pr.home && !pr.home.dead) {
@@ -1130,15 +1208,17 @@ function updateProjectiles(dt) {
     pr.x += pr.vx * dt; pr.y += pr.vy * dt;
     if (pr.fuse) { if (pr.life <= 0) explode(pr.x, pr.y, pr.dmg, pr.aoe, false, pr.elem, pr.cluster); continue; }
     if (pr.type === 'lightning') { if (pr.t < dt * 1.5) { for (const e of G.enemies) if (!e.dead && dist(e, { x: pr.x, y: pr.y + 10 }) < pr.aoe) damageEnemy(e, pr.dmg, 0, 0, pr.elem); } continue; }
-    const rr = pr.type === 'slash' ? 14 * (pr.scale || 1) : (pr.type === 'orb' ? 6 : 9) * G.mods.area;
+    const rr = (pr.type === 'orb' ? 6 : 9) * G.mods.area;
     for (const e of G.enemies) {
       if (e.dead) continue;
       if (pr.hits[e.id] != null && (!pr.hitCd || G.time - pr.hits[e.id] < pr.hitCd)) continue;
-      if (pr.box) { if (Math.abs(e.x - pr.x) > pr.box.w / 2 + e.r || Math.abs(e.y - pr.y) > pr.box.h / 2 + e.r) continue; }
+      if (pr.type === 'slash') { if (!swordHits(pr, e, dt * pr.speed)) continue; }
+      else if (pr.box) { if (Math.abs(e.x - pr.x) > pr.box.w / 2 + e.r || Math.abs(e.y - pr.y) > pr.box.h / 2 + e.r) continue; }
       else if (Math.abs(e.x - pr.x) > rr + e.r || Math.abs(e.y - pr.y) > rr + e.r) continue;
       pr.hits[e.id] = G.time;
       const kb = pr.kb || (pr.type === 'slash' || pr.type === 'whip' ? 90 : 40), a = Math.atan2(e.y - p.y, e.x - p.x);
       damageEnemy(e, pr.dmg, Math.cos(a) * kb, Math.sin(a) * kb, pr.elem);
+      if (WEAPONS[pr.type] && WEAPONS[pr.type].melee) interruptEnemy(e);
       if (pr.slow) e.slow = Math.max(e.slow, pr.slow);
       if (pr.boom) explode(pr.x, pr.y, Math.max(1, Math.round(pr.dmg * 0.6)), pr.boom, true, 'fire');   // Inferno
       if (!pr.pierce && !pr.box && pr.type !== 'slash') { pr.life = 0; break; }
@@ -1200,6 +1280,7 @@ function botDir() {   // debug autopilot: score 16 headings by predicted clearan
 }
 function update(dt) {
   G.frame++;
+  if(G.state==='review') return; // Review pages own their animation clock and pause control.
   if (HUB.menu) { HUB.t += dt; return; }
   HUB.t += dt;
   if (G.state === 'clear') { G.clearT += dt; return; }
@@ -1378,13 +1459,114 @@ function propShadow(p) {
   if (!k) return;
   sheets.shadow.draw('idle', 0, p.x, (p.ty + 1) * TS - 4, { scale: k, alpha: 0.85 });
 }
+const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function breeze(t) { return .55+.3*Math.sin(t*.7)+.15*Math.sin(t*1.9); }
+function drawGardenWind(camx,camy,front) {
+  if(motionPreference?.matches) return;
+  const t=HUB.t;
+  let count=0;
+  for(const tree of G.map.foliage) {
+    if(tree.x<camx-180||tree.x>camx+W+40||tree.y<camy-70||tree.y>camy+H+80) continue;
+    const pink=tree.name==='zen_cherry'||tree.name==='blossom';
+    for(let i=front?1:0;i<8;i+=2) {
+      if(++count>96) {ctx.globalAlpha=1;return;}
+      const seed=hash(tree.tx,tree.ty,i+620),age=(t*.12+seed)%1;
+      const phase=age*Math.PI*2+seed*20;
+      const x=Math.round(tree.x-24+seed*42+age*138+Math.sin(phase*2)*11+Math.sin(t*.7)*age*12);
+      const y=Math.round(tree.y-42+age*97+Math.sin(phase*3)*7);
+      if(x<camx||x>camx+W||y<camy||y>camy+H)continue;
+      ctx.globalAlpha=Math.min(1,age*9,(1-age)*7)*(front?.85:.45);
+      ctx.fillStyle=pink?'#f6757a':tree.name==='zen_maple'?'#e47843':'#93a858';
+      const turn=Math.floor(t*4+seed*12)%4;
+      ctx.fillRect(x,y,turn%2?1:3,turn%2?3:1);
+      ctx.fillRect(x+1,y+1,2,1);
+      if(!pink){ctx.fillStyle='#cfb27c';ctx.fillRect(x+2,y+2,1,1);}
+    }
+  }
+  ctx.globalAlpha=1;
+  if(front && inWard(G.player.x,G.player.y)) {
+    // Short, faint gusts travel through the garden in world coordinates.
+    ctx.fillStyle='rgba(201,207,170,0.25)';
+    for(let i=0;i<5;i++){
+      const a=(t*.10+i*.23)%1;if(a>.72)continue;
+      const x=Math.round(58*TS+a*62*TS),y=Math.round((25+i*3)*TS+Math.sin(a*6.28)*7);
+      ctx.fillRect(x,y,8+Math.floor(breeze(t)*14),1);ctx.fillRect(x+6,y+2,6,1);
+    }
+  }
+  ctx.globalAlpha=1;
+}
 function drawProp(p) {
   if(p.d.hidden) return;
-  const s = sheets[p.d.s], t = p.t + G.time * 1000;
+  const s = sheets[p.d.s], t = p.t + HUB.t * 1000;
+  if(!motionPreference?.matches && ['zen_maple','zen_cherry','zen_pine','zen_bamboo'].includes(p.name)) {
+    // Shift only foliage; roots stay planted. Integer offsets keep the pixel edges sharp.
+    const top=s.h-20,dx=Math.round(Math.sin(HUB.t*1.6+p.tx)*breeze(HUB.t)*1.5),x=Math.round(p.x-s.w/2),y=(p.ty+1)*TS-s.h;
+    ctx.drawImage(s.img,0,top,s.w,s.h-top,x,y+top,s.w,s.h-top);
+    ctx.drawImage(s.img,0,0,s.w,top,x+dx,y,s.w,top);return;
+  }
   if (p.d.anchor === 'base') s.draw(p.d.a, t, p.x, (p.ty + 1) * TS - s.h / 2+(p.visualY||0));
   else s.draw(p.d.a, t, p.x, p.y);
+  if(!motionPreference?.matches && (p.name==='smithy'||p.name==='tavern'||p.name==='library')) {
+    const left=Math.round(p.x-s.w/2),top=(p.ty+1)*TS-s.h;
+    // Small local details stay attached to their source and never enter gameplay state.
+    if(p.name==='smithy') {
+      ctx.fillStyle=Math.sin(HUB.t*9)>.2?'#fee761':'#f77622';ctx.fillRect(left+55,top+54,3,5);
+      for(let i=0;i<3;i++) {const age=(HUB.t*.35+i/3)%1;ctx.globalAlpha=(1-age)*.4;ctx.fillStyle='#c0cbdc';ctx.fillRect(left+57+Math.round(age*8+Math.sin(age*5)),top+4-Math.round(age*14),3+Math.floor(age*3),2);}
+    } else if(p.name==='tavern') {
+      // Warm paper lanterns flicker softly, without a screen-wide light effect.
+      ctx.globalAlpha=.25+.12*Math.sin(HUB.t*3);ctx.fillStyle='#fee761';
+      for(const x of [16,74])ctx.fillRect(left+x+2,top+37,3,6);
+    } else {
+      for(let i=0;i<3;i++){const a=HUB.t*1.3+i*2.094;ctx.fillStyle=i%2?'#fee761':'#75c6bd';ctx.globalAlpha=.55;ctx.fillRect(left+38+Math.round(Math.cos(a)*11),top+73+Math.round(Math.sin(a)*4),1,2);}
+    }
+    ctx.globalAlpha=1;
+  }
+}
+function drawServiceLabel() {
+  if(HUB.menu||!inWard(G.player.x,G.player.y)||!['play','review'].includes(G.state))return;
+  let near=null,distance=64;
+  for(const k of G.map.keepers)if(k.service){const d=dist(k,G.player);if(d<distance){distance=d;near=k;}}
+  if(!near)return;
+  const label=(HUB.near===near?'ENTER: ':'')+near.service,width=label.length*5+10;
+  const x=Math.round(near.x-width/2),y=Math.round(near.y-35);
+  ctx.fillStyle='rgba(24,20,37,.88)';ctx.fillRect(x,y,width,12);
+  ctx.fillStyle=HUB.near===near?'#fee761':'#cfb27c';ctx.fillRect(x,y+11,width,1);
+  text(label,near.x,y+3,HUB.near===near?'#fee761':'#eee6d5',5,'center',false);
+}
+function drawSword(pr) {
+  const angle = swordAngle(pr, pr.t), scale = pr.scale;
+  const tip = SWORD.reach * scale;
+  // Rasterize the tapered trail on the world pixel grid, like the sprite art.
+  // It follows the leading blade instead of flashing a complete crescent.
+  if (pr.t > SWORD.windup && pr.t < SWORD.end + 0.065) {
+    const head = swordAngle(pr, Math.min(pr.t, SWORD.end));
+    const tail = swordAngle(pr, Math.max(SWORD.windup, pr.t - (pr.rank >= 3 ? 0.065 : 0.045)));
+    const span = Math.abs(head - tail), mid = (head + tail) / 2, bound = Math.ceil(tip);
+    for (let y = -bound; y <= bound; y++) for (let x = -bound; x <= bound; x++) {
+      const r = Math.hypot(x, y);
+      if (r > tip || r < tip * 0.65) continue;
+      const a = Math.atan2(y, x), offset = Math.atan2(Math.sin(a - mid), Math.cos(a - mid));
+      if (Math.abs(offset) > span / 2) continue;
+      const lead = span > 0 ? clamp(0.5 + offset * pr.swingDir / span, 0, 1) : 1;
+      if (r < tip - (1 + lead * 4) * scale) continue;
+      ctx.fillStyle = r > tip - scale && lead > 0.35 ? '#ffffff' : pr.rank >= 6 ? (lead > 0.2 ? '#fee761' : '#feae34') : pr.rank === 2 ? '#c0cbdc' : lead > 0.2 ? '#2ce8f5' : '#0099db';
+      ctx.fillRect(Math.round(pr.x) + x, Math.round(pr.y) + y, 1, 1);
+    }
+  }
+  sheets.slash.draw('blade', 0, pr.x + Math.cos(angle) * 8 * scale, pr.y + Math.sin(angle) * 8 * scale, { rot: angle, scale });
+  if (pr.rank >= 5 && pr.t > 0.12 && pr.t < 0.27) {
+    for (let i = 0; i < 3; i++) {
+      const a = angle - pr.swingDir * (0.25 + i * 0.25), r = tip + 2 + i * 2;
+      ctx.fillStyle = i === 0 ? '#ffffff' : '#fee761';
+      ctx.fillRect(Math.round(pr.x + Math.cos(a) * r), Math.round(pr.y + Math.sin(a) * r), i === 0 ? 2 : 1, 1);
+    }
+  }
+  // The gripping hand sits over the hilt, tying the weapon to the hero.
+  ctx.fillStyle = '#181425'; ctx.fillRect(Math.round(pr.x) - 2, Math.round(pr.y) - 2, 4, 4);
+  ctx.fillStyle = '#f5cba0'; ctx.fillRect(Math.round(pr.x) - 1, Math.round(pr.y) - 1, 2, 2);
 }
 function render() {
+  if(!HUB.menu)hideKeeperMenu();
   const p = G.player, M = G.map;
   let lift = inWard(p.x, p.y) ? 46 : 0;
   // Give tall approach landmarks headroom, fading smoothly back to the normal combat camera.
@@ -1397,6 +1579,7 @@ function render() {
   ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, W, H);
   drawMap(camx, camy);
   ctx.save(); ctx.translate(-camx, -camy);
+  drawGardenWind(camx,camy,false);
   const sh = sheets.shadow;
   const vis = it => {
     const art=it.d && sheets[it.d.s], half=art ? art.w/2 : 90, tall=art ? art.h : 150;
@@ -1411,7 +1594,7 @@ function render() {
   list.sort((a, b) => a.sy - b.sy);
   for (const it of list) {
     if (it.prop) drawProp(it.prop);
-    else if (it.keeper) sheets[it.keeper.npc].draw(HUB.menu && HUB.menu.t === it.keeper ? 'talk' : 'idle', it.keeper.at + G.time * 1000, it.keeper.x, it.keeper.y, { flip: p.x < it.keeper.x - 2 });
+    else if (it.keeper) sheets[it.keeper.npc].draw(HUB.menu && HUB.menu.t === it.keeper ? 'talk' : 'idle', it.keeper.at + HUB.t * 1000, it.keeper.x, it.keeper.y-(sheets[it.keeper.npc].h-16)/2, { flip: p.x < it.keeper.x - 2 });
     else if (it.e) {
       const e = it.e, d = ETYPES[e.type], s = sheets[e.type];
       const bob = d.fly ? Math.sin(e.at / 150) * 2 : 0, frozen = G.freeze > 0 && !e.boss;
@@ -1422,7 +1605,10 @@ function render() {
       if (e.boss) { ctx.fillStyle = '#181425'; ctx.fillRect(Math.round(e.x) - 17, Math.round(e.y) + 14, 34, 4); ctx.fillStyle = e.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(Math.round(e.x) - 16, Math.round(e.y) + 15, Math.max(0, Math.round(32 * e.hp / e.maxHp)), 2); }
     } else if (it.player) {
       const shown = p.inv <= 0 || (G.frame % 6) < 3;
-      if (shown) sheets[G.hero.sheet].draw(p.anim, p.at, p.x, p.y, { flip: p.flip });
+      const swings = G.projectiles.filter(pr => pr.type === 'slash' && !(pr.delay > 0));
+      for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) < 0) drawSword(pr);
+      if (shown) sheets[G.hero.sheet].draw(p.anim, p.at, p.x, p.y-(sheets[G.hero.sheet].h-16)/2, { flip: p.flip });
+      for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) >= 0) drawSword(pr);
       if (G.mods.guardCd && p.guard <= 0) sheets.ui_glyph.draw('star', 0, p.x + 7, p.y - 9);
     } else if (it.pk) {
       const pk = it.pk, s = sheets[pk.kind];
@@ -1431,10 +1617,9 @@ function render() {
     }
   }
   for (const pr of G.projectiles) {
-    if (pr.delay > 0) continue;
+    if (pr.delay > 0 || pr.type === 'slash') continue;
     const s = sheets[pr.type];
-    if (pr.type === 'slash') s.draw('swing', pr.t * 1000, pr.x, pr.y, { rot: pr.rot, scale: pr.scale });
-    else if (pr.type === 'whip') s.draw('swing', pr.t * 1000, pr.x, pr.y, { flip: pr.flip, scale: pr.scale });
+    if (pr.type === 'whip') s.draw('swing', pr.t * 1000, pr.x, pr.y, { flip: pr.flip, scale: pr.scale });
     else if (pr.type === 'fireball' || pr.type === 'ice_shard') s.draw('fly', pr.t * 1000, pr.x, pr.y, { rot: pr.rot });
     else if (pr.type === 'lightning') s.draw('strike', pr.t * 1000, pr.x, pr.y);
     else s.draw(s.first.name, pr.t * 1000, pr.x, pr.y);
@@ -1455,6 +1640,8 @@ function render() {
     ctx.beginPath(); ctx.arc(M.stone.x, M.stone.y + 4, 16 + Math.sin(G.time * 4) * 2, 0, 6.283); ctx.stroke();
   }
   for (const f of G.fx) sheets[f.sheet].draw(f.anim, f.t, f.x, f.y);
+  drawGardenWind(camx,camy,true);
+  drawServiceLabel();
   for (const t of G.texts) text(t.str, Math.round(t.x), Math.round(t.y), t.color, 8, 'center');
   ctx.restore();
   if (curReg().night) { ctx.fillStyle = 'rgba(20,16,70,0.42)'; ctx.fillRect(0, 0, W, H); }
@@ -1473,7 +1660,7 @@ function render() {
     ctx.beginPath(); ctx.arc(touch.ox + dx / d * l, touch.oy + dy / d * l, 8, 0, 6.283); ctx.fill();
   }
 }
-function iconFrame(name) { return name === 'slash' || name === 'lightning' ? 1 : 0; }
+function iconFrame(name) { return name === 'lightning' ? 1 : 0; }
 function drawIcon(name, x, y, scale) {
   const s = sheets[name], f = iconFrame(name), w = name === 'whip' ? 32 : s.w;
   s.drawFrame(f, x, y, { scale: (scale || 1) * (w >= 24 ? 0.65 : w === 8 ? 1.6 : 1) });
@@ -1495,7 +1682,8 @@ function drawHud() {
   if (G.risk && (G.frame / 20 | 0) % 2 === 0) text('ALL AT STAKE', W / 2 + 40, 10, '#e43b44', 6);
   sheets.ui_icons.draw('skull', 0, W - 60, 12); text(String(G.kills), W - 52, 8, '#ffffff');
   sheets.coin.drawFrame(0, W - 60, 24); text(String(G.coins), W - 52, 20, '#fee761');
-  sheets.acorn.draw('idle', G.time * 1000, W - 60, 36); text(String(G.acorns), W - 52, 32, '#b86f50');
+  // before the run begins the counter is the bank the keepers spend (META); once out it is this run's pickups
+  sheets.acorn.draw('idle', G.time * 1000, W - 60, 36); text(String(G.begun ? G.acorns : META.acorns), W - 52, 32, '#b86f50');
   // the corner map: the region at one pixel per tile, with where you are and what matters
   const mw = Math.round(M.tw / 3), mh = Math.round(M.th / 3), gx = 6, gy = 32;
   ctx.fillStyle = 'rgba(24,20,37,0.65)'; ctx.fillRect(gx - 1, gy - 1, mw + 2, mh + 2);
@@ -1528,7 +1716,7 @@ function drawHud() {
   if (G.questShow > 0 && !bosses.length) text(`${REGION_DEFS[G.regionKey].quest.toUpperCase()}  -  M: MAP`, W / 2, 56, '#fee761', 6, 'center');
   // the prompt line at the foot of the screen
   let prompt = null, pc = '#fee761';
-  if (ward && !G.begun) prompt = 'THE OUTER WARD OF CASTLE LUMEN. WALK SOUTH THROUGH THE GATE TO SET OUT.';
+  if (ward && !G.begun) prompt = 'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.';
   if (HUB.near) prompt = `ENTER: ${HUB.near.who === 'NOTICE BOARD' ? 'READ THE BESTIARY' : 'TALK TO ' + HUB.near.who}`;
   else if (G.nearHome) { prompt = 'ENTER: STEP INTO THE WAYSTONE AND GO HOME'; pc = (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff'; }
   else if (G.nearGate) {
@@ -1568,37 +1756,7 @@ function drawMapOverlay() {
   text(`BEACONS ${R.beacons}/${M.beacons.length} OPEN THE VAULT      GOLD RING = THE WARD      LOCK = THE GREAT GATE`, W / 2, y2 + 14, '#8b9bb4', 6, 'center');
   text('M / ESC: BACK', W / 2, H - 12, '#8b9bb4', 6, 'center');
 }
-function drawLevelUp() {
-  dim();
-  text(G.vaultRoll ? 'VAULT TREASURE!' : 'LEVEL UP!', W / 2, 26, '#fee761', 16, 'center');
-  text(`CHOOSE A POWER     WEAPONS ${Object.keys(G.weapons).length}/${maxWeapons()}   ITEMS ${Object.keys(G.passives).length}/${MAX_PASSIVES}`, W / 2, 46, '#c0cbdc', 6, 'center');
-  for (let i = 0; i < 3; i++) {
-    const c = G.choices[i], r = choiceRect(i), sel = i === G.sel;
-    drawPanel(r.x, r.y, r.w, r.h, sel);
-    const def = c.type === 'evo' ? EVOS[c.key] : c.type === 'weapon' ? WEAPONS[c.key] : PASSIVES[c.key];
-    const rarity = c.type === 'evo' ? 'legendary' : c.type === 'weapon' ? (c.lv === 0 ? 'epic' : c.lv === 4 ? 'legendary' : 'rare') : 'common';
-    sheets.ui_slot.draw(rarity, 0, r.x + 24, r.y + 23, { scale: 2 });
-    if (c.type === 'passive') drawPassiveIcon(def, r.x + 24, r.y + 23, 1.2); else drawIcon(WEAPONS[c.key].icon, r.x + 24, r.y + 23, 1.2);
-    const tag = c.type === 'evo' ? 'EVOLVE!' : c.type === 'weapon' ? (c.lv === 0 ? 'NEW!' : c.lv === 4 ? 'MAX' : 'LV ' + (c.lv + 1)) : (c.lv === 0 || def.once ? '' : 'LV ' + (c.lv + 1));
-    text(def.name.toUpperCase(), r.x + 50, r.y + 8, c.type === 'evo' ? '#f77622' : sel ? '#fee761' : '#ffffff');
-    if (tag) text(tag, r.x + r.w - 12, r.y + 8, tag === 'NEW!' ? '#63c74d' : tag === 'EVOLVE!' ? '#f77622' : '#2ce8f5', 8, 'right');
-    text(def.desc, r.x + 50, r.y + 22, '#c0cbdc', 6);
-    if (c.type !== 'passive') {
-      const el = ELEMENTS[WEAPONS[c.key].elem || 'steel']; text(el.name, r.x + r.w - 12, r.y + 23, el.color, 6, 'right');
-      const ev = EVOS[c.key], hasP = ev && G.passives[ev.with];
-      if (c.type === 'weapon' && ev) text(`EVOLVES AT LV 5 WITH ${PASSIVES[ev.with].name.toUpperCase()}${hasP ? ' (OWNED!)' : ''}`, r.x + 50, r.y + 34, hasP ? '#63c74d' : '#5a6988', 5);
-      const sameEl = Object.keys(G.weapons).filter(k => k !== c.key && (WEAPONS[k].elem || 'steel') === (WEAPONS[c.key].elem || 'steel')).length;
-      if (c.type === 'weapon' && c.lv === 0 && sameEl) text(`${el.name} RESONANCE!`, r.x + r.w - 12, r.y + 34, el.color, 5, 'right');
-    } else {
-      const partner = Object.keys(EVOS).filter(k => EVOS[k].with === c.key && G.weapons[k] && G.weapons[k] < 6);
-      if (partner.length) text(`EVOLVES ${partner.map(k => WEAPONS[k].name.toUpperCase()).join(', ')}`, r.x + 50, r.y + 34, '#63c74d', 5);
-    }
-    if (sel) sheets.ui_cursor.draw('bounce', G.frame * 16, r.x - 8, r.y + 22);
-  }
-  const rr = rerollRect(); drawPanel(rr.x, rr.y, rr.w, rr.h, G.rerolls > 0);
-  text(G.rerolls > 0 ? `R: REROLL (${G.rerolls} LEFT)` : 'NO REROLLS (SHRINE)', rr.x + rr.w / 2, rr.y + 6, G.rerolls > 0 ? '#fee761' : '#5a6988', 6, 'center');
-  text('1 2 3 / ARROWS + ENTER / TAP', W / 2, H - 20, '#8b9bb4', 6, 'center');
-}
+function drawLevelUp() { renderPixelLevelUp(); }
 function drawChoice() {
   dim(0.8);
   const c = G.choice, st = runStake(), before = clearedRegions();
@@ -1678,12 +1836,12 @@ function renderTitle(dt) {
     sheets[e.n].draw('walk', e.at, e.x, 207 + (ETYPES[e.n].fly ? Math.sin(e.at / 150) * 2 : 0), { flip: true, alpha: ETYPES[e.n].alpha });
   }
   sheets.shadow.draw('idle', 0, 120, 216, { scale: 2 });
-  sheets.hero.draw('walk', title.t * 1000, 120, 200, { scale: 2 });
+  sheets[HEROES[META.hero].sheet].draw('walk', title.t * 1000, 120, 192, { scale: 2 });
   sheets.king_shroomp.draw('walk', title.t * 1000, W - 60, 190, { flip: true });
   sheets.ui_logo.draw('logo', 0, W / 2, 62, { scale: 3 });
   sheets.star.draw('fly', title.t * 1000, W / 2 - 160, 62); sheets.star.draw('fly', title.t * 1000 + 100, W / 2 + 160, 62);
   text('2.0 THE REALM', W / 2 + 128, 92, '#c0cbdc', 8, 'center');
-  if ((title.t * 2 | 0) % 2 === 0) text('PRESS ENTER OR TAP TO ENTER THE OUTER WARD', W / 2, 126, '#c0cbdc', 8, 'center');
+  if ((title.t * 2 | 0) % 2 === 0) text('PRESS ENTER OR TAP TO ENTER THE MAPLE GARDEN', W / 2, 126, '#c0cbdc', 8, 'center');
   text('WASD / ARROWS TO MOVE  -  WEAPONS FIRE ON THEIR OWN  -  M FOR THE MAP', W / 2, 148, '#8b9bb4', 6, 'center');
   text('CASTLE LUMEN STANDS SEALED. CLEAR THE MEADOWS, THEN GO HOME RICH OR RISK IT ALL.', W / 2, 160, '#8b9bb4', 6, 'center');
 }
@@ -1700,32 +1858,26 @@ function openKeeper(t) {
   if (t.menu === 'bestiary') HUB.menu.sel = Math.max(0, ENEMY_ORDER.findIndex(k => beast(k).met));
   t.at = 0; SFX.select();
 }
-function closeMenu() { if (HUB.menu) { HUB.menu.t.at = 0; HUB.menu = null; SFX.select(); } }
-function say(msg, bad) { HUB.menu.msg = { text: msg, bad: !!bad, t: 2.4 }; if (bad) SFX.hit(); else SFX.pickup(); }
+function closeMenu() { if (HUB.menu) { HUB.menu.t.at = 0; HUB.menu = null; hideKeeperMenu(); SFX.select(); } }
+function say(msg, bad) { HUB.menu.msg = { text: msg, bad: !!bad, t: 6 }; if (bad) SFX.hit(); else SFX.pickup(); }
 function spend(cost) { if (META.acorns < cost) { say('NOT ENOUGH ACORNS. THE MEADOWS ARE FULL OF THEM.', true); return false; } META.acorns -= cost; return true; }
 function menuItems(m) {
   const items = [];
+  const unlockItem=u=>Object.assign({permanent:true,owned:!!META.unlocks[u.key],gated:(u.req||0)>clearedRegions(),icon:(x,y)=>{const s=sheets[u.weapon];s.drawFrame(iconFrame(u.weapon),x,y,{alpha:META.unlocks[u.key]?1:.5});}},u);
   if (m.kind === 'shrine') for (const k of STAT_ORDER) {
     const d = STATS[k], lv = statLv(k), cap = statCap(k), maxed = lv >= d.max, capped = lv >= cap;
     items.push({ key: k, name: d.name, desc: d.desc, lv, max: d.max, cap, maxed, capped, req: d.req || 0, cost: maxed ? 0 : d.cost * (lv + 1), icon: (x, y) => sheets[d.sheet || 'ui_stat'].draw(k, 0, x, y, { scale: 2 }) });
-  } else if (m.kind === 'shop') for (const it of SHOPS[m.t.shop]) {
-    items.push(Object.assign({}, it, { owned: META.boosts[it.key] || 0, icon: (x, y) => drawIcon(it.icon, x, y) }));
-  } else if (m.kind === 'unlocks') for (const u of UNLOCKS) {
-    const owned = !!META.unlocks[u.key], gated = (u.req || 0) > clearedRegions();
-    items.push(Object.assign({ owned, gated, icon: (x, y) => { const s = sheets[u.weapon]; s.drawFrame(iconFrame(u.weapon), x, y, { alpha: owned ? 1 : 0.5 }); } }, u));
+  } else if (m.kind === 'shop') {
+    for (const it of SHOPS[m.t.shop]) items.push(Object.assign({}, it, { owned: META.boosts[it.key] || 0, icon: (x, y) => drawIcon(it.icon, x, y) }));
+    for(const u of UNLOCKS.filter(u=>u.vendor===m.t.shop)) items.push(unlockItem(u));
+  } else if (m.kind === 'unlocks') for (const u of UNLOCKS.filter(u=>!u.vendor)) {
+    items.push(unlockItem(u));
   } else if (m.kind === 'setout') for (const s of spawnPoints()) {
     items.push({ key: s.key, name: s.name, desc: s.desc, open: s.open, cost: 0,
       icon: (x, y) => (s.key === 'ward' ? sheets.town_gate.drawFrame(0, x, y, { scale: 0.35 }) : s.key === 'camp' ? sheets.beacon.draw('lit', HUB.t * 1000, x, y) : sheets.waystone.draw('glow', HUB.t * 1000, x, y)) });
   }
   return items;
 }
-function menuCols(n) { return n > 6 ? 2 : 1; }
-function menuRect() { return { x: 32, y: 16, w: 416, h: 196 }; }
-function rowRect(i, n) {
-  const r = menuRect(), cols = menuCols(n), rows = Math.ceil(n / cols), colW = (r.w - 16) / cols, col = Math.floor(i / rows), row = i % rows, step = rows > 6 ? 22 : 26;
-  return { x: r.x + 8 + col * colW, y: r.y + 26 + row * step, w: colW - 4, h: step - 2 };
-}
-function heroCard(i) { const cx = 240 + (i - 1.5) * 104; return { x: cx - 50, y: 34, w: 100, h: 150, cx }; }
 function menuConfirm() {
   const m = HUB.menu, items = menuItems(m), it = items[m.sel];
   if (m.kind === 'shrine') {
@@ -1735,12 +1887,12 @@ function menuConfirm() {
     META.stats[it.key] = it.lv + 1; saveMeta(); say(`THE MEADOW ANSWERS. ${it.name.toUpperCase()} IS NOW LV ${it.lv + 1}.`);
     if (it.key === 'reroll') G.rerolls = statLv('reroll');
     if (it.key === 'armor') { G.player.maxHp += 2; G.player.hp += 2; }
-  } else if (m.kind === 'shop') {
+  } else if (m.kind === 'shop' && !it.permanent) {
     if (it.owned >= 3) return say('YOU CAN ONLY CARRY THREE OF THOSE.', true);
     if (!spend(it.cost)) return;
     META.boosts[it.key] = it.owned + 1; saveMeta(); say(`${it.name.toUpperCase()} PACKED. IT IS SPENT WHEN YOU LEAVE THE WARD.`);
-  } else if (m.kind === 'unlocks') {
-    if (it.owned) return say('YOU HAVE READ THAT ONE ALREADY.', true);
+  } else if (m.kind === 'unlocks' || it?.permanent) {
+    if (it.owned) return say('YOU HAVE ALREADY LEARNED THIS.', true);
     if (it.gated) return say(`THAT TOME OPENS AFTER ${it.req} REGIONS ARE CHARTED.`, true);
     if (!spend(it.cost)) return;
     META.unlocks[it.key] = true; saveMeta(); say(`${it.name.toUpperCase()} JOINS THE POWER POOL.`);
@@ -1759,13 +1911,10 @@ function menuConfirm() {
   else closeMenu();
 }
 function menuMove(d, axis) {
-  const m = HUB.menu;
-  if (m.kind === 'hall') { if (axis === 'x') { m.sel = (m.sel + d + 4) % 4; SFX.select(); } return; }
-  if (m.kind === 'bestiary') { const n = ENEMY_ORDER.length, c = BEAST_COLS; m.sel = axis === 'x' ? (m.sel + d + n) % n : clamp(m.sel + d * c, 0, n - 1); SFX.select(); return; }
-  if (!['shrine', 'shop', 'unlocks', 'setout'].includes(m.kind)) return;
-  const n = menuItems(m).length, rows = Math.ceil(n / menuCols(n));
-  if (axis === 'x') { if (menuCols(n) === 1) return; m.sel = (m.sel + d * rows + n) % n; } else m.sel = (m.sel + d + n) % n;
-  SFX.select();
+  const m = HUB.menu, n = keeperCount(m);
+  if (!n) return;
+  if (axis === 'x' && n > MENU_PAGE_SIZE) return keeperPageMove(d);
+  m.sel = (m.sel + d + n) % n; m.msg=null; SFX.select();
 }
 function hubPress(k) {
   const m = HUB.menu;
@@ -1777,13 +1926,7 @@ function hubPress(k) {
   else if (k === 'Enter' || k === ' ' || k === 'e' || k === 'E') menuConfirm();
 }
 function menuClick(p) {
-  const m = HUB.menu, r = menuRect(), inside = q => p.x >= q.x && p.x < q.x + q.w && p.y >= q.y && p.y < q.y + q.h;
-  if (!inside(r) && !(p.y >= 216 && p.y < 264)) return closeMenu();
-  if (m.kind === 'hall') { for (let i = 0; i < 4; i++) if (inside(heroCard(i))) { if (m.sel === i) menuConfirm(); else { m.sel = i; SFX.select(); } return; } return; }
-  if (m.kind === 'bestiary') { for (let i = 0; i < ENEMY_ORDER.length; i++) { const c = beastCell(i); if (inside({ x: c.x - 16, y: c.y - 16, w: 32, h: 32 })) { m.sel = i; SFX.select(); return; } } return; }
-  const items = menuItems(m);
-  if (items.length) { for (let i = 0; i < items.length; i++) if (inside(rowRect(i, items.length))) { if (m.sel === i) menuConfirm(); else { m.sel = i; SFX.select(); } return; } return; }
-  menuConfirm();
+  keeperCanvasClick(p);
 }
 function acornTag(x, y, n, color = '#fee761', align = 'left') {
   const str = String(n), tw = str.length * 8 + 12;
@@ -1792,143 +1935,12 @@ function acornTag(x, y, n, color = '#fee761', align = 'left') {
 }
 function canAffordAt(t) {
   if (t.menu === 'shrine') return STAT_ORDER.some(k => statLv(k) < statCap(k) && META.acorns >= STATS[k].cost * (statLv(k) + 1));
-  if (t.menu === 'shop') return SHOPS[t.shop].some(it => (META.boosts[it.key] || 0) < 3 && META.acorns >= it.cost);
-  if (t.menu === 'unlocks') return UNLOCKS.some(u => !META.unlocks[u.key] && (u.req || 0) <= clearedRegions() && META.acorns >= u.cost);
+  if (t.menu === 'shop') return SHOPS[t.shop].some(it => (META.boosts[it.key] || 0) < 3 && META.acorns >= it.cost) || UNLOCKS.some(u=>u.vendor===t.shop&&!META.unlocks[u.key]&&(u.req||0)<=clearedRegions()&&META.acorns>=u.cost);
+  if (t.menu === 'unlocks') return UNLOCKS.some(u => !u.vendor && !META.unlocks[u.key] && (u.req || 0) <= clearedRegions() && META.acorns >= u.cost);
   return false;
 }
-function drawMenu(m, dt) {
-  dim();
-  const r = menuRect(), t = m.t;
-  drawPanel(r.x, r.y, r.w, r.h, false);
-  text(t.title, r.x + 8, r.y + 7, '#fee761'); acornTag(r.x + r.w - 8, r.y + 7, META.acorns, '#fee761', 'right');
-  let help = 'ARROWS  ENTER: BUY  ESC: LEAVE';
-  if (m.kind === 'hall') { drawHall(m); help = 'LEFT / RIGHT  ENTER: CHOOSE  ESC: LEAVE'; }
-  else if (m.kind === 'records') { drawRecords(); help = 'ENTER / ESC: LEAVE'; }
-  else if (m.kind === 'bestiary') { drawBestiary(m); help = 'ARROWS: BEAST  ESC: LEAVE'; }
-  else if (m.kind === 'setout') { drawList(m); help = 'ARROWS  ENTER: SET OUT  ESC: STAY'; }
-  else if (m.kind === 'talk') { help = 'ENTER / ESC: LEAVE'; sheets[t.npc].draw('talk', t.at + HUB.t * 1000, W / 2, 110, { scale: 4 }); }
-  else drawList(m);
-  text(help, W / 2, r.y + r.h - 12, '#8b9bb4', 6, 'center');
-  drawPanel9('ui_panel_gold', 'wood', 32, 216, 416, 48);
-  if (t.npc) sheets[t.npc].draw('talk', t.at + HUB.t * 1000, 56, 240, { scale: 2 });
-  else if (t.prop) sheets[t.prop.d.s].draw(t.prop.d.a, HUB.t * 1000, 56, 240, { scale: Math.min(2, 64 / sheets[t.prop.d.s].w, 64 / sheets[t.prop.d.s].h) });
-  if (m.msg) { m.msg.t -= dt; if (m.msg.t <= 0) m.msg = null; }
-  const line = m.msg ? m.msg.text : t.line, color = m.msg ? (m.msg.bad ? '#e43b44' : '#63c74d') : '#c0cbdc';
-  text(t.who, 80, 223, '#fee761');
-  wrap(line, 60).slice(0, 2).forEach((l, i) => text(l, 80, 236 + i * 10, color, 6));
-}
-function drawList(m) {
-  const items = menuItems(m), n = items.length;
-  for (let i = 0; i < n; i++) {
-    const it = items[i], r = rowRect(i, n), sel = i === m.sel, afford = META.acorns >= it.cost;
-    drawPanel(r.x, r.y, r.w, r.h, sel);
-    it.icon(r.x + 13, r.y + 12);
-    text(it.name.toUpperCase(), r.x + 26, r.y + 4, sel ? '#fee761' : it.open === false ? '#8b9bb4' : '#ffffff');
-    text(it.desc.toUpperCase(), r.x + 26, r.y + 15, '#c0cbdc', 6);
-    const rx = r.x + r.w - 6;
-    if (m.kind === 'shrine') {
-      for (let l = 0; l < it.max; l++) sheets.ui_pip.draw(l < it.lv ? (it.maxed ? 'max' : 'full') : 'empty', 0, rx - 40 - (it.max - l) * 9 + 4, r.y + 8, { alpha: l < it.cap || l < it.lv ? 1 : 0.35 });
-      if (it.maxed) text('MAX', rx, r.y + 4, '#2ce8f5', 8, 'right');
-      else if (it.capped) sheets.ui_lock.draw('locked', 0, rx - 8, r.y + 12);
-      else acornTag(rx, r.y + 4, it.cost, afford ? '#fee761' : '#e43b44', 'right');
-    } else if (m.kind === 'shop') {
-      if (it.owned) text(`PACKED x${it.owned}`, rx - 44, r.y + 4, '#63c74d', 6, 'right');
-      acornTag(rx, r.y + 4, it.cost, afford ? '#fee761' : '#e43b44', 'right');
-    } else if (m.kind === 'setout') {
-      if (it.open) { sheets.ui_glyph.draw('arrow_sel', 0, rx - 8, r.y + 12); text('OPEN', rx - 18, r.y + 4, '#63c74d', 6, 'right'); }
-      else sheets.ui_lock.draw('locked', 0, rx - 8, r.y + 12);
-    } else {
-      sheets.ui_lock.draw(it.owned ? 'open' : 'locked', 0, rx - 8, r.y + 12);
-      if (it.owned) sheets.ui_glyph.draw('check', 0, rx - 26, r.y + 8);
-      else if (it.gated) text(`${it.req} REGIONS`, rx - 18, r.y + 4, '#8b9bb4', 6, 'right');
-      else acornTag(rx - 18, r.y + 4, it.cost, afford ? '#fee761' : '#e43b44', 'right');
-    }
-    if (sel) sheets.ui_cursor.draw('bounce', HUB.t * 1000, r.x - 6, r.y + 12);
-  }
-}
-function drawHall(m) {
-  {   // the hero who arrives with a later region
-    const c = heroCard(3), sel = m.sel === 3;
-    drawPanel(c.x, c.y, c.w, c.h, sel);
-    drawPanel9('ui_panel_gold', 'wood', c.cx - 22, c.y + 6, 44, 44);
-    sheets.portrait.draw('locked', 0, c.cx, c.y + 28, { scale: 2, alpha: 0.5 });
-    text(FUTURE_HERO.name, c.cx, c.y + 54, sel ? '#fee761' : '#8b9bb4', 8, 'center');
-    wrap(FUTURE_HERO.blurb, 16).forEach((l, j) => text(l, c.cx, c.y + 72 + j * 9, '#5a6988', 6, 'center'));
-    wrap(FUTURE_HERO.hint, 16).forEach((l, j) => text(l, c.cx, c.y + 100 + j * 9, '#5a6988', 5, 'center'));
-    text('SOMEDAY', c.cx, c.y + 130, '#5a6988', 6, 'center');
-    if (sel) sheets.ui_cursor.draw('bounce', HUB.t * 1000, c.x - 6, c.y + 60);
-  }
-  for (let i = 0; i < 3; i++) {
-    const k = HERO_ORDER[i], hd = HEROES[k], c = heroCard(i), sel = i === m.sel, open = heroOpen(k), rank = masteryRank(k);
-    drawPanel(c.x, c.y, c.w, c.h, sel);
-    drawPanel9('ui_panel_gold', META.hero === k ? 'gold' : 'wood', c.cx - 22, c.y + 6, 44, 44);
-    sheets.portrait.draw(open ? hd.portrait : 'locked', 0, c.cx, c.y + 28, { scale: 2 });
-    if (!open) sheets.ui_lock.draw('locked', 0, c.cx, c.y + 32);
-    text(open ? hd.name.toUpperCase() : '???', c.cx, c.y + 54, sel ? '#fee761' : '#ffffff', 8, 'center');
-    if (open) {
-      const hearts = hd.hp / 2;
-      for (let h = 0; h < hearts; h++) sheets.ui_heart.draw('full', 0, c.cx - (hearts - 1) * 5 + h * 10, c.y + 66);
-      text(`SPEED ${hd.speed}`, c.cx, c.y + 74, '#c0cbdc', 6, 'center');
-      text(hd.trait, c.cx, c.y + 82, '#fee761', 5, 'center');
-      const wn = WEAPONS[hd.weapon].name.toUpperCase(), wx = c.cx - wn.length * 3 - 8;
-      drawIcon(hd.weapon, wx, c.y + 94, 0.75); text(wn, wx + 8, c.y + 91, '#c0cbdc', 6);
-      text(hd.passiveName, c.cx, c.y + 102, '#2ce8f5', 6, 'center');
-      wrap(hd.passiveDesc.toUpperCase(), 17).slice(0, 3).forEach((l, j) => text(l, c.cx, c.y + 110 + j * 6, '#8b9bb4', 5, 'center'));
-      for (let s = 0; s < 4; s++) sheets.ui_glyph.draw(s < rank ? 'star' : 'star_empty', 0, c.cx - 13 + s * 9, c.y + 129);
-      const nxt = rank < 4 ? (rank === 1 ? hd.perk : rank === 3 ? hd.perk2 : rank === 0 ? WEAPONS[hd.exclusive].name.toUpperCase() : MASTERY[rank]) : 'MASTERED';
-      text(rank < 4 ? 'NEXT: ' + nxt : nxt, c.cx, c.y + 135, '#63c74d', 5, 'center');
-      if (META.hero === k) { sheets.ui_glyph.draw('check', 0, c.cx - 20, c.y + 148); text('CHOSEN', c.cx - 13, c.y + 144, '#63c74d', 6); }
-    } else { text('A LEGEND SO FAR', c.cx, c.y + 80, '#8b9bb4', 6, 'center'); wrap(hd.unlock.text, 16).forEach((l, j) => text(l, c.cx, c.y + 96 + j * 9, '#fee761', 6, 'center')); }
-    if (sel) sheets.ui_cursor.draw('bounce', HUB.t * 1000, c.x - 6, c.y + 60);
-  }
-  text('STARS = REGIONS CLEARED WITH THAT HERO. EACH STAR TEACHES THEM SOMETHING NEW.', W / 2, 188, '#8b9bb4', 5, 'center');
-}
-function drawRecords() {
-  const b = META.best;
-  const rows = [['RUNS / DEATHS', `${META.runs} / ${META.deaths}`], ['LONGEST RUN', fmtTime(b.time)], ['MOST KILLS', String(b.kills)],
-    ['TOTAL KILLS', String(META.kills)], ['ACORNS EARNED', String(META.earned)], ['ACORNS LOST TO RISK', String(META.lost)],
-    ['CAMPS LIT', String(Object.keys(META.camps).length)]];
-  rows.forEach((r, i) => { text(r[0], 130, 36 + i * 13, '#c0cbdc', 7); text(r[1], 330, 36 + i * 13, '#fee761', 7, 'right'); });
-  REGION_ORDER.forEach((k, i) => {
-    const st = META.regions[k], y = 132 + i * 13;
-    text(REGION_DEFS[k].name, 130, y, '#ffffff', 6);
-    text(st ? `CLEARED x${st.clears}  BEST ${fmtTime(st.best)}` : 'NOT YET CHARTED', 330, y, st ? '#63c74d' : '#8b9bb4', 6, 'right');
-  });
-  for (const k of ['woods', 'marsh']) {
-    const i = REGION_ORDER.length + ['woods', 'marsh'].indexOf(k), y = 132 + i * 13;
-    text(REGION_DEFS[k].name, 130, y, '#5a6988', 6); text('BEYOND THE GATE, NOT BUILT', 330, y, '#5a6988', 6, 'right');
-  }
-  sheets.npc_marta.draw('idle', HUB.t * 1000, 80, 100, { scale: 3 });
-  sheets.chicken.draw('idle', HUB.t * 1000, 400, 150, { scale: 2 });
-  text(META.runs ? (META.deaths > META.runs / 2 ? 'DYING IS HOW THE REALM LEARNS.' : 'TO THE NEXT ONE!') : 'NO STORIES YET. GO MAKE SOME!', 240, 190, '#8b9bb4', 6, 'center');
-}
-const BEAST_COLS = 7;
-function beastCell(i) { return { x: 240 + (i % BEAST_COLS - 3) * 36, y: 58 + Math.floor(i / BEAST_COLS) * 34 }; }
-function drawBestiary(m) {
-  const met = ENEMY_ORDER.filter(k => beast(k).met).length;
-  text(`${met} / ${ENEMY_ORDER.length} MET`, W / 2, 34, '#8b9bb4', 6, 'center');
-  ENEMY_ORDER.forEach((k, i) => {
-    const c = beastCell(i), b = beast(k), d = ETYPES[k], sel = i === m.sel, s = sheets[k];
-    drawPanel(c.x - 16, c.y - 16, 32, 32, sel);
-    if (b.met) { sheets.shadow.draw('idle', 0, c.x, c.y + 7, { scale: d.boss ? 1.3 : 1 }); s.draw('walk', HUB.t * 1000 + i * 90, c.x, c.y - (d.boss ? 2 : 0), { alpha: d.alpha, scale: d.boss ? 0.75 : 1 }); }
-    else s.drawFrame(0, c.x, c.y, { white: true, alpha: 0.22, scale: d.boss ? 0.75 : 1 });
-    if (sel) sheets.ui_cursor.draw('bounce', HUB.t * 1000, c.x - 22, c.y);
-  });
-  const k = ENEMY_ORDER[m.sel], d = ETYPES[k], b = beast(k), y0 = 128;
-  if (!b.met) { text('? ? ?', W / 2, y0 + 8, '#8b9bb4', 8, 'center'); text('YOU HAVE NOT MET THIS ONE YET.', W / 2, y0 + 24, '#8b9bb4', 6, 'center'); return; }
-  const name = d.title || k.toUpperCase();
-  text(name, 60, y0, '#fee761', 8); if (d.boss) text('BOSS', 60 + name.length * 8 + 8, y0 + 1, '#e43b44', 6);
-  text(`HP ${d.hp}  SPEED ${d.speed}  DAMAGE ${d.dmg}  XP ${d.xp}`, 60, y0 + 13, '#c0cbdc', 6);
-  wrap(d.about.toUpperCase(), 60).slice(0, 2).forEach((l, j) => text(l, 60, y0 + 25 + j * 8, '#8b9bb4', 6));
-  const tag = (label, list, x) => {
-    text(label, x, y0 + 50, '#8b9bb4', 6);
-    if (!list || !list.length) { text('NOTHING', x + 44, y0 + 50, '#8b9bb4', 6); return; }
-    let cx = x + 44;
-    for (const el of list) { const known = b.known[el]; text(known ? ELEMENTS[el].name : '???', cx, y0 + 50, known ? ELEMENTS[el].color : '#8b9bb4', 6); cx += (known ? ELEMENTS[el].name.length : 3) * 6 + 8; }
-  };
-  tag('WEAK', d.weak, 60); tag('SHRUGS', d.resist, 250);
-  text(`SLAIN ${b.kills}`, 420, y0, b.kills ? '#63c74d' : '#8b9bb4', 6, 'right');
-}
+function drawMenu(m, dt) { renderKeeperMenu(m, dt); }
+/* MENU_UI */
 
 // ------------------------------------------------------------ main loop
 let last = 0;
@@ -1946,14 +1958,17 @@ function loop(ts) {
 let scaleK = 1;
 function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H) || 1;
-  const k = Math.min(8, Math.max(1, Math.ceil(s * (devicePixelRatio || 1) - 0.02)));   // integer upscale >= device pixels
+  const k = Math.min(8, Math.max(2, 2 * Math.ceil((s * (devicePixelRatio || 1) - 0.02) / 2))); // integer upscale for both world and 2x menu layer
   if (k !== scaleK || canvas.width !== W * k) { scaleK = k; canvas.width = W * k; canvas.height = H * k; }
   const integer = Math.abs(s - Math.round(s)) < 0.02;
   canvas.style.imageRendering = integer ? 'pixelated' : 'auto';
   canvas.style.width = Math.floor(W * s) + 'px'; canvas.style.height = Math.floor(H * s) + 'px';
   present();
 }
-function present() { cctx.imageSmoothingEnabled = false; cctx.drawImage(back, 0, 0, W * scaleK, H * scaleK); }
+function present() {
+  cctx.imageSmoothingEnabled = false; cctx.drawImage(back, 0, 0, W * scaleK, H * scaleK);
+  if (menuReady && (HUB.menu || G?.state === 'levelup')) cctx.drawImage(menuCanvas, 0, 0, W * scaleK, H * scaleK);
+}
 addEventListener("resize", fit); fit();
 // fullscreen: [ ] button (top right, hides when the mouse is idle) or the F key; ESC / F leaves again
 const fsBtn = document.getElementById('fs');
@@ -1980,14 +1995,15 @@ function tick(n, dt = 1 / 60) {
     res: Object.keys(G.res), beacons: curReg().beacons, gates: G.map.gates.filter(g => g.open).length, near: HUB.near && HUB.near.who } : null;
 }
 function dbgRender() { if (screen === 'run' && G) render(); else renderTitle(0.016); present(); }
-function dbgMenu(kind) {
+function dbgMenu(kind, shop) {
   if (!G) returnToWard();
-  const t = G.map.keepers.find(t => t.menu === kind);
+  if(kind==='levelup'){HUB.menu=null;openChest(false);dbgRender();return;}
+  const t = G.map.keepers.find(t => t.menu === kind && (!shop || t.shop === shop));
   if (t) openKeeper(t); else HUB.menu = { kind, t: { who: kind.toUpperCase(), title: kind.toUpperCase(), line: '', menu: kind }, sel: 0, msg: null };
   dbgRender();
 }
 if (DBG) window.__MS = {
-  tick, render: dbgRender, menu: dbgMenu, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,
+  tick, render: dbgRender, menu: dbgMenu, menuItems, menuItemState, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,
   start: k => startRun(k || 'ward'), ward: () => returnToWard(), save: saveMeta,
   reset: () => { localStorage.removeItem(SAVE_KEY); location.reload(); },
   choose: c => { if (G && G.state === 'choice') { if (c === 'home') goHome(); else pressOn(); } },

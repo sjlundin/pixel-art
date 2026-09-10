@@ -58,7 +58,7 @@ passage through the walls and block it with a bramble gate (`gate` sprite). Ever
   nightfall hits that region (existing enemies buffed, spawns doubled, the boss comes hunting enraged);
 * **three beacons** (braziers, `beacon` sprite) spread over its open screens: walk up to light one; all three open
   the region's **vault** (the first `C` screen: a sealed ring of rocks with a `rune_gate`), whose chest gives 10 acorns
-  and a treasure roll weighted towards new weapons and evolutions;
+  and a treasure roll weighted towards new weapons and evolutions, and is the only place the Duplicator is offered;
 * a second, free chest in a rock ring, and its own enemy pool by minutes spent in that region.
 
 | Region | Grid pos | Tier | Boss(es) | Clock | Enemy HP mult | First / repeat clear | Gates |
@@ -88,7 +88,7 @@ two future regions as dashed boxes marked SEALED / SOMEDAY. The HUD carries a 10
 (green = cleared, grey = entered, dark = not yet), waystone dots (red asleep, magenta awake, cyan cleared), gate dots
 and the blinking hero.
 
-## 3. Enemies and elements  (BUILT, unchanged from 1.0)
+## 3. Enemies and elements  (BUILT)
 
 `ETYPES` flags: `fly`, `hop`, `wobble`, `charger` (spiny telegraph), `zigzag`, `still`, `hover`, `tank`, `boss`. Every
 weapon deals one element (steel, fire, frost, shock, holy); beasts weak to it take x1.5, resisting x0.6; reactions are
@@ -98,6 +98,11 @@ region is the comfortable, never the only, answer: the Hollow burns (Violet), th
 
 Drops: heart 1.2%, coin 4%, magnet 0.5%, clock 0.4%, bomb crate 0.6%, acorn 4%, all plus Luck. Bosses drop six red
 gems and eight acorns.
+
+**Stagger** (BUILT). A hit from a `melee` weapon (Star Sword, Vine Whip) knocks a beast out of a telegraphed attack:
+the spiny's wind-up and roll (it stands stunned for 1.1 s, then winds up again), the storm cloud's bolt telegraph (2.5 s
+recharge), any wind-up or rush. A creeping spiny is not attacking and is left alone; thrown and cast weapons never
+stagger; bosses shrug it off (`interruptEnemy` in `game.js`).
 
 ## 4. Heroes  (BUILT, fourth hero PLACEHOLDER)
 
@@ -117,7 +122,9 @@ rerolls per run. `R` or the button under the cards rerolls the whole set.
 
 Passives (max Lv 3 unless noted): Heart Container, Red Potion (only when hurt), Big Magnet, Lucky Coin, and six new
 ones drawn with the shrine's stat glyphs: Whetstone (+12% damage), Candle (+12% area), Hourglass (-8% cooldown),
-Duplicator (+1 projectile, max 2), Wing Boots (+8% speed), Clover (more drops).
+Duplicator (+1 projectile, max 2), Wing Boots (+8% speed), Clover (more drops). The Duplicator is **vault treasure
+only**: it never appears on a level-up card (too strong to stumble on) and the vault chest always offers it, so
+lighting the three beacons is the way to +1 projectile and to the Gale Rangs evolution.
 
 ## 6. Combinations that scale hard  (BUILT first tier, more PLANNED)
 
@@ -127,9 +134,9 @@ list which owned weapons they would evolve, so the knowledge is learnable in pla
 
 | Weapon | Partner | Evolution | What changes |
 |---|---|---|---|
-| Star Sword | Whetstone | Comet Blade | x1.6 damage, a third huge swing |
+| Star Sword | Whetstone | Star Sword mastery | x1.6 damage, gold cutting edge; keeps the sword and returning cut |
 | Fireball | Candle | Inferno | pierces, explodes on every hit |
-| Boomerang | Duplicator | Gale Rangs | +2 rangs, fly 9 s |
+| Boomerang | Duplicator (vault treasure) | Gale Rangs | +2 rangs, fly 9 s |
 | Super Star | Hourglass | Nova Ring | +3 stars, 1.3x radius, 1.7x spin |
 | Thunder | Wing Boots | Tempest | +2 bolts, 1.8x area |
 | Battle Axe | Whetstone | Executioner | x2 damage, +1 axe |
@@ -182,3 +189,7 @@ starting a run from a charted region. Balance across a continued run has **not**
 5. More gate objectives: `kills` (slay N in the region), `keys` (elite carriers), `survive nightfall 90 s`.
 6. Second evolution tier and passive pairs (section 6).
 7. Relics in vaults; weekly seed with a tavern leaderboard.
+
+### Star Sword animation upgrades
+
+Pip keeps the Star Sword throughout progression. Each cut aims at the nearest beast within auto-target range (260 px), mirrored so it always falls top to bottom, and goes where the hero faces when nobody is near. Its held blade winds up, sweeps a 132-degree arc out to 20 px (times the sweep scale), and recovers; damage follows the swept blade once per cut, and every hit staggers a non-boss beast out of its attack (section 3). Level 2 adds a silver trail, level 3 widens the cyan sweep, level 4 adds a sequential returning cut, and level 5 adds gold sparks. Whetstone mastery adds a gold edge and the existing damage/area bonus. Combo timing scales with cooldown; Comet Blade and its giant third swing are removed.

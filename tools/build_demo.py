@@ -13,7 +13,10 @@ if os.path.isdir(rdir):
             regions[fn[:-5]] = json.load(open(os.path.join(rdir, fn), encoding='utf-8'))
 assets = ('<script>window.__ASSETS=' + json.dumps({'manifest': man, 'images': images}) +
           ';window.__REGIONS=' + json.dumps(regions, separators=(',', ':')) + ';</script>')
-game = '<script>\n' + open(os.path.join(root, 'demo', 'game.js'), encoding='utf-8').read() + '\n</script>'
+game_source = open(os.path.join(root, 'demo', 'game.js'), encoding='utf-8').read()
+menu_source = open(os.path.join(root, 'demo', 'pixel-menu.js'), encoding='utf-8').read()
+assert game_source.count('/* MENU_UI */') == 1, 'Missing menu module inclusion point'
+game = '<script>\n' + game_source.replace('/* MENU_UI */', menu_source) + '\n</script>'
 page = open(os.path.join(root, 'demo', 'page.html'), encoding='utf-8').read()
 page = page.replace('<!--ASSETS-->', assets).replace('<!--GAME-->', game)
 out = os.path.join(root, 'demo', 'index.html')

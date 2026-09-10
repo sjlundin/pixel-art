@@ -175,6 +175,10 @@ ORIGINAL = False   # True: pre-polish tiles and props in the fixed palette, ungr
 def ground(ch, get, x, y):
     if ORIGINAL:
         return original_ground(ch, get, x, y)
+    if 58<x<118 and 23<=y<42:
+        if ch=='s':return frame('zen_gravel','idle')
+        if ch=='p':return frame('zen_path','stone'+str(int(hsh(x,y,711)*4)))
+        if ch=='q':return frame('mw_ground','paving')
     if ch=='=' and 147<=x<=161 and 69<=y<=75:
         return frame('mw_ground','paving')
     if ch == 'F':
@@ -237,6 +241,12 @@ PROPS = {
     'castle_spire': ('castle_spire', 'idle', 'base'), 'castle_bastion': ('castle_bastion', 'idle', 'base'),
     'waterfall': ('waterfall', 'flow', 'base'), 'town_gate': ('mw_arrival_gate', 'open', 'base'),
 }
+GARDEN_BUILDINGS={'hero_hall':'dojo','smithy':'forge','tavern':'tea_house','apothecary':'herbs','library':'wizard_house','market_stall':'market'}
+for name,art in GARDEN_BUILDINGS.items():PROPS[name]=('zen_'+art,'idle','base')
+for symbol in ('heroes','forge','tea','herbs','spells','blessings','market'):
+    PROPS['zen_sign_'+symbol]=('zen_service_sign',symbol,'base')
+for name in ('lantern','bridge_deck','bridge_rail','torii','pine','maple','cherry','bamboo','stone','koi'):
+    PROPS['zen_'+name]=('zen_'+name,'idle','tile' if name=='koi' else 'base')
 # natural props sit on the ground, so they get a shadow; built things have their own dark plinth
 SHADOW = {'house': 0, 'oak': 2.0, 'oak2': 2.0, 'willow': 2.0, 'blossom': 2.0, 'pine': 2.0, 'bush': 1.0, 'rock': 1.0,
           'menhir': 1.2, 'haystack': 1.2, 'sign': 0.8, 'lamp': 1.0, 'statue': 1.0, 'waystone': 1.2,
@@ -274,18 +284,18 @@ def render(key, crop=None, scale=1, layers_dir=None):
     for py in range(h):
         for px in range(w):
             if get(px,py)=='f' and py%2==0: placed.append((px,py,'_wheat'))
-    for (px, py, name) in sorted(placed, key=lambda p: p[1]):
+    for (px, py, name) in sorted(placed, key=lambda p: p[1]-(1000 if p[2]=='zen_bridge_deck' else 0)):
         if not (x0 - 12 <= px < x0 + cw + 12 and y0 - 12 <= py < y0 + chh + 12):
             continue
         if name == 'oak' and hsh(px, py, 17) < 0.45:
             name = 'oak2'
-        if name=='vault_pier':continue
+        if name in ('vault_pier','zen_foot'):continue
         spr, anim, anchor = PROPS.get(name, (None, None, 'base'))
         if name=='gate' and [px,py]==[reg['objects']['gate_west']['x'],reg['objects']['gate_west']['y']]:spr='mw_fallen_oak_gate'
         if name=='_wheat':spr,anim,anchor='lw_props','wheat','tile'
         if name in ('oak','oak2','blossom','_canopy') and not ORIGINAL:
             spr,anim,anchor='mw_canopy',('blossom' if name=='blossom' else 'shade' if name=='_canopy' and hsh(px//8,py//8,32)<.72 else 'oak'),'base'
-        if name in ('house','hero_hall','smithy','tavern','apothecary','library','barn') and not ORIGINAL:
+        if name in ('house','barn') and not ORIGINAL:
             spr,anim,anchor='mw_houses','house%d'%({'house':0,'hero_hall':1,'smithy':2,'tavern':0,'apothecary':3,'library':1,'barn':2}[name]),'base'
         dx, dy = (px - x0) * 16, (py - y0) * 16
         if name=='_canopy':

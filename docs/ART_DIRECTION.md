@@ -121,7 +121,7 @@ super-sized head of an existing enemy family or a new family. The health bar is 
 
 **Weapons and projectiles.** Face right, 16x16 default. Spinning things (boomerang, axe) are 4
 frames built with `rot90`. Melee arcs are cyan and white (`c W`). Fire is `R O Y W`. Magic is
-`c B`. Frame 0 should work as a HUD icon, or note which frame does (slash and lightning use frame 1).
+`c B`. Frame 0 should work as a HUD icon, or note which frame does (lightning uses frame 1; the sword uses frame 0).
 
 **Pickups.** 8x8 for gems, coins, hearts; 16x16 for chests and items. Two-frame sparkle. Bright
 saturated colour with a `W` glint.

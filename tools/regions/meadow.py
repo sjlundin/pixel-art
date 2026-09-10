@@ -388,6 +388,81 @@ for x,y,n in ((59,70,'haystack'),(60,69,'barrel'),(50,71,'flowers'),(48,69,'fern
 r.rect(86,39,90,44,'q')
 BIG['shrine']=(5,6)
 
+# ================================================================ 14. THE MAPLE GARDEN
+# A new authored town plan: pond crossing, contemplative west court, east tea garden.
+# Replace the old Ward composition in full so old crates and roofs cannot accumulate.
+r.props=[(x,y,n) for x,y,n in r.props if not (WARD_X0<x<WARD_X1 and WARD_Y0<=y<WARD_Y1)]
+r.rect(59,23,117,41,'G')
+r.rect(86,23,90,26,'q')
+r.path([(88,25),(88,37),(88,42)],3,'q')
+r.path([(64,38),(72,38),(76,34),(88,34),(97,32),(113,32)],2,'p')
+r.path([(70,27),(70,33),(76,34)],2,'p')
+r.path([(99,28),(99,37),(110,38)],2,'p')
+r.path([(110,28),(113,28),(113,39)],2,'p')
+# Pale raked gravel surrounds three mossy rocks; no repeated street grid.
+r.blob(73,30,5,4,'s',seed=510,wobble=.15,only='Gp')
+for x,y in ((70,31),(73,29),(75,32)):r.prop(x,y,'zen_stone')
+r.prop(72,27,'shrine')
+r.prop(72,33,'zen_torii')
+r.prop(70,33,'zen_foot');r.prop(74,33,'zen_foot')
+# Crescent pond with a narrow neck crossed by a red bridge.
+r.blob(83,28,6,3,'~',seed=511,wobble=.12,only='Gp')
+r.blob(81,32,3,4,'~',seed=512,wobble=.10,only='Gp~')
+r.blob(83,28,4,2,'w',seed=513,wobble=.1,only='~')
+r.rect(78,32,84,34,'=')
+r.prop(81,34,'zen_bridge_deck')
+r.prop(81,31,'zen_bridge_rail');r.prop(81,35,'zen_bridge_rail')
+r.rect(77,32,77,34,'p');r.rect(85,32,85,34,'p')
+for x,y in ((80,27),(84,29),(81,30),(80,36)):r.prop(x,y,'zen_koi')
+for x,y in ((78,28),(86,27),(82,36)):r.prop(x,y,'lily')
+for x,y in ((77,30),(85,30),(79,36)):r.prop(x,y,'reed')
+# Every service has a different silhouette and an open approach.
+for x,y,n in ((65,36,'smithy'),(66,25,'hero_hall'),(101,27,'library'),
+              (106,37,'tavern'),(113,26,'apothecary'),(114,37,'market_stall'),(93,26,'board')):
+    r.prop(x,y,n)
+    r.path([(x,y+1),(x,y+3)],2,'p',only='Gp')
+r.path([(65,38),(65,28),(70,28)],2,'p',only='Gp')
+r.path([(94,28),(102,28),(102,32)],2,'p',only='Gp')
+# Pruned pines, maple and cherry clumps frame views instead of obscuring destinations.
+for x,y,n in ((60,28,'zen_pine'),(76,25,'zen_cherry'),(92,29,'zen_maple'),
+              (96,37,'zen_cherry'),(61,40,'zen_maple'),(73,40,'zen_pine'),
+              (102,40,'zen_maple'),(116,33,'zen_cherry'),(108,25,'zen_pine')):r.prop(x,y,n)
+for x,y in ((60,32),(61,34),(115,24),(116,25),(96,24)):r.prop(x,y,'zen_bamboo')
+for x,y in ((76,32),(86,32),(90,38),(98,30),(104,32),(69,34),(111,39)):
+    r.prop(x,y,'zen_lantern')
+for x,y in ((93,36),(109,35),(75,37)):r.prop(x,y,'bench')
+for x,y in ((90,29),(93,30),(95,38),(97,38),(74,25),(75,26),(102,39),(104,40)):
+    r.prop(x,y,'petals')
+for x,y in ((94,36),(109,36),(68,39),(112,24)):r.prop(x,y,'flowers')
+r.prop(64,37,'anvil');r.prop(115,38,'pumpkin')
+# Tea garden water basin and bamboo alcove.
+r.blob(110,34,2,1,'~',seed=514,wobble=.1,only='G')
+r.prop(111,34,'lily');r.prop(112,35,'zen_stone')
+r.obj('home',x=88,y=35)
+# Thin the path shoulders into one continuous line of irregular stepping stones.
+# Grass stays walkable on both sides; there is no narrow collision corridor.
+for yy in range(23,42):
+    for xx in range(59,118):
+        if r.get(xx,yy)=='p':r.set(xx,yy,'G')
+for pts in (
+    [(65,38),(72,38),(76,34),(88,34),(97,32),(113,32)],
+    [(66,27),(70,27),(70,33),(76,34)],[(99,29),(99,37),(110,38)],
+    [(110,28),(113,28),(113,39)],[(65,38),(65,28),(70,28)],
+    [(94,29),(101,29),(101,32)],[(106,39),(106,40),(114,40)],
+):r.path(pts,1,'p',only='G')
+r.rect(77,32,77,34,'p');r.rect(85,32,85,34,'p')
+# Seven service symbols sit beside the keepers, outside their direct approaches.
+services={'hero_hall':'heroes','smithy':'forge','tavern':'tea','apothecary':'herbs',
+          'library':'spells','shrine':'blessings','market_stall':'market'}
+for x,y,n in list(r.props):
+    if n in services:
+        symbol='zen_sign_'+services[n]
+        r.prop(x+2,y+2,symbol);BIG[symbol]=(1,2);PROP_COL[symbol]=(207,178,124)
+for n,sz in {'zen_foot':(1,1),'zen_torii':(6,5),'zen_bridge_deck':(7,3),'zen_bridge_rail':(7,2),
+             'zen_pine':(4,4),'zen_cherry':(4,4),'zen_maple':(4,4),'zen_bamboo':(2,3),
+             'zen_stone':(2,2),'zen_lantern':(1,2),'zen_koi':(1,1)}.items():
+    BIG[n]=sz;PROP_COL[n]=(184,111,80)
+
 if __name__ == '__main__':
     scale = 4
     if '--scale' in sys.argv:

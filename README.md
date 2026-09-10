@@ -6,6 +6,8 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 
 ## Docs
 
+* **[The Maple Garden](demo/garden-review.html)** — rebuilt playable town with a koi pond, red bridge, Japanese garden planting, distinct shops, drifting leaves, and upgraded heroes and keepers. [Source and rebuild notes](docs/GARDEN.md).
+
 * **[Updated assembled meadow](export/meadow-polished/index.html)** — before/after comparison and detailed crops of the improved Castle Lumen, village and meadow. Applied to the live game, with [Aseprite assembly source](art/world/meadow-polished.aseprite) and [build/validation notes](art/world/MEADOW-POLISH.md).
 
 * **[Lumenwild production asset catalog](export/lumenwild-pack/index.html)** — 22 Aseprite sheets, 363 named entries and 432 frames, including biome/material variants and connectivity masks. [Integration contract and rebuild instructions](art/world/PACK.md). Includes an editable scene assembled from the actual tiles.
@@ -56,7 +58,7 @@ python tools/build_demo.py
 * **Enemies** 16x16, 2-frame walk: shroomp, slime, bat, ghost, skeleton, spiny,
   crab (scuttler), cactus (stationary), stormcloud (flyer, bolt telegraph on frame 2), beetle (tank), imp (fire hopper).
 * **Bosses** 32x32, 2 frames: king_shroomp, grand_spook (crowned ghost), bone_knight (skull, shield, greatsword).
-* **Weapons** fireball 16x16x3, star 16x16x2, boomerang 16x16x4, slash 24x24x3,
+* **Weapons** fireball 16x16x3, star 16x16x2, boomerang 16x16x4, slash 24x24 (held sword; runtime arc animation),
   lightning 16x24x3, orb 8x8x2, axe 16x16x4, bomb 16x16x2, hammer 16x16x4 (spin),
   ice_shard 16x16x2, holy_book 16x16x2 (orbiter, glow frame), whip 32x16 (`icon` frame 0 + `swing` x3). Projectiles face right.
 * **Pickups** gem_blue/green/red 8x8x2, heart 8x8x2, coin 8x8x4, chest 16x16 (closed/open),
