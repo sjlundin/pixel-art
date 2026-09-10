@@ -171,7 +171,10 @@ def original_ground(ch, get, x, y):
 # The meadow art pass uses quieter material ramps and large overlapping canopy stamps.
 # This remains a tile renderer; no concept painting is composited over the map.
 _graded = {}
+ORIGINAL = False   # True: pre-polish tiles and props in the fixed palette, ungraded (palette comparisons, tools/astra.py)
 def ground(ch, get, x, y):
+    if ORIGINAL:
+        return original_ground(ch, get, x, y)
     if ch=='=' and 147<=x<=161 and 69<=y<=75:
         return frame('mw_ground','paving')
     if ch == 'F':
@@ -267,7 +270,7 @@ def render(key, crop=None, scale=1, layers_dir=None):
     # Dense woodland is a continuous dark floor with staggered, overlapping crowns.
     for py in range(0,h+2,2):
         for px in range((py//2)%2,w,2):
-            if get(px,py)=='F': placed.append((px,py,'_canopy'))
+            if get(px,py)=='F' and not ORIGINAL: placed.append((px,py,'_canopy'))
     for py in range(h):
         for px in range(w):
             if get(px,py)=='f' and py%2==0: placed.append((px,py,'_wheat'))
@@ -280,9 +283,9 @@ def render(key, crop=None, scale=1, layers_dir=None):
         spr, anim, anchor = PROPS.get(name, (None, None, 'base'))
         if name=='gate' and [px,py]==[reg['objects']['gate_west']['x'],reg['objects']['gate_west']['y']]:spr='mw_fallen_oak_gate'
         if name=='_wheat':spr,anim,anchor='lw_props','wheat','tile'
-        if name in ('oak','oak2','blossom','_canopy'):
+        if name in ('oak','oak2','blossom','_canopy') and not ORIGINAL:
             spr,anim,anchor='mw_canopy',('blossom' if name=='blossom' else 'shade' if name=='_canopy' and hsh(px//8,py//8,32)<.72 else 'oak'),'base'
-        if name in ('house','hero_hall','smithy','tavern','apothecary','library','barn'):
+        if name in ('house','hero_hall','smithy','tavern','apothecary','library','barn') and not ORIGINAL:
             spr,anim,anchor='mw_houses','house%d'%({'house':0,'hero_hall':1,'smithy':2,'tavern':0,'apothecary':3,'library':1,'barn':2}[name]),'base'
         dx, dy = (px - x0) * 16, (py - y0) * 16
         if name=='_canopy':

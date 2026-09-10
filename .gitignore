@@ -3,3 +3,4 @@ __pycache__/
 *.log
 scratch/*.png
 .claude/settings.local.json
+astra/packs/*/*.png

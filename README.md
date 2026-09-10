@@ -16,6 +16,8 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 * `docs/ADDING_ART.md` – how to author, build, preview, export and wire new sprites into the demo.
 * `docs/GAME_DESIGN.md` – the 2.0 game: the realm and its gates, the go-home / press-on choice, beacons and vaults, slots, rerolls, evolutions, resonance, village economy, debug tools, backlog with BUILT / PLACEHOLDER / PLANNED tags.
 * `docs/WORLD.md` – the realm bible: how a region is authored, the rules that make a map read, region 1 in full, and the build order.
+* `PLAN.md` – the master plan: who owns what (Astra = aesthetics, Claude = everything else), milestones with status tags, the queues.
+* `astra/` – the mailbox with Astra, the art director: `BRIEF.md` (standing brief), `outbox/` (prompts), `inbox/` (replies), `packs/` (image panels), `DECISIONS.md` (aesthetic decisions in force). Protocol in `astra/README.md`.
 * `CLAUDE.md` – short brief loaded by agents working in this repo.
 
 ## Layout
@@ -29,13 +31,15 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 | `tools/mapkit.py` | Map authoring brushes (blob, path, ring, scatter, fringe) plus reachability checks and a schematic preview. Needs Pillow. |
 | `tools/regions/*.py` | One hand-composed region each. Running one writes `demo/regions/<key>.json` and a schematic. |
 | `tools/render_region.py` | Renders a region with the real exported tiles, at 1:1 or zoomed. The quality gate before anything is wired into the game. |
+| `tools/astra.py` | Hand-off kit for Astra: `new` a numbered prompt, `pack` labelled image panels (screens, crops, sprites, palettes, game frames), `copy` / `reply` through the clipboard, `status`. |
+| `tools/serve.py` | Dev server for the demo (what `.claude/launch.json` runs) plus `POST /shot` that saves canvas frames as PNG for review packs. |
 | `tools/realm_map.py` | The superseded 80x34 macro-grid sketch of the whole realm. Kept for reference only. |
 | `tools/mockup_village.lua` | Composes `export/village_mockup.png`, the hub laid out as a scene (`--script-param scale=4`). |
 | `aseprite/` | Editable source files – open them in Aseprite. |
 | `export/` | Sheets, JSON (Aseprite json-array format with frame tags), `manifest.json`, `showcase.png`. |
 | `demo/` | Playable game (2.0 "The Realm"). `game.js` + `page.html` + `regions/*.json` are bundled into `index.html` by `tools/build_demo.py`. Title -> the Outer Ward at the foot of Castle Lumen (the hub, inside the world) -> out the town gate and the portcullis drops -> Willow Meadows: farm, light three beacons to open the vault, find the Ford Camp -> the Kingshill stones wake King Shroomp -> kill him and choose: go home and bank everything, or press on with the run at stake. Spawn points, weapon slots, rerolls, evolutions and element resonance as in `docs/GAME_DESIGN.md`; the region and what is wired in `docs/WORLD.md`. `?dbg=1` enables `window.__MS`. The page is fullscreen: the 480x270 game fills the viewport; `F` or the `[ ]` button toggles browser fullscreen. |
 | `demo/regions/*.json` | Composed region data (terrain rows, props, gameplay objects). Written by `tools/regions/<key>.py`, never edited by hand. |
-| `.claude/launch.json` | `demo` / `demo-alt` configs: `python -m http.server` on 8765 / 8766 for previewing `demo/index.html` over http (scripts are inert when the file is opened as a snapshot). |
+| `.claude/launch.json` | `demo` / `demo-alt` configs: `python tools/serve.py` on 8765 / 8766 for previewing `demo/index.html` over http (scripts are inert when the file is opened as a snapshot). |
 
 ## Rebuild everything
 

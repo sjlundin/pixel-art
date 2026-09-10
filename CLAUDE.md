@@ -17,3 +17,9 @@ on characters, none on ground tiles; face right, engine flips; enemies have exac
 
 Aseprite lives at `C:/dev/aseprite/build/bin/aseprite.exe`; always run it with `-b`. Always look at
 a scaled preview (`tools/preview.lua`) before calling a sprite done.
+
+Working model: `PLAN.md` is the master plan and is updated at the end of every session. Aesthetics
+belong to Astra (a ChatGPT art director who sees only images); Claude plans, codes and writes every
+prompt for Astra through the `astra/` mailbox (`astra/README.md` has the protocol, `tools/astra.py`
+the tooling). Outsource visual judgement to Astra with a review pack instead of deciding looks
+yourself; record what Astra decides in `astra/DECISIONS.md` before applying it.
