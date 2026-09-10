@@ -14,7 +14,8 @@ Sebastian carries the mail. The master plan that feeds it is `../PLAN.md`.
    `python tools/astra.py copy NNN --brief` puts the brief and the prompt on the clipboard; paste it
    into Astra, then upload the panel images the command lists (the `NN-*.png` files, never
    `sheet.png`, which is only the thumbnail index for people). `--brief` is only needed once per
-   fresh Astra conversation.
+   fresh Astra conversation. ChatGPT takes about ten images per message: send a large pack in two
+   messages, in panel order, and write "more panels follow, wait for them before answering" on the first.
 3. **Astra answers** in the reply format the prompt asks for.
 4. **Sebastian files it.** Copy Astra's whole reply, then `python tools/astra.py reply NNN`. It lands
    in `inbox/NNN-<slug>.md` (a second round of the same prompt becomes `NNN-<slug>.2.md`). Tell
