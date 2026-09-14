@@ -1,7 +1,7 @@
 -- Windmill Farm: native pixel grids, fixed project palette, top-left lighting.
 -- Three architecture landmarks use the established landmark size exception.
 -- Props remain <=32px; crops/terrain/supplies/critters use the 16px game grid.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local out={}
 local function add(name,w,h,anims,kind)
  out[#out+1]={name='farm_'..name,w=w,h=h,kind=kind or 'prop',anims=anims}

@@ -1,4 +1,5 @@
-local root='C:/dev/pixel-art'
+local here = debug.getinfo(1, "S").source:gsub("^@", "")
+local root = (app.params["root"] or app.fs.filePath(app.fs.filePath(app.fs.filePath(here)))):gsub("\\", "/")   -- repository root, from this script's location
 local s=Sprite{fromFile=root..'/export/meadow-polished/ground.png'}
 s.layers[1].name='01 Terrain | authored region tiles'
 local objects=Sprite{fromFile=root..'/export/meadow-polished/objects.png'}

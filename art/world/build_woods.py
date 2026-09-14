@@ -4,6 +4,7 @@ Uses the project's actual Lua/Aseprite builder with a pack-only output directory
 All output stays under art/world/whispering-woods. Run with Python + Pillow.
 """
 from pathlib import Path
+import os
 import base64
 import html
 import json
@@ -15,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = Path(__file__).resolve().parent / 'whispering-woods'
-ASE = Path('C:/dev/aseprite/build/bin/aseprite.exe')
+ASE = Path(os.environ.get('ASEPRITE', 'C:/dev/aseprite/build/bin/aseprite.exe'))   # set ASEPRITE to use another binary
 FONT = 'C:/Windows/Fonts/consola.ttf'
 
 
@@ -29,16 +30,10 @@ def run(*args):
 def build():
     for folder in ('aseprite', 'sheets', 'sprites', 'layers', 'review'):
         (DEST / folder).mkdir(parents=True, exist_ok=True)
-    # Reuse the real pixel parser, palette, tag creation and frame timing implementation.
-    source = (ROOT / 'tools/build.lua').read_text()
-    source = source.replace('ROOT.."/aseprite"', '"'+(DEST/'aseprite').as_posix()+'"')
-    source = source.replace('local files = app.fs.listFiles(ART)', 'local files = {"99_whispering_woods.lua"}')
-    source = source.replace('ROOT.."/export/manifest.json"', '"'+(DEST/'sheets/manifest.json').as_posix()+'"')
-    # Aseprite extends earlier tags when new frames are appended at their endpoint.
-    # Restore every intended range after the final frame exists, before saving.
-    source = source.replace('  local path = OUT', '  for i, a in ipairs(anims) do\n    spr.tags[i].fromFrame = a.from + 1\n    spr.tags[i].toFrame = a.to + 1\n  end\n  local path = OUT')
-    (DEST / 'build_local.lua').write_text(source)
-    run(ASE, '-b', '--script', DEST/'build_local.lua')
+    # The real builder, pointed at this pack: only the Woods art file, .aseprite files into the pack
+    # folder and a pack-only manifest (tools/build.lua --script-param only= / out= / manifest=).
+    run(ASE, '-b', '--script-param', 'only=99_whispering_woods.lua', '--script-param', 'out=' + (DEST / 'aseprite').as_posix(),
+        '--script-param', 'manifest=' + (DEST / 'sheets/manifest.json').as_posix(), '--script', ROOT / 'tools/build.lua')
     pack = json.loads((DEST/'sheets/manifest.json').read_text())
     assert pack and all(m['name'].startswith('ww_') for m in pack)
     entries, images = [], {}

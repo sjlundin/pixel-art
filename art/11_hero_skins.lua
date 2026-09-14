@@ -1,7 +1,7 @@
 -- Alternate heroes. Same silhouette as Pip (art/10_hero.lua): only colours and the hat change,
 -- so hitboxes and shadows stay valid. Frames are derived from the hero definition at build time.
 
-local hero = dofile("C:/dev/pixel-art/art/10_hero.lua")[1]
+local hero = dofile(ROOT.."/art/10_hero.lua")[1]
 local function frames_of(anim_name)
   for _, a in ipairs(hero.anims) do if a.name == anim_name then return a end end
 end

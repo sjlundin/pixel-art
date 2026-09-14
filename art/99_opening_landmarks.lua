@@ -1,5 +1,5 @@
 -- Opening-area landmarks drawn at their intended world size; never enlarged small sprites.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local C={G='72aa58',g='56884c',h='315c45',l='8dbd66',t='cfb27c',s='b39566',B='368f9a',b='246877',c='75c6bd',E='67796f',L='93a28a',w='c9cfaa'}
 local out={}
 local function add(n,w,h,a) out[#out+1]={name='mw_'..n,w=w,h=h,kind='landmark',colors=C,anims=a} end

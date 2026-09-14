@@ -3,7 +3,7 @@
 
 -- ---- base grids: pulled from 70_tiles.lua at build time so recolours stay exact ----
 local T = {}
-for _, def in ipairs(dofile("C:/dev/pixel-art/art/70_tiles.lua")) do
+for _, def in ipairs(dofile(ROOT.."/art/70_tiles.lua")) do
   for _, a in ipairs(def.anims) do T[def.name .. "/" .. a.name] = a.frames[1] end
 end
 local grass1 = T["tiles/grass1"]

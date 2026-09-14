@@ -1,5 +1,7 @@
 -- preview.lua : composes every frame of every .aseprite into one contact sheet, scaled up
-local ROOT = "C:/dev/pixel-art"
+-- repository root: derived from this script's location (tools/preview.lua); --script-param root=<dir> overrides it
+local here = debug.getinfo(1, "S").source:gsub("^@", "")
+local ROOT = (app.params["root"] or app.fs.filePath(app.fs.filePath(here))):gsub("\\", "/")
 local SCALE = tonumber(app.params["scale"] or "6")
 local only = app.params["only"]  -- optional comma list of names
 local files = app.fs.listFiles(ROOT.."/aseprite"); table.sort(files)

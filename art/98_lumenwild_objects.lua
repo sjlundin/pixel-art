@@ -1,5 +1,5 @@
 -- Authored silhouettes and reusable pixel construction. All colours use the shared palette.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local out={};local props={}
 local function add(name,c) props[#props+1]=P.anim(name,c) end
 local function stone(c,x,y,w,h)

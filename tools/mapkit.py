@@ -253,10 +253,22 @@ class Region:
         }
 
     def save(self, root):
+        """Write demo/regions/<key>.json: one terrain row, prop, object or landscape cell per line, so a
+        change to the composition shows as a readable diff instead of a rewritten one-line blob."""
         p = os.path.join(root, 'demo', 'regions', self.key + '.json')
         os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'w', encoding='utf-8') as f:
-            json.dump(self.to_json(), f, separators=(',', ':'))
+        d = self.to_json()
+        compact = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
+        lines = []
+        for k, v in d.items():
+            if isinstance(v, list) and v and isinstance(v[0], (list, dict, str)):
+                lines.append('%s:[\n%s\n]' % (compact(k), ',\n'.join('  ' + compact(x) for x in v)))
+            elif isinstance(v, dict) and v:
+                lines.append('%s:{\n%s\n}' % (compact(k), ',\n'.join('  %s:%s' % (compact(kk), compact(vv)) for kk, vv in v.items())))
+            else:
+                lines.append('%s:%s' % (compact(k), compact(v)))
+        with open(p, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('{\n' + ',\n'.join(lines) + '\n}\n')
         return p
 
     def preview(self, root, scale=4, grid=True, name=None):

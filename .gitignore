@@ -4,7 +4,7 @@ __pycache__/
 scratch/
 node_modules/
 .claude/settings.local.json
-astra/packs/*/*.png
+archive/astra/packs/*/*.png
 
 # Build output: rebuild with `python tools/build_demo.py` (or `npm run build`).
 demo/index.html

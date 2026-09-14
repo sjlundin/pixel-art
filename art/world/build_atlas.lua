@@ -1,7 +1,8 @@
 -- Run from any directory:
--- C:/dev/aseprite/build/bin/aseprite.exe -b --script C:/dev/pixel-art/art/world/build_atlas.lua
+-- aseprite -b --script art/world/build_atlas.lua   (any working directory; --script-param root=<dir> overrides the root)
 -- The concept plate is preserved exactly. Layers are geographic crops, NOT inferred object layers.
-local ROOT = 'C:/dev/pixel-art'
+local here = debug.getinfo(1, "S").source:gsub("^@", "")
+local ROOT = (app.params["root"] or app.fs.filePath(app.fs.filePath(app.fs.filePath(here)))):gsub("\\", "/")   -- repository root, from this script's location
 local source = app.open(ROOT..'/export/world/lumenwild.png')
 assert(source, 'Missing generated concept plate')
 local w,h=source.width,source.height

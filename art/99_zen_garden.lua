@@ -1,5 +1,5 @@
 -- Authored garden landmarks. Uses the meadow's established landscape ramp.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local out={}
 local C={G='72aa58',g='56884c',h='315c45',i='213f39',l='8dbd66',t='cfb27c',s='b39566',B='368f9a',b='246877',c='75c6bd',E='67796f',L='93a28a',w='c9cfaa'}
 local function add(n,w,h,a,kind) out[#out+1]={name='zen_'..n,w=w,h=h,kind=kind or 'landmark',colors=C,anims=a} end

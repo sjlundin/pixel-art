@@ -1,6 +1,6 @@
 -- Meadow assembly art pass. Large pieces are architectural/canopy stamps, not actors.
 -- Local landscape ramps soften the extreme contrast of the original ground; sprite actors keep their palette.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local C={G='72aa58',g='56884c',h='315c45',i='213f39',j='426e47',l='8dbd66',t='cfb27c',s='b39566',B='368f9a',b='246877',c='75c6bd',E='67796f',L='93a28a',w='c9cfaa'}
 local out={}
 local function def(name,w,h,anims) out[#out+1]={name=name,kind='landmark',w=w,h=h,colors=C,anims=anims} end
@@ -62,7 +62,7 @@ local palace=P.canvas(416,176)
 local function paste(g,x0,y0)
  local yy=0;for row in g:gmatch('[^\n]+') do for xx=1,#row do local p=row:sub(xx,xx);if p~='.' then palace:dot(x0+xx-1,y0+yy,p) end end;yy=yy+1 end
 end
-local parts={};for _,d in ipairs(dofile('C:/dev/pixel-art/art/98_castle.lua')) do parts[d.name]=d.anims[1].frames[1] end
+local parts={};for _,d in ipairs(dofile(ROOT.."/art/98_castle.lua")) do parts[d.name]=d.anims[1].frames[1] end
 paste(c:grid(),8,100);paste(c:grid(),280,100)
 paste(parts.castle_spire,100,5);paste(parts.castle_spire,284,5)
 paste(parts.castle_tower,116,94);paste(parts.castle_tower,268,94)
@@ -71,7 +71,7 @@ def('mw_palace',416,176,{P.anim('idle',palace)})
 -- Native palette variants of existing autotiles keep the live renderer and still renderer aligned.
 local wanted={tiles=true,tiles_village=true,tiles_pond=true,tiles_cliff=true,tiles_farm=true,tiles_stair=true,tiles_desert=true,water=true}
 for _,file in ipairs({'70_tiles.lua','71_tiles_wave2.lua','90_village_tiles.lua','97_terrain_cliff.lua','98_castle.lua','99_flora_farm.lua'}) do
- for _,d in ipairs(dofile('C:/dev/pixel-art/art/'..file)) do
+ for _,d in ipairs(dofile(ROOT.."/art/"..file)) do
   if wanted[d.name] then wanted[d.name]=nil;d.name='mw_'..d.name;d.colors=C;out[#out+1]=d end
  end
 end

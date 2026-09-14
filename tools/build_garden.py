@@ -1,10 +1,11 @@
 """Rebuild/export garden art and actors, compose the map and bundle the playable demo."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 import json
 ROOT=Path(__file__).resolve().parents[1]
-ASE=Path('C:/dev/aseprite/build/bin/aseprite.exe')
+ASE = Path(os.environ.get('ASEPRITE', 'C:/dev/aseprite/build/bin/aseprite.exe'))   # set ASEPRITE to use another binary
 def run(*args):subprocess.run([str(a) for a in args],cwd=ROOT,check=True)
 run(ASE,'-b','--script',ROOT/'tools/build.lua')
 for file in sorted((ROOT/'aseprite').glob('*.aseprite')):

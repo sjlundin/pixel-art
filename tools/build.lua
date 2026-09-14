@@ -1,7 +1,22 @@
--- build.lua : turns text-grid sprite definitions in ../art/*.lua into .aseprite files
--- Run:  aseprite -b --script tools/build.lua   (from C:/dev/pixel-art)
-local ROOT = "C:/dev/pixel-art"
-local ART, OUT = ROOT.."/art", ROOT.."/aseprite"
+-- build.lua : turns the text-grid sprite definitions in art/*.lua into aseprite/*.aseprite files and
+-- keeps export/manifest.json (the sheet catalog the game, the region renderer and the pack catalogs read).
+--
+--   aseprite -b --script tools/build.lua                                       everything
+--   aseprite -b --script-param only=99_windmill_farm.lua --script tools/build.lua
+--       one art file (or a comma list of art file names and/or sprite names); the other manifest
+--       entries are kept, so a partial build never loses a sheet
+--   --script-param out=<dir>        write the .aseprite files somewhere else (an asset pack's folder)
+--   --script-param manifest=<file>  write a manifest holding only the sprites built in this run
+--   --script-param root=<dir>       repository root (default: derived from this script's location)
+--
+-- Works from any directory. The Aseprite JSON export of each sheet is a separate step: tools/export.sh.
+local here = debug.getinfo(1, "S").source:gsub("^@", "")
+ROOT = (app.params["root"] or app.fs.filePath(app.fs.filePath(here))):gsub("\\", "/")   -- global: art files use dofile(ROOT.."/art/world/pixel_brush.lua")
+local ART = ROOT.."/art"
+local OUT = (app.params["out"] or (ROOT.."/aseprite")):gsub("\\", "/")
+local MANIFEST = (app.params["manifest"] or (ROOT.."/export/manifest.json")):gsub("\\", "/")
+local ONLY = app.params["only"] and (","..app.params["only"]..",") or nil
+local function wanted(name) return ONLY == nil or ONLY:find(","..name..",", 1, true) ~= nil end
 
 -- Shared NES/SNES-flavoured palette (Endesga-32 based). One letter = one colour.
 PAL = {
@@ -186,28 +201,51 @@ function build(def)
   print(string.format("  built %-14s %2dx%-2d  %2d frames", def.name, w, h, frameIndex))
 end
 
--- collect definition files
+-- collect definition files (sorted, so a full build is deterministic)
+if not app.fs.isDirectory(OUT) then app.fs.makeAllDirectories(OUT) end
 local files = app.fs.listFiles(ART)
 table.sort(files)
+local built = 0
 for _, f in ipairs(files) do
   if f:match("%.lua$") then
-    print("[" .. f .. "]")
     local defs = dofile(ART.."/"..f)
-    for _, d in ipairs(defs) do build(d) end
+    local fileWanted = wanted(f)
+    local shown = false
+    for _, d in ipairs(defs) do
+      if fileWanted or wanted(d.name) then
+        if not shown then print("[" .. f .. "]"); shown = true end
+        build(d); built = built + 1
+      end
+    end
   end
 end
+if ONLY and built == 0 then error("only=" .. app.params["only"] .. " matched no art file and no sprite") end
 
--- manifest (json) for the demo / engines
+-- manifest: one entry per line, sorted by name, so two agents building different sprites merge cleanly.
+-- A partial build (only=) into the canonical manifest keeps every entry it did not rebuild.
 local function q(s) return '"'..s..'"' end
-local out = {"[\n"}
-for i, m in ipairs(manifest) do
+local function entry_json(m)
   local a = {}
   for _, an in ipairs(m.anims) do
     a[#a+1] = string.format('{"name":%s,"from":%d,"to":%d,"dur":%d,"loop":%s}', q(an.name), an.from, an.to, an.dur, tostring(an.loop))
   end
-  out[#out+1] = string.format('  {"name":%s,"kind":%s,"w":%d,"h":%d,"frames":%d,"anims":[%s]}%s\n',
-    q(m.name), q(m.kind), m.w, m.h, m.frames, table.concat(a,","), i < #manifest and "," or "")
+  local frames = m.frames or (#m.anims > 0 and m.anims[#m.anims].to + 1 or 0)   -- older manifests lacked `frames`
+  return string.format('{"name":%s,"kind":%s,"w":%d,"h":%d,"frames":%d,"anims":[%s]}',
+    q(m.name), q(m.kind or "sprite"), m.w, m.h, frames, table.concat(a, ","))
+end
+local entries = {}
+if ONLY and not app.params["manifest"] and app.fs.isFile(MANIFEST) then
+  local fh = io.open(MANIFEST, "r"); local old = json.decode(fh:read("a")); fh:close()
+  local rebuilt = {}
+  for _, m in ipairs(manifest) do rebuilt[m.name] = true end
+  for _, m in ipairs(old) do if not rebuilt[m.name] then entries[#entries+1] = m end end
+end
+for _, m in ipairs(manifest) do entries[#entries+1] = m end
+table.sort(entries, function(x, y) return x.name < y.name end)
+local out = {"[\n"}
+for i, m in ipairs(entries) do
+  out[#out+1] = "  " .. entry_json(m) .. (i < #entries and ",\n" or "\n")
 end
 out[#out+1] = "]\n"
-local fh = io.open(ROOT.."/export/manifest.json", "w"); fh:write(table.concat(out)); fh:close()
-print("manifest written, "..#manifest.." sprites")
+local fh = io.open(MANIFEST, "wb"); fh:write(table.concat(out)); fh:close()   -- binary: LF line endings on Windows too
+print(string.format("built %d sprites; manifest %s holds %d", built, MANIFEST, #entries))

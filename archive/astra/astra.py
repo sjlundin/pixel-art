@@ -1,4 +1,9 @@
-"""astra.py - the hand-off kit between Claude (planning, code, pipeline) and Astra (aesthetics).
+"""astra.py - ARCHIVED (2026-09-14). The hand-off kit of the retired Astra art-director loop; `pack` still builds
+labelled review panels (python archive/astra/astra.py pack <slug> <item>...), the mailbox commands are history.
+
+Original description follows.
+
+The hand-off kit between Claude (planning, code, pipeline) and Astra (aesthetics).
 
 Astra is a ChatGPT conversation with no access to this repository, so everything it judges must be
 handed over as images and everything it decides comes back as text. This tool makes both directions
@@ -24,8 +29,8 @@ paste into the prompt).
 """
 import json, os, re, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASTRA = os.path.join(ROOT, 'astra')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # archive/astra/astra.py -> repo root
+ASTRA = os.path.dirname(os.path.abspath(__file__))
 OUTBOX, INBOX, PACKS = (os.path.join(ASTRA, d) for d in ('outbox', 'inbox', 'packs'))
 TILE = 16
 SCREEN = (30, 17)                      # tiles per 480x270 game screen

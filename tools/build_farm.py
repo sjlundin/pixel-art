@@ -4,6 +4,7 @@ Run from any directory: python tools/build_farm.py [--skip-build]
 Rebuilds only generated farm outputs after the standard art build. No region edits here.
 """
 from pathlib import Path
+import os
 import argparse
 import base64
 import html
@@ -13,7 +14,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'export/windmill-farm'
-ASE = Path('C:/dev/aseprite/build/bin/aseprite.exe')
+ASE = Path(os.environ.get('ASEPRITE', 'C:/dev/aseprite/build/bin/aseprite.exe'))   # set ASEPRITE to use another binary
 
 def run(*args):
     subprocess.run([str(a) for a in args], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)

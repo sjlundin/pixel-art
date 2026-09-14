@@ -2,8 +2,8 @@
 80 x 34 characters = 240 x 102 tiles = 8 x 6 sectors of 30 x 17.  Renders the M-screen picture
 (2 px per tile = 480 x 204) so the composition can be judged before any tile art exists.
 
-  python tools/realm_map.py                -> scratch/realm_map.png (x6) + a legend / count report
-  python tools/realm_map.py --scale 10     -> bigger preview
+  python archive/realm_map.py                -> scratch/realm_map.png (x6) + a legend / count report
+  python archive/realm_map.py --scale 10     -> bigger preview
 
 Rows are written as three segments (west 23 cols | centre 34 cols | east 23 cols) so they are easy to
 count. The vertical axis of the world is column 38: village gate -> Kingshill -> the causeway across

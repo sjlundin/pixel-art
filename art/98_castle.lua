@@ -1,6 +1,6 @@
 -- CASTLE LUMEN. The landmark the whole realm is arranged around: you start outside its Great Gate
 -- and the endgame is getting in. These pieces are larger than the project's usual 32x32 cap, which
--- is the deliberate exception for landmark architecture (see docs/ART_DIRECTION.md section 1).
+-- is the deliberate exception for landmark architecture (see docs/design/ART_DIRECTION.md section 1).
 --
 -- Everything is composed from shared masonry, crenellation and roof functions rather than typed by
 -- hand, so a hundred-and-forty-pixel keep keeps the same stone as a sixteen-pixel wall segment.

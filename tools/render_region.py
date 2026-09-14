@@ -1,7 +1,7 @@
 """Render a composed region with the real exported tiles, at 1:1 or zoomed.
 
 This is the quality gate between mapkit and the game: it uses the same autotiling rules that
-demo/game.js will use, so what it shows is what the game will draw. Judging tiles in a contact
+src/game/terrain.js uses, so what it shows is what the game will draw. Judging tiles in a contact
 sheet lies; judging them in situ does not.
 
   python tools/render_region.py meadow                 -> scratch/meadow_full.png  (whole region, 1:1)
@@ -171,7 +171,7 @@ def original_ground(ch, get, x, y):
 # The meadow art pass uses quieter material ramps and large overlapping canopy stamps.
 # This remains a tile renderer; no concept painting is composited over the map.
 _graded = {}
-ORIGINAL = False   # True: pre-polish tiles and props in the fixed palette, ungraded (palette comparisons, tools/astra.py)
+ORIGINAL = False   # True: pre-polish tiles and props in the fixed palette, ungraded (palette comparisons, archive/astra/astra.py)
 def ground(ch, get, x, y):
     if ORIGINAL:
         return original_ground(ch, get, x, y)

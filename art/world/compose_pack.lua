@@ -1,4 +1,5 @@
-local ROOT='C:/dev/pixel-art'
+local here = debug.getinfo(1, "S").source:gsub("^@", "")
+local ROOT = (app.params["root"] or app.fs.filePath(app.fs.filePath(app.fs.filePath(here)))):gsub("\\", "/")   -- repository root, from this script's location
 local sprites={}
 local function sprite(name)
  if not sprites[name] then sprites[name]=app.open(ROOT..'/aseprite/'..name..'.aseprite') end;return sprites[name]

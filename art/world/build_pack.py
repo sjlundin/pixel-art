@@ -1,8 +1,9 @@
 """Export only this pack; generate a standalone, offline asset catalog."""
 from pathlib import Path
+import os
 import json, subprocess
 ROOT=Path(__file__).resolve().parents[2]
-ASE=Path('C:/dev/aseprite/build/bin/aseprite.exe')
+ASE = Path(os.environ.get('ASEPRITE', 'C:/dev/aseprite/build/bin/aseprite.exe'))   # set ASEPRITE to use another binary
 DEST=ROOT/'export'/'lumenwild-pack'
 DEST.mkdir(exist_ok=True)
 manifest=json.loads((ROOT/'export/manifest.json').read_text())

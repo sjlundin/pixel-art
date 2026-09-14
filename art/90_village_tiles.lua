@@ -3,7 +3,7 @@
 -- Ground follows the meadow rules: no outlines, 90% flat, sparse marks. Props are outlined decals.
 
 local T = {}
-for _, def in ipairs(dofile("C:/dev/pixel-art/art/70_tiles.lua")) do
+for _, def in ipairs(dofile(ROOT.."/art/70_tiles.lua")) do
   for _, a in ipairs(def.anims) do T[def.name .. "/" .. a.name] = a.frames[1] end
 end
 local grass1 = T["tiles/grass1"]

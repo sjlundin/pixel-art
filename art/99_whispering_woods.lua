@@ -2,7 +2,7 @@
 -- Shared pipeline definitions; no scaling of small sprites to make landmarks.
 -- Environmental overrides extend the meadow's muted landscape ramps into cool teal.
 -- Actors retain the project palette; gold = shelter, pink = fungi, cyan = objectives.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local C={i='152e32',j='204843',h='285b50',g='397965',G='66a77b',l='9ac48b',
   d='203b3b',e='35534a',f='486653',t='b29b70',s='8e805c',N='9d7655',n='614c40',
   b='203f53',B='326273',c='83cec5',E='5e7775',L='8ba395',w='c5cfb0'}

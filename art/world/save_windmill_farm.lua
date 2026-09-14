@@ -1,5 +1,6 @@
 -- Generated review assembly. Native definitions and meadow.py remain authoritative.
-local root='C:/dev/pixel-art'
+local here = debug.getinfo(1, "S").source:gsub("^@", "")
+local root = (app.params["root"] or app.fs.filePath(app.fs.filePath(app.fs.filePath(here)))):gsub("\\", "/")   -- repository root, from this script's location
 local ground=Image{fromFile=root..'/export/windmill-farm/layers/ground.png'}
 local objects=Image{fromFile=root..'/export/windmill-farm/layers/objects.png'}
 local s=Sprite(ground.width,ground.height,ColorMode.RGB)

@@ -1,6 +1,6 @@
 -- Production terrain. Cardinal bits: N=1 E=2 S=4 W=8; joined edges continue across tile boundaries.
 -- Every family includes a full fill and sparse alternatives. Flat ground remains quiet for combat.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local out={}
 local biomes={
  {'meadow','G','g','t','s'}, {'woods','g','h','N','n'}, {'marsh','g','h','L','E'},

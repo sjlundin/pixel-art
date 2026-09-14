@@ -1,6 +1,6 @@
 -- 24px actors: original identities, clearer silhouettes, 1px outlines, feet at row 23.
 -- Gameplay still uses the original foot position and collision radius.
-local P=dofile('C:/dev/pixel-art/art/world/pixel_brush.lua')
+local P=dofile(ROOT.."/art/world/pixel_brush.lua")
 local out={}
 local function actor(role,pose)
  local c=P.canvas(24,24)

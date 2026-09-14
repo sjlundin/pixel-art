@@ -4,6 +4,7 @@ Uses the standard Lua builder's palette/helpers; leaves other packs and the glob
 manifest untouched. A full tools/build.lua build also discovers these definitions.
 """
 from pathlib import Path
+import os
 import html
 import json
 import subprocess
@@ -11,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'export/living-landscape'
-ASE = Path('C:/dev/aseprite/build/bin/aseprite.exe')
+ASE = Path(os.environ.get('ASEPRITE', 'C:/dev/aseprite/build/bin/aseprite.exe'))   # set ASEPRITE to use another binary
 NAMES = ['life_ground', 'life_edges', 'life_details', 'life_plants', 'life_trees']
 
 
@@ -22,13 +23,8 @@ def run(*args):
 def main():
     DEST.mkdir(parents=True, exist_ok=True)
     (DEST / 'sprites').mkdir(exist_ok=True)
-    scratch = ROOT / 'scratch/living-landscape'
-    scratch.mkdir(parents=True, exist_ok=True)
-    builder = (ROOT / 'tools/build.lua').read_text().split('-- collect definition files')[0]
-    builder += '\nfor _,d in ipairs(dofile(ROOT.."/art/99_living_landscape.lua")) do build(d) end\n'
-    script = scratch / 'build.lua'
-    script.write_text(builder)
-    run(ASE, '-b', '--script', script)
+    # Build only this pack's art file; the builder merges its sheets into export/manifest.json.
+    run(ASE, '-b', '--script-param', 'only=99_living_landscape.lua', '--script', ROOT / 'tools/build.lua')
     entries, sprites, colors = [], {}, set()
     palette_text = (ROOT / 'tools/build.lua').read_text().split('-- ---- grid helpers')[0]
     import re
@@ -145,7 +141,7 @@ def main():
     page='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Living Landscape</title>
 <style>body{margin:0;background:#181e24;color:#c0cbdc;font:16px system-ui}main{max-width:1200px;margin:auto;padding:32px}h1{font-size:48px;color:#fee761;margin-bottom:8px}h2{color:#f5cba0}p{line-height:1.6}a{color:#fee761}img{image-rendering:pixelated;max-width:100%;object-fit:contain}#recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}#recipes img{width:100%}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}article{background:#252c35;padding:20px;border-radius:8px;overflow:auto}article img{max-width:none}h3{font:16px monospace}article p{font-size:12px}select,input{padding:12px;background:#252c35;color:#fff;border:1px solid #5a6988;margin:8px 8px 20px 0}header p{max-width:760px}</style>
 <main><header><p>MEADOW SURVIVORS / ENVIRONMENT LIBRARY</p><h1>Living Landscape</h1><p>Small details, distinct places. Quiet ground textures, connected patches, wildflower clusters and nine tree silhouettes in the shared game palette.</p>'''
-    page+=f'<p>{len(NAMES)} sheets / {len(entries)} named assets / {manifest["frames"]} frames. <a href="manifest.json">Integration manifest</a> · <a href="../../docs/LIVING_LANDSCAPE.md">Usage notes</a></p></header><h2>Planting recipes</h2><div id="recipes">'
+    page+=f'<p>{len(NAMES)} sheets / {len(entries)} named assets / {manifest["frames"]} frames. <a href="manifest.json">Integration manifest</a> · <a href="../../docs/features/LIVING_LANDSCAPE.md">Usage notes</a></p></header><h2>Planting recipes</h2><div id="recipes">'
     for i,r in enumerate(recipes): page+=f'<section><h3>{r[0]}</h3><img alt="{r[0]} assembled from the pack" src="scene-{i}.gif"></section>'
     page+='</div><h2>Browse the sheets</h2><label>Family <select id="family"><option value="">All families</option>'+''.join(f'<option>{n}</option>' for n in NAMES)+'</select></label><label>Find <input id="search" type="search" placeholder="sand, birch, daisies…"></label><p id="count" aria-live="polite"></p><div id="grid">'+''.join(cards)+'''</div></main><script>
 const family=document.querySelector('#family'),search=document.querySelector('#search'),cards=[...document.querySelectorAll('article')];
