@@ -42,9 +42,9 @@ Aseprite documents, sheets, metadata and pack previews were rebuilt together.
 
 ## Verification
 
-`tools/check_woods_errands.cjs` covers both errands, duplicate reward prevention,
+`tests/runtime/woods_errands.cjs` covers both errands, duplicate reward prevention,
 once-per-run healing, collected/illuminated art states, home banking, death/retry
-and independence from regional completion. `tools/check_woods_errands_browser.cjs`
+and independence from regional completion. `tests/browser/woods_errands.cjs`
 checks real Chrome menus and scenes and verifies restored light after save reload.
 
 The existing Woods, Fern rescue, story progression and map checks pass. Every floor
@@ -53,4 +53,4 @@ were inspected at 6x; browser screenshots are in `scratch/woods-errands/`. No ex
 art-director verdict or full player balance playtest is claimed.
 
 Rebuild with the standard Woods build/sync/map/demo commands in
-`docs/WHISPERING_WOODS.md`. Run browser checks with Playwright on `NODE_PATH`.
+`docs/features/WHISPERING_WOODS.md`. Run browser checks with Playwright on `NODE_PATH`.

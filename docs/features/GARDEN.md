@@ -21,8 +21,8 @@ Level-up and vault choices use the same higher-resolution layer with three 108px
 - `art/12_garden_characters.lua`: actors, with original palette and pixel outlines.
 - `art/99_zen_garden.lua`: garden scenery, buildings, bridge, koi and path tiles.
 - `tools/regions/meadow.py`: authored placement and terrain.
-- `demo/game.js`: animation, feet alignment, shop ownership and collision integration.
-- `demo/pixel-menu.js`: shared canvas menu drawing, pagination, text wrapping and power cards; bundled by `tools/build_demo.py`.
+- `src/game/` (props, render, hub fragments): animation, feet alignment, shop ownership and collision integration.
+- `src/game/ui_menu.js`: shared canvas menu drawing, pagination, text wrapping and power cards; bundled by `tools/build_demo.py`.
 - `export/garden/town.png` and `characters.png`: production-art previews.
 - `aseprite/garden_*.aseprite` and `zen_*.aseprite`: editable sprites with animation tags.
 
@@ -30,8 +30,8 @@ Run from the repository root:
 
 ```powershell
 python tools/build_garden.py
-node --check demo/game.js
-node tools/check_meadow_runtime.cjs
+npm run check
+node tests/runtime/meadow.cjs
 ```
 
 Serve the repository over HTTP and open `/demo/garden-review.html` or `/demo/index.html`.

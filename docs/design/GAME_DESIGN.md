@@ -1,6 +1,6 @@
 # Game design – Meadow Survivors 2.0 "The Realm"
 
-The playable demo (`demo/game.js`) is a Vampire Survivors-style auto-battler set in **one big realm** of walled-off
+The playable game (`src/game/`, see `docs/ARCHITECTURE.md`) is a Vampire Survivors-style auto-battler set in **one big realm** of walled-off
 regions, wrapped in Zelda-flavoured quests: complete an objective, then return home to bank the rewards. This document is the plan of record. Every section carries a status tag:
 
 * **BUILT** – in the demo and playtested with the debug harness.
@@ -37,11 +37,11 @@ A run is one walk through the realm. Progress lives in one of **three save files
 second question, and `T` on the pause screen returns to the title and the files (giving up a begun run, like `Q`). The stake of a run (`runStake()`) is acorns picked up + coins + minutes + kills/40 + region bonuses, times
 Greed. Going home banks it plus every region clear (charting, hero mastery, shrine caps, hero unlocks). The completion screen shows the rewards and offers a single Go Home action.
 
-## 2. The realm  (BUILT as a first slice; REDESIGNED, see docs/WORLD.md)
+## 2. The realm  (BUILT as a first slice; REDESIGNED, see docs/design/WORLD.md)
 
 **2026-09-10:** region 1 is WIRED AND PLAYABLE. The hub is the Outer Ward at the foot of Castle Lumen, inside the
 world rather than on its own screen; walking out of the town gate begins a run and drops the portcullis behind you.
-`docs/WORLD.md` section 7 describes exactly what the game does now, and is the document to read first. The four-land
+`docs/design/WORLD.md` section 7 describes exactly what the game does now, and is the document to read first. The four-land
 grid described in the rest of this file is GONE from the code; what remains here is the systems design (extraction
 choice, slots, rerolls, evolutions, resonance, economy) which is unchanged and still accurate.
 
@@ -49,7 +49,7 @@ choice, slots, rerolls, evolutions, resonance, economy) which is unchanged and s
 The realm is being redesigned map-first as a hand-authored 240x102-tile overworld with nine regions, one visual spine
 from the village gate to the Ruined Citadel, gates that are pieces of landscape, campfire spawn points, and every
 region visible from day one. The design, the region table, the gate list and the area-by-area build order live in
-`docs/WORLD.md`; the picture is `export/realm_map_draft.png`. Until that world is built, the demo runs the slice
+`docs/design/WORLD.md`; the picture is `export/realm_map_draft.png`. Until that world is built, the demo runs the slice
 described here.
 
 The world is a 10x8 grid of 30x17-tile screens (300x136 tiles). Each region is a 5x4 block of screens laid out by hand
@@ -105,7 +105,7 @@ gems and eight acorns.
 **Stagger** (BUILT). A hit from a `melee` weapon (Star Sword, Vine Whip) knocks a beast out of a telegraphed attack:
 the spiny's wind-up and roll (it stands stunned for 1.1 s, then winds up again), the storm cloud's bolt telegraph (2.5 s
 recharge), any wind-up or rush. A creeping spiny is not attacking and is left alone; thrown and cast weapons never
-stagger; bosses shrug it off (`interruptEnemy` in `game.js`).
+stagger; bosses shrug it off (`interruptEnemy` in `src/game/combat.js`).
 
 **Spiny balance** (2026-09-11). Base HP 10 (was 12), speed 90 (was 95), and charge warning 0.5 s
 (was 0.4 s), easing early sword encounters for Pip. Damage, rewards and spawn timing are unchanged.
@@ -164,8 +164,8 @@ level-up or chest. Level-up cards describe effects without revealing evolution p
 general tips do not explain the recipe. The Woods book quest, Unholy Book reward,
 Codex and first eight formula unlocks are **BUILT**; new saves require a learned
 formula as well as the weapon and partner. Later-zone missing pages are planned.
-See [book progression and save compatibility](BOOK_CODEX.md).
-The table below is a developer reference, not player-facing instructions. `EVOS` in `game.js`:
+See [book progression and save compatibility](../features/BOOK_CODEX.md).
+The table below is a developer reference, not player-facing instructions. `EVOS` in `src/game/data_weapons.js`:
 
 | Weapon | Partner | Evolution | What changes |
 |---|---|---|---|
@@ -201,7 +201,9 @@ deepest tier reached and per-region clears. Notice board = bestiary.
 
 ## 8. Debugging and playtesting  (BUILT)
 
-Open the demo with `?dbg=1`. `F` = 4x speed, `B` = autopilot (kites, grabs gems, walks to the current region's
+Open the game with `?dbg=1` (`npm run serve`, then `http://127.0.0.1:8765/demo/index.html?dbg=1`). `?headless=1` keeps the game from
+starting its own animation loop so a test controls time; `npm test` runs the headless suites in `tests/runtime/`,
+`npm run test:browser` the Chrome suites in `tests/browser/` (see `tests/README.md`). `F` = 4x speed, `B` = autopilot (kites, grabs gems, walks to the current region's
 waystone after `goAt` seconds of that region). `window.__MS`:
 
 * `start(region)`, `tick(frames)` (advances headless, auto-picks level-ups, **stops at the choice screen**), `render()`,
@@ -210,7 +212,7 @@ waystone after `goAt` seconds of that region). `window.__MS`:
   `toStone(region)` puts the hero just below its waystone.
 * `title()`, `files()`, `useFile(n)`, `deleteFile(n)`, `fileSummary(n)`, `fileUsed(n)`, `file` (save files);
   `spawnSpot(fly)`, `compAt(x, y)`, `clearWalk(x0, y0, x1, y1)`, `offScreen(x, y)`, `relocate(e)`, `spawnEnemy(type, x, y)`,
-  `damageEnemy(e, dmg, kx, ky)`, `markSolidDirty()` (spawning and movement, used by `tools/check_meadow_runtime.cjs`).
+  `damageEnemy(e, dmg, kx, ky)`, `markSolidDirty()` (spawning and movement, used by `tests/runtime/meadow.cjs`).
 
 Verified with the harness on 2026-09-09: world build (gates, beacons, vaults), boss kill -> choice -> both branches,
 loss on death after pressing on (nothing banked, tavern counts it), gates opening, region entry starting its clock,
@@ -221,7 +223,7 @@ starting a run from a charted region. Balance across a continued run has **not**
 
 1. Human playtest of region 1: crowd sizes against the corridor and arena widths, whether the 7:00 clock suits a
    region this size, and whether the walk to Kingshill is the right length. The autopilot cannot do this.
-2. Region 1 polish and the atmosphere pass (`docs/WORLD.md` section 8).
+2. Region 1 polish and the atmosphere pass (`docs/design/WORLD.md` section 8).
 3. Whispering Woods, which is where two regions have to coexist in one world.
 4. New bosses in WORLD.md order: Hollow Oak, Marsh Hag, Drowned Bishop, Cinder Wyrm, Hollow King; a frost hero.
 5. More gate objectives: `kills` (slay N in the region), `keys` (elite carriers), `survive nightfall 90 s`.
@@ -235,4 +237,4 @@ Pip keeps the Star Sword throughout progression. Each cut aims at the nearest be
 ### Boss entrances
 Every boss spawned through spawnBoss gets a 3.8-second entrance before combat: King Shroomp leaps into a spore stomp, the Hollow Oak rises among roots, Grand Spook materializes from spectral doubles, and Bone Knight raises a blade in salute. Letterbox titles and a camera pan frame the reveal. The simulation, quest clock, attacks and damage pause; multiple bosses introduce themselves in sequence. Pause/map controls remain available. Combat resumes with one second of player invulnerability. Reduced-motion mode removes camera travel, shake and large sprite movements.
 
-Checks: node tools/check_boss_intro.cjs and tools/check_boss_browser.cjs (Playwright).
+Checks: node tests/runtime/boss_intro.cjs and tests/browser/boss.cjs (Playwright).

@@ -1,4 +1,4 @@
-// node tools/check_weapon_runtime.cjs [optional pre-change game.js]
+// node tests/runtime/weapons.cjs [optional pre-change game.js]
 const assert = require('node:assert/strict');
 const load = require('../harness.cjs');
 

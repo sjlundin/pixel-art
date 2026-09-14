@@ -13,9 +13,9 @@ Validation: the region generator verifies terrain reachability; `node tools/chec
 Rebuild order: Aseprite `tools/build.lua`; export the `mw_*` sprites with the ordinary Aseprite sheet exporter; `python tools/regions/meadow.py`; `python tools/export_meadow_polish.py`; Aseprite `art/world/save_meadow_polish.lua`; `python tools/build_demo.py`. Run the runtime check after changes to geometry, anchors, or collisions.
 
 
-## Opening-area revision — September 10
+## Opening-area revision â€” September 10
 
-`art/99_opening_landmarks.lua` adds native-size environmental architecture: 144×112 town gate, 144×160 eight-frame windmill, 80×72 animated fountains, 64×88 pulsing elder waystone, 96×96 trail gate, 144×112 fallen-oak western threshold, 96×112 vault arch, 32×48 ring stones, and separate stone/timber bridge parapets. These are authored pixel grids, exported through Aseprite; they are not enlarged 32×32 images.
+`art/99_opening_landmarks.lua` adds native-size environmental architecture: 144Ã—112 town gate, 144Ã—160 eight-frame windmill, 80Ã—72 animated fountains, 64Ã—88 pulsing elder waystone, 96Ã—96 trail gate, 144Ã—112 fallen-oak western threshold, 96Ã—112 vault arch, 32Ã—48 ring stones, and separate stone/timber bridge parapets. These are authored pixel grids, exported through Aseprite; they are not enlarged 32Ã—32 images.
 
 The arrival fork now connects the farm and orchard. A paved forecourt, planted commons, small reflecting pool, mill apron, furrowed fields and localized activity clusters add detail. Kingshill's centre has fewer blocking props. The main bridge has five clear travel rows; the orchard footbridge has three. The vault's three-tile barrier opens together while its side footings stay solid. The menu preview fits larger assets to its available space.
 
@@ -28,6 +28,6 @@ Verification: terrain reachability and runtime checks pass for all 16 objective/
 
 The in-app browser is now working. `demo/map-review.html` provides eleven landmark shortcuts and collision-respecting one-tile walk controls through the real game renderer. The embedded debug review mode animates scenery without combat or writing saves. The ordinary game remains available separately.
 
-Live inspection found and fixed the windmill yard canopy obscuring the hero, insufficient camera headroom for its sails, a break in paving through the town gate, an undersized village shrine, and the bridge parapets sorting in front of a hero standing on the deck side. The mill yard now has a wider clearing and a connecting farm lane; approach camera framing fades with distance. The shrine is an 80×96 four-frame asset with a recessed animated crystal.
+Live inspection found and fixed the windmill yard canopy obscuring the hero, insufficient camera headroom for its sails, a break in paving through the town gate, an undersized village shrine, and the bridge parapets sorting in front of a hero standing on the deck side. The mill yard now has a wider clearing and a connecting farm lane; approach camera framing fades with distance. The shrine is an 80Ã—96 four-frame asset with a recessed animated crystal.
 
 Rechecked the windmill and shrine in the browser after rebuilding. Walked the hero against the stone bridge's north railing: movement stopped and the corrected sort kept the hero visible. Browser console showed no warnings or errors. Runtime reachability, bridge width, and gate-opening checks pass. This is interactive visual/collision verification, not a complete combat balance playtest.

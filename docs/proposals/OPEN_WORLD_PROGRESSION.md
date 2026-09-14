@@ -48,7 +48,7 @@ These are recommended defaults, not claims of user approval of exact mechanics. 
 
 ## 3. Current implementation: what a continuing model needs to know
 
-Primary source: [demo/game.js](../demo/game.js). Related UI: [demo/pixel-map.js](../demo/pixel-map.js). Generated playable bundle: [demo/index.html](../demo/index.html), rebuilt with [tools/build_demo.py](../tools/build_demo.py).
+Primary source: [src/game/*.js](../../src/game/) (fragment map in [ARCHITECTURE.md](../ARCHITECTURE.md)). Related UI: [src/game/ui_map.js](../../src/game/ui_map.js). Generated playable bundle: [demo/index.html](../../demo/index.html), rebuilt with [tools/build_demo.py](../../tools/build_demo.py).
 
 | Area | Current behaviour / useful symbols |
 | --- | --- |
@@ -75,9 +75,9 @@ The unconditional arrival protection is confirmed in source. It is an exploitabl
 
 ### Historical documents and existing tests
 
-[docs/WORLD.md](WORLD.md) and parts of [docs/GAME_DESIGN.md](GAME_DESIGN.md) still describe older region loading, sealed gates, and press-on behaviour. Use them for world intent, not unquestioned runtime facts. [docs/MAP.md](MAP.md) and the recent entries in [PLAN.md](../PLAN.md) describe connected travel.
+[docs/design/WORLD.md](../design/WORLD.md) and parts of [docs/design/GAME_DESIGN.md](../design/GAME_DESIGN.md) still describe older region loading, sealed gates, and press-on behaviour. Use them for world intent, not unquestioned runtime facts. [docs/design/MAP.md](../design/MAP.md) and the recent entries in [PLAN.md](../../PLAN.md) describe connected travel.
 
-[tools/check_world_travel.cjs](../tools/check_world_travel.cjs) explicitly expects inactive clocks, enemy HP, encounters, pickups and exploration state to persist. Some assertions will intentionally change if boss resets or independent objective deadlines are added. Change those assertions with a documented reason; do not discard persistence coverage wholesale.
+[tests/runtime/world_travel.cjs](../../tests/runtime/world_travel.cjs) explicitly expects inactive clocks, enemy HP, encounters, pickups and exploration state to persist. Some assertions will intentionally change if boss resets or independent objective deadlines are added. Change those assertions with a documented reason; do not discard persistence coverage wholesale.
 
 ## 4. Correcting the remaining disagreement about clocks
 
@@ -376,7 +376,7 @@ This phase does not implement the entire pressure/objective redesign.
 
 ### Phase B — observe the economy
 
-Extend the existing harness with `tools/check_zone_econ.cjs` or equivalent. Capture a baseline before new reward curves, then compare candidate reward bands and diminishing returns. Start with Meadows and Woods. Do not invent finished multipliers for nine regions.
+Add a suite `tests/runtime/zone_econ.cjs` on `tests/harness.cjs` (see `tests/README.md`) or equivalent. Capture a baseline before new reward curves, then compare candidate reward bands and diminishing returns. Start with Meadows and Woods. Do not invent finished multipliers for nine regions.
 
 ### Phase C — pursuit and border continuity
 
@@ -396,14 +396,14 @@ Only then extend progression to more zones or introduce later evolution stages. 
 
 Existing infrastructure:
 
-- [tools/weapon_harness.cjs](../tools/weapon_harness.cjs): runs real source in a Node VM with a silent canvas and isolated save behaviour.
-- [tools/check_world_travel.cjs](../tools/check_world_travel.cjs): connected travel, state preservation, waypoint/save checks.
-- [tools/check_world_travel_browser.cjs](../tools/check_world_travel_browser.cjs): real Chrome movement, map UI, travel and banking.
-- [tools/check_run_reset.cjs](../tools/check_run_reset.cjs), [tools/check_woods_runtime.cjs](../tools/check_woods_runtime.cjs), [tools/check_boss_intro.cjs](../tools/check_boss_intro.cjs): useful focused regressions.
-- Quest/story checks under `tools/check_*`: select those affected by the change.
+- [tests/harness.cjs](../../tests/harness.cjs): runs real source in a Node VM with a silent canvas and isolated save behaviour.
+- [tests/runtime/world_travel.cjs](../../tests/runtime/world_travel.cjs): connected travel, state preservation, waypoint/save checks.
+- [tests/browser/world_travel.cjs](../../tests/browser/world_travel.cjs): real Chrome movement, map UI, travel and banking.
+- [tests/runtime/run_reset.cjs](../../tests/runtime/run_reset.cjs), [tests/runtime/woods.cjs](../../tests/runtime/woods.cjs), [tests/runtime/boss_intro.cjs](../../tests/runtime/boss_intro.cjs): useful focused regressions.
+- Quest/story suites under `tests/runtime/` and `tests/browser/`: select those affected by the change.
 - `window.__MS.tick`: advances simulation and randomly selects upgrades; stops on several completion/menu states. It is not a complete route-playing agent.
 
-For implementation, rebuild with `python tools/build_demo.py`, then run appropriate `node tools/check_*.cjs` scripts. Confirm available runtimes and browser dependencies rather than assuming a package installation is needed. No gameplay checks were run merely to create this document.
+For implementation, run `npm run check` (bundle + every runtime suite) and `npm run test:browser` for the Chrome suites affected. Confirm available runtimes and browser dependencies rather than assuming a package installation is needed. No gameplay checks were run merely to create this document.
 
 ### Economy matrix
 
@@ -461,6 +461,6 @@ For further design work, resolve the expedition-length/build-budget question and
 
 Suggested instruction to a continuing model:
 
-> Read `docs/OPEN_WORLD_PROGRESSION.md`, repository instructions, and the current travel/combat code. Treat the document as a proposed direction, not completed implementation. Reproduce the transition-protection issue and verify local/global scaling. Implement a narrow first slice with focused regression coverage, preserving saves, story progression, town access and exploration state. Establish an economy baseline for Meadows and Woods before selecting final XP factors. Report observed results separately from hypotheses, and identify any remaining decision that materially changes expedition structure.
+> Read `docs/proposals/OPEN_WORLD_PROGRESSION.md`, repository instructions, and the current travel/combat code. Treat the document as a proposed direction, not completed implementation. Reproduce the transition-protection issue and verify local/global scaling. Implement a narrow first slice with focused regression coverage, preserving saves, story progression, town access and exploration state. Establish an economy baseline for Meadows and Woods before selecting final XP factors. Report observed results separately from hypotheses, and identify any remaining decision that materially changes expedition structure.
 
 The first successful prototype should demonstrate that travel is useful, exploration is welcome, and completing appropriate challenges advances the character more effectively than exploiting a boundary. It does not need global Dread, a permanent hunter, nine tuned regions, or a fully simulated seamless realm.

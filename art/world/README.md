@@ -38,7 +38,7 @@ Three weapon slots initially; a fourth through the shrine. Rerolls belong to per
 4. **Add life locally.** The new sheet supplies flowers, fallen petals, a water lily, swaying reeds, stepping stones, a flickering stone lantern, a pulsing runestone and an animated glowcap. The explorer adds snow, petals, water glints and embers, but these particles are illustrative and are not game simulation.
 5. **Expand into Woods and Marsh.** Finish their tile sets, bottleneck gates and looping arenas before implementing their new bosses. Reuse the same interaction and metadata contract for every later region.
 
-`../../tools/realm_map.py` remains the earlier 80 × 34 macro-grid draft. Its wide layout and these square illustration coordinates are different spaces; do not use one as the other's collision map. Preserve the nine-region topology from `../../docs/WORLD.md`, then revise the gameplay grid around measured arena and corridor sizes.
+`../../archive/realm_map.py` remains the earlier 80 × 34 macro-grid draft. Its wide layout and these square illustration coordinates are different spaces; do not use one as the other's collision map. Preserve the nine-region topology from `../../docs/design/WORLD.md`, then revise the gameplay grid around measured arena and corridor sizes.
 
 ## Rebuild
 

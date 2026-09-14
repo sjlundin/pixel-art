@@ -1,0 +1,147 @@
+# Architecture: where everything lives and how it is built
+
+The code map for Meadow Survivors. Read this before changing code; `docs/AGENTS.md` says how to work
+in the tree alongside other agents, `docs/design/` says what the game is meant to be.
+
+## 1. The repository at a glance
+
+```
+art/            sprite definitions: text grids in Lua, one file per topic (the only art source)
+  world/        asset-pack notes, pack builders, the Lumenwild atlas plate, pixel_brush.lua helpers
+aseprite/       BUILT .aseprite files, one per sprite (committed: Aseprite is a custom build)
+export/         BUILT sheets <name>.png + Aseprite json, manifest.json, catalogs of the asset packs
+src/            the game: page.html shell + game/*.js fragments bundled in game/ORDER.txt order
+demo/           the served web root: index.html (BUILT, not tracked), regions/*.json (BUILT, committed),
+                the *-review.html pages that drive the game for visual review
+tools/          build and pipeline scripts (Aseprite Lua, Python, sh)
+  regions/      one hand-composed region script per region (mapkit brushes -> demo/regions/<key>.json)
+tests/          runtime/ (headless Node) and browser/ (Playwright) suites, harness, runner
+docs/           this file, AGENTS.md, design/ (of record), guides/, features/ (delivery notes),
+                proposals/ (not built), log/ (one note per session)
+archive/        retired: the Astra art-director mailbox and its pack tool, the 2026-09-09 macro-grid
+                realm sketch, the old village mockup. Nothing routes through archive/.
+scratch/        ignored by git: previews, screenshots, throwaway scripts
+```
+
+## 2. Three pipelines
+
+```
+ art/*.lua ──tools/build.lua──▶ aseprite/*.aseprite + export/manifest.json
+                                       │
+                               tools/export.sh (Aseprite CLI per sheet)
+                                       ▼
+                               export/<name>.png + <name>.json
+                                       │
+ tools/regions/<key>.py ──▶ demo/regions/<key>.json ──┤
+ src/game/*.js (ORDER.txt) ───────────────────────────┤
+ src/page.html ───────────────────────────────────────┴──tools/build_demo.py──▶ demo/index.html
+```
+
+| Step | Command | Notes |
+|---|---|---|
+| build art | `aseprite -b --script tools/build.lua` | all of `art/`; `--script-param only=<file.lua or sprite,...>` rebuilds part of it and merges into the manifest; `out=`/`manifest=` redirect a pack build. Works from any directory. |
+| export sheets | `sh tools/export.sh` | every `aseprite/*.aseprite` to `export/`; `$ASEPRITE` overrides the binary |
+| preview | `aseprite -b --script-param scale=6 --script-param only=hero,slime --script-param out=<png> --script tools/preview.lua` | look before calling a sprite done |
+| compose a region | `python tools/regions/meadow.py` (`npm run regions` for all) | validates reachability and the legend, writes the JSON one row / prop per line |
+| render a region | `python tools/render_region.py meadow --half` | real tiles, same autotile rules as the game; missing art is a labelled magenta box |
+| bundle the game | `python tools/build_demo.py` (`npm run build`) | `--check` parses the bundle with node and writes nothing; `--js-only out.js`; `--if-stale` |
+| serve | `python tools/serve.py 8765` (`npm run serve`, `.claude/launch.json`) | rebuilds `demo/index.html` when a source is newer; `POST /shot` saves canvas PNGs |
+| test | `npm test`, `npm run test:browser`, `npm run test:all` | see `tests/README.md` |
+
+Everything under `aseprite/`, `export/`, `demo/index.html` and `demo/regions/` is derived. Change the
+source (`art/*.lua`, `tools/regions/*.py`, `src/`) and rebuild; never hand-edit a derived file. The
+derived art is committed because rebuilding it needs the custom Aseprite build; `demo/index.html` is
+not, because every code change would rewrite a 770 KB file.
+
+The asset packs (`tools/build_farm.py`, `tools/build_living_landscape.py`, `tools/build_garden.py`,
+`art/world/build_woods.py`, `art/world/build_pack.py`) are catalog generators: they call the same
+`tools/build.lua` (with `only=`) and `render_region.py`, then write searchable HTML catalogs and
+contact sheets under `export/<pack>/` or `art/world/<pack>/`. Their sprite sources are the ordinary
+`art/*.lua` files; the copies of `.aseprite`/`.png` files inside a pack folder are review output.
+
+## 3. The game: src/game
+
+One IIFE, one shared scope. `tools/build_demo.py` concatenates the fragments in `ORDER.txt` order and
+wraps them in `(() => { 'use strict'; ... })();`, so a fragment is a plain script: function
+declarations hoist across fragments, but a top-level `const`/`let` must be defined in an earlier
+fragment than the first line that *evaluates* it while loading. Data tables therefore sit before the
+code that reads them at load; everything else can call anything. Each fragment starts in the bundle
+with a `// >>> src/game/<file>` banner, so a stack-trace line number maps back to a file.
+
+Shared state, all defined once and mutated in place: `G` (the current run: player, map, enemies,
+projectiles, clocks, region state; `null` on the title), `META` (the save file being played: acorns,
+unlocks, story flags, bestiary; three files in localStorage, `parseMeta` migrates old shapes), `HUB`
+(keeper proximity and the open menu), `screen` (`title | files | run`), `sheets` (loaded sprite sheets
+by name).
+
+| Fragment | Holds |
+|---|---|
+| `boot.js` | `A` (bundled assets), `W`/`H` 480x270, the back buffer and visible canvas, `DBG` (`?dbg=1`), `HEADLESS` (`?headless=1`), `TRACE` |
+| `assets.js` | `Sheet` (anim lookup, `draw` with flip/rot/alpha/scale, white flash copy), `loadAll` |
+| `audio.js` | WebAudio blips, the `SFX` table |
+| `helpers.js` | `rnd`, `hash`, `text`, 9-slice panels, `wrap`, `dim` |
+| `title_backdrop.js` | the endless meadow behind the title and file screens |
+| `data_enemies.js` | `ELEMENTS`, weak/resist multipliers, `ETYPES` (every beast and boss, flags, bestiary lines), `elemMul` |
+| `data_weapons.js` | `WEAPONS`, `PASSIVES`, slot caps, `EVOS`, `RESONANCE` |
+| `regions.js` | `REGION_DEFS` / `REGION_ORDER`: the registry of authored regions (names, tiers, clocks, pools) |
+| `terrain.js` | autotiling of terrain characters onto tilesets; mirrors `tools/render_region.py` |
+| `props.js` | `PROPS` (sprite, anim, anchor, shadow, solid footprint, keeper `npc`/`menu`), garden and farm tables, minimap colours |
+| `world.js` | `buildWorld` (region JSON to a live map: tiles, props, keepers, objects, gates, beacons), `openGate`, collision (`solidAt`, `footBlocked`, `freeSpot`), reachability (`buildComps`, `compAt`, `clearWalk`, `offScreen`) |
+| `meta.js` | save files and migration, `STATS`, `HEROES`, `SHOPS`, `UNLOCKS`, `BOOK_FORMULAS`, `parseMeta`/`useFile`/`saveMeta`, reroll allowance, `weaponOpen` |
+| `run.js` | `newGame`, spawn points, `beginRun`/`endRun`/`runStake`, story routes, waypoints and fast travel, `enterRegion`/`travelGate`, `startRun`/`returnToWard` |
+| `input.js` | keyboard, pointer and touch, sword aim, `onPress` (key routing per state) |
+| `levelup.js` | `rollChoices`/`applyChoice`/`reroll`, `levelUp`, `openChest`, `evoReady`, resonance recompute |
+| `spawning.js` | `spawnEnemy`/`spawnSpot`/`relocate`, `spawnBoss`, boss entrances, `wakeBosses`, `updateSpawns` (pools by region minutes) |
+| `combat.js` | banners, fx and floating text, `damageEnemy`/`interruptEnemy`/`killEnemy`, drops, `nearestEnemies` |
+| `weapons.js` | `shoot`, the Star Sword (aim, swing, swept hits), orbiters, `updateWeapons` (firing), `updateProjectiles` (motion and hit rules), `explode`, `hurtPlayer` |
+| `update.js` | `moveDir`/`botDir` (debug autopilot), `update(dt)` (the simulation step), `bossBrain`, `gainXp` |
+| `render_map.js` | `drawMap` (visible terrain), prop shadows |
+| `environment.js` | ambient life: animals, koi, butterflies, ripples, spores; pause and reduced-motion aware |
+| `render_props.js` | `drawProp` (y-sorted props, keepers, labels), `drawServiceLabel` |
+| `render_weapons.js` | sword, trails, accents and orbiter drawing |
+| `render.js` | `render()`: camera, layers, entities, overlays |
+| `hud.js` | HUD, icons, the level-up, choice, game-over and clear screens |
+| `title.js` | title and file-select screens, `toTitle` |
+| `hub.js` | `HUB`, keeper visibility, quest states and objectives, `openKeeper`, dialogue, `say`/`spend` |
+| `hub_menus.js` | `menuItems`/`menuConfirm` for every keeper menu (shrine, shops, unlocks, hall, records, bestiary, codex), navigation and clicks |
+| `ui_menu.js` | the 960x540 pixel menu layer: text and panels, keeper menus, cards, file select (was `pixel-menu.js`) |
+| `ui_map.js` | the world map (M) and local atlas (R): drawing, navigation, fast travel (was `pixel-map.js`) |
+| `main.js` | `loop`, `fit`/`present` (integer upscale), fullscreen, idle cursor |
+| `debug.js` | `tick`, `dbgRender`, `dbgMenu`, `window.__MS` (the debug API; only with `?dbg=1`) |
+| `start.js` | load fonts and sheets, then start the loop (unless `HEADLESS`) |
+
+Adding a fragment: create the file, add it to `ORDER.txt` at the right place, run `npm run check`.
+Splitting a fragment that has grown: cut at function boundaries, keep the pieces adjacent in
+`ORDER.txt`, and the bundle is unchanged. The `docs/guides/ADDING_ART.md` section "Wiring into the
+game" names the table or function each kind of content goes into.
+
+## 4. The debug API
+
+`?dbg=1` puts `window.__MS` on the page (`src/game/debug.js`). It is what the tests, the review pages
+and a hidden browser pane use: `start(spawnKey)`, `ward()`, `warp(tx, ty)`, `toStone()`, `tick(n)`
+(advances the simulation headless, auto-picking level-ups, stopping at choice screens and open
+menus), `render()`, `menu(kind)`, `press(key)`, `choose('home')`, `inspect(tx, ty)` (combat-free
+review state used by `demo/*-review.html`), plus the state objects and data tables. `?headless=1`
+keeps the game from starting its own animation loop so a test controls time. `TRACE.text`, set
+through `__MS.trace`, records every menu text draw for layout checks.
+
+## 5. Regions
+
+A region is authored by hand in `tools/regions/<key>.py` with the brushes in `tools/mapkit.py`, written
+to `demo/regions/<key>.json` (terrain rows, props, named objects, landscape cells) and rendered with
+real tiles by `tools/render_region.py` before anything is wired. The game loads every region JSON
+(bundled as `window.__REGIONS`) through `buildWorld`; `PROPS` in `src/game/props.js` and the `PROPS`
+table in `tools/render_region.py` must agree or the preview lies. Rules of composition and the region
+bible: `docs/design/WORLD.md`.
+
+## 6. Conventions that keep agents out of each other's way
+
+* Source of truth is always the smallest authored file: `art/*.lua`, `tools/regions/*.py`, `src/`.
+  Derived files are rebuilt, never patched.
+* The manifest is sorted by sprite name, one entry per line; region JSON is one row/prop per line;
+  the bundle is not tracked. Two agents building different sprites or regions merge without conflict.
+* No absolute paths: every tool derives the repository root from its own location; the Aseprite
+  binary is `$ASEPRITE` or the default `C:/dev/aseprite/build/bin/aseprite.exe`. Worktrees in other
+  folders build themselves, not the main checkout.
+* Tests are plain scripts discovered by folder; a new suite is a new file. Anything a test needs from
+  the game is exposed in `debug.js` under `if (DBG)`, never spliced into the source.

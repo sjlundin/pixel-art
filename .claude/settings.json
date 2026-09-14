@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run build)",
+      "Bash(npm run check)",
+      "Bash(npm run test:browser)",
+      "Bash(npm run test:all)",
+      "Bash(npm run regions)",
+      "Bash(node tests/run.cjs *)",
+      "Bash(python tools/build_demo.py *)",
+      "Bash(python tools/regions/*)",
+      "Bash(python tools/render_region.py *)",
+      "Bash(python tools/art_status.py *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)",
+      "Bash(git ls-files *)",
+      "Bash(git branch --show-current)"
+    ]
+  }
+}

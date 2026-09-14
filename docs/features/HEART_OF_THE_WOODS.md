@@ -10,7 +10,7 @@ The later campaign chapters below remain planned.
 The Root Archive now hosts the [magic-book retrieval quest](BOOK_CODEX.md): bringing
 the book home and handing it to Elwin unlocks the Unholy Book, Codex and eight formulas.
 Each zone after zone two is planned to supply a missing page with further formulas. See the
-[book progression contract](NPC_PROGRESSION_PLAN.md#the-magic-book-and-missing-pages).
+[book progression contract](../proposals/NPC_PROGRESSION_PLAN.md#the-magic-book-and-missing-pages).
 Keep this reward independent of Fern's journal and the archive's trail seals.
 
 ## Chapter one: The Ranger Journal — BUILT
@@ -84,11 +84,11 @@ python tools/sync_woods_assets.py
 python tools/regions/woods.py
 python tools/build_demo.py
 python tools/build_woods_review.py
-node tools/check_heart_woods.cjs
-node tools/check_woods_runtime.cjs
-node tools/check_story_progression.cjs
+node tests/runtime/heart_woods.cjs
+node tests/runtime/woods.cjs
+node tests/runtime/story_progression.cjs
 # With Playwright available on NODE_PATH:
-node tools/check_heart_woods_browser.cjs
+node tests/browser/heart_woods.cjs
 ```
 
 The pack builder validates dimensions, tags, durations, nonempty frames and animation

@@ -34,8 +34,8 @@ The Fairy Spring remains optional: lighting the farm beacon enables one full hea
 per run. Visiting at full health preserves the heal. Quest progress, recruitment
 and hero selection are isolated per save file and survive reloads.
 
-Validation: `node tools/check_farm_story.cjs`, `node tools/check_meadow_runtime.cjs`
-and `node tools/check_farm_browser.cjs` (Playwright on NODE_PATH). The browser check
+Validation: `node tests/runtime/farm_story.cjs`, `node tests/runtime/meadow.cjs`
+and `node tests/browser/farm.cjs` (Playwright on NODE_PATH). The browser check
 covers both quest menus, the town square, direct hero selection, save/reload and
 save-file isolation. Screenshots are in `scratch/farm-story/`.
 
@@ -65,8 +65,8 @@ Older saves with Violet already selected receive her trail lead automatically.
 Previously banked Woods clears receive the Lanternrest starting point. Progress
 remains isolated per save file.
 
-Validation: `node tools/check_story_progression.cjs` covers the complete chain,
-loss/retry, unlock boundaries and veteran saves. `node tools/check_story_browser.cjs`
+Validation: `node tests/runtime/story_progression.cjs` covers the complete chain,
+loss/retry, unlock boundaries and veteran saves. `node tests/browser/story.cjs`
 checks the built demo, reload persistence and save isolation in Chrome. Screenshots
 are in `scratch/story-progression/`. Full player-driven difficulty tuning remains
 separate from these progression and visual checks.

@@ -35,7 +35,7 @@ const PASSIVES = {
 const MAX_PASSIVE_LV = 3, MAX_PASSIVES = 4, BASE_WEAPON_SLOTS = 3;   // a 4th weapon slot is the shrine's Arsenal blessing
 // Evolutions: a Lv 5 weapon plus its partner passive (any level) offers a legendary card that turns the weapon into
 // something much bigger. Numbers are multipliers on the Lv 5 stats; flags are picked up by the weapon code.
-// This is the first tier of "combinations that scale hard"; see docs/GAME_DESIGN.md section 6 for the plan.
+// This is the first tier of "combinations that scale hard"; see docs/design/GAME_DESIGN.md section 6 for the plan.
 const EVOS = {
   slash: { name: 'Star Sword', desc: 'Mastered cuts with a golden edge', with: 'might', dmg: 1.6, area: 1.2 },
   fireball: { name: 'Inferno', desc: 'Fireballs pierce and explode on hit', with: 'area', dmg: 1.3, boom: 26 },

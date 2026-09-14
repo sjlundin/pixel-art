@@ -13,7 +13,7 @@ const REGION_DEFS = {
     limit: 7 * 60, bonus: [60, 25], bosses: ['king_shroomp'],
     pool: m => { const l = ['shroomp', 'shroomp', 'slime']; if (m > 0.7) l.push('bat', 'bat'); if (m > 1.8) l.push('spiny'); if (m > 2.8) l.push('beetle', 'spiny'); if (m > 4) l.push('skeleton', 'bat'); return l; },
   },
-  // Regions beyond the two gates, designed in docs/WORLD.md but not built yet. Their gates name
+  // Regions beyond the two gates, designed in docs/design/WORLD.md but not built yet. Their gates name
   // them so the shape of what is coming is visible from the first run.
   woods: { name:'WHISPERING WOODS', quest:'Wake the Hollow Oak beneath the ancient roots', tier:2, hpMul:1.7,
     limit:8*60, bonus:[90,35], bosses:['ww_hollow_oak_boss'],

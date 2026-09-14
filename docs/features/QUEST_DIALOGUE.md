@@ -23,9 +23,9 @@ keeps the character's spoken line. World interaction prompts are hidden while an
 keeper menu is open. Ordinary dialogue ends with **Enter: Close**.
 
 Implementation: `questDialogueState`, `keeperQuestMarker` and `finishDialogue` in
-`demo/game.js`; presentation in `demo/pixel-menu.js`. Rebuild with
+`src/game/` (see `docs/ARCHITECTURE.md`); presentation in `src/game/ui_menu.js`. Rebuild with
 `python tools/build_demo.py`.
 
-Verification: `node tools/check_quest_dialogue.cjs` and
-`node tools/check_quest_dialogue_browser.cjs` (requires Playwright and Chrome).
+Verification: `node tests/runtime/quest_dialogue.cjs` and
+`node tests/browser/quest_dialogue.cjs` (requires Playwright and Chrome).
 Browser captures are in `scratch/quest-dialogue/`.

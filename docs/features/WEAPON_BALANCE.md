@@ -20,10 +20,10 @@ Values are before hero, passive and elemental modifiers. Levels 1–3 buy contro
 levels 4–5 provide the damage payoff. Base count stays at one; amount bonuses
 add throws. Blizzard adds a second bloom, 1.5× damage, 1.2× radius and a 3.5-second
 slow. The internal `ice_shard` key remains compatible with existing unlocks.
-Validated with `node tools/check_ice_bloom.cjs` and the weapon runtime/browser
+Validated with `node tests/runtime/ice_bloom.cjs` and the weapon runtime/browser
 checks. These are initial tuning values; subjective balance still needs playtime.
 
-September 11, 2026. Changes are in `demo/game.js`, with physical weapon art in
+September 11, 2026. Changes are in `src/game/` (see `docs/ARCHITECTURE.md`), with physical weapon art in
 `art/40_weapons.lua` and `art/41_weapons_wave2.lua`. Rebuild the playable bundle
 with `python tools/build_demo.py`.
 
@@ -86,15 +86,15 @@ colors, asset dependencies or save-format changes are introduced.
 
 ## Verification
 
-`node tools/check_weapon_runtime.cjs` exercises the real combat code: kill
+`node tests/runtime/weapons.cjs` exercises the real combat code: kill
 breakpoints, piercing, returning to a moving player, 30/60/144 Hz updates,
 Fern's projectile bonus, evolutions, cooldown modifiers, bounded trails and
 repeat rendering. An optional pre-change source path compares flight, damage
 and catch timing directly. The before/after comparison passed for targets at
 40, 80, 110, 125 and 140 pixels, with both stationary and moving players.
 
-`node tools/check_sword_runtime.cjs` checks existing sword collision and stagger.
-With Playwright on `NODE_PATH`, `node tools/check_weapon_browser.cjs` renders
+`node tests/runtime/sword.cjs` checks existing sword collision and stagger.
+With Playwright on `NODE_PATH`, `node tests/browser/weapons.cjs` renders
 the bundled game in Chrome, checks for browser exceptions and writes inspection
 screenshots under `scratch/weapon-review/`. Sprite animation frames were inspected
 at 6× using Aseprite's preview script. No external art-director review is claimed.

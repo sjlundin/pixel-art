@@ -17,7 +17,7 @@ The main quest already provides a strong sequence: Tam points to Morrel; three
 beacons bring Morrel home; his town lead reveals Violet; helping her defeat King
 Shroomp recruits her; her next lead opens the Woods and Lanternrest.
 
-The surrounding town does not follow that pacing. In `demo/game.js`, building
+The surrounding town does not follow that pacing. In `src/game/` (see `docs/ARCHITECTURE.md`), building
 definitions create Brann, Marta, Elwin, Sera, Greta and Ollo immediately.
 `keeperVisible()` gates the recent quest characters and companions but otherwise
 returns true. A new player can therefore encounter seven named town NPCs including
@@ -107,7 +107,7 @@ animals and environmental activity, not a row of unavailable vendors.
 ## The magic book and missing pages
 
 **First two zones BUILT as of 2026-09-12; later missing pages remain planned.** See
-[the implemented quest, initial formulas and compatibility](BOOK_CODEX.md).
+[the implemented quest, initial formulas and compatibility](../features/BOOK_CODEX.md).
 The broader staged NPC arrival sequence in this document remains proposed. Weapon
 evolution knowledge belongs to exploration and story progress. Remove explicit
 recipe instructions from ordinary level-up cards, passive cards, general tips and
@@ -237,12 +237,12 @@ slots use the staged opening; switching among slots must not share progression.
    Violet, unbanked/banked Lanternrest and an established purchased-upgrade save.
    Identify every gate before changing behavior.
 2. **Build availability and migration together.** Add centralized character and
-   service eligibility in `demo/game.js`, the durable first-outing event and
+   service eligibility in `src/game/` (see `docs/ARCHITECTURE.md`), the durable first-outing event and
    versioned compatibility. Wire all interaction and confirmation paths before
    hiding any keepers. Keep current combat numbers and prices for comparison.
 3. **Deliver the opening slice.** Stage Tam, Marta, Sera, Morrel and Brann through
-   the first boss attempts. Update keeper menus in `demo/pixel-menu.js` and map
-   discovery in `demo/pixel-map.js`. Test whether town visits are clearer and
+   the first boss attempts. Update keeper menus in `src/game/ui_menu.js` and map
+   discovery in `src/game/ui_map.js`. Test whether town visits are clearer and
    whether failure recovery still feels fair before extending the sequence.
 4. **Extend through the Woods.** Add Greta after banked Lanternrest and Elwin
    after the banked guardian clear. Verify direct hero selection and fresh-run
@@ -268,8 +268,8 @@ choices or require access to an unbuilt region.
 ## Verification and playtest decisions
 
 Extend existing progression checks rather than only testing the new condition
-functions. Use `tools/check_first_quest_gating.cjs`, `tools/check_farm_story.cjs`,
-`tools/check_story_progression.cjs` and `tools/check_run_reset.cjs` for relevant
+functions. Use `tests/runtime/first_quest_gating.cjs`, `tests/runtime/farm_story.cjs`,
+`tests/runtime/story_progression.cjs` and `tests/runtime/run_reset.cjs` for relevant
 regressions. Add focused coverage for staged service access and migration. Run
 the farm/story browser checks against the rebuilt demo and inspect the town and
 map with the actual menus; simulation success alone cannot establish good pacing.

@@ -2,10 +2,10 @@
 
 **September 11 integration update:** a separate 176×100 playable Woods region now uses this pack.
 The Fallen Oak travel link, three beacons, vault and Hollow Oak encounter are wired into the demo.
-See `docs/WHISPERING_WOODS.md` in the repository and `demo/woods-review.html` for current runtime
+See `docs/features/WHISPERING_WOODS.md` in the repository and `demo/woods-review.html` for current runtime
 status. The 80×60 art study and delivery notes below describe the original asset-pack milestone.
 
-The next zone is **Whispering Woods**, the western tier-two journey through Willow Meadows’ Fallen Oak. Its onward route runs south through the Lych Gate into Haunted Hollow. This follows the castle-first geography in `docs/WORLD.md` and the forest art motifs in the Lumenwild painting: an immense hollow oak, pink glowcaps, dark teal crowns, water, timber shelters and warm lanterns.
+The next zone is **Whispering Woods**, the western tier-two journey through Willow Meadows’ Fallen Oak. Its onward route runs south through the Lych Gate into Haunted Hollow. This follows the castle-first geography in `docs/design/WORLD.md` and the forest art motifs in the Lumenwild painting: an immense hollow oak, pink glowcaps, dark teal crowns, water, timber shelters and warm lanterns.
 
 **39 sheets · 127 named entries · 176 frames.** The count includes construction pieces, 16 path connectivity masks, 16 animated shore masks, four shore corners, foliage variants and object states. It does not mean 127 unrelated objects.
 

@@ -1,17 +1,20 @@
 # Meadow Survivors - master plan
 
-The one page that says what is being built, in what order, and who decides what. Updated by Claude
-at the end of every working session. Detailed designs live in `docs/`; this file only orders them.
+The one page that says what is being built, in what order, and who decides what. Detailed designs live
+in `docs/design/`; this file only orders them. Since 2026-09-14 the dated session notes go to
+`docs/log/YYYY-MM-DD-<topic>.md`, one file per session (the entries below are the log up to that day);
+this file is edited by exact-match patches only, because concurrent whole-file writes destroyed its
+head once. How to work here: `docs/AGENTS.md`; where things are: `docs/ARCHITECTURE.md`.
 
 ## Who does what
 
 | Who | Owns | Does not do |
 |---|---|---|
 | **Sebastian** | Hands out the work, makes the aesthetic calls, plays the game, has the final say on everything | |
-| **Claude** | Builds what is handed out: code, art, art pipeline, map composition, gameplay, tools, docs, this log; judges its own art against the scaled preview and `docs/ART_DIRECTION.md` and shows renders when a look is in question | Decide looks over Sebastian's call |
+| **Claude** | Builds what is handed out: code, art, art pipeline, map composition, gameplay, tools, docs, this log; judges its own art against the scaled preview and `docs/design/ART_DIRECTION.md` and shows renders when a look is in question | Decide looks over Sebastian's call |
 
 Astra, the ChatGPT art director of 2026-09-10 to 2026-09-14, is retired; `astra/` is an archive (see
-`astra/README.md`). This file's head was restored from commit 1414d80 on 2026-09-14 after the working
+`archive/astra/README.md`). This file's head was restored from commit 1414d80 on 2026-09-14 after the working
 copy lost its first 11.8 KB to NUL bytes. The milestone tables below are as written on 2026-09-10, with
 owners rewritten without Astra and the Woods rows of M2 marked from the log; nothing else has been
 re-planned. The dated log at the end is the record of what has been built since.
@@ -45,9 +48,9 @@ play it. Everything in M1 is judged against region 1 only.
 | 1.2 | Decide the landscape-versus-actor palette split (comparison panels in pack `002`) | Sebastian | LATER |
 | 1.3 | Apply the 1.1 fix list and the 1.2 decision to `art/`, `tools/regions/meadow.py` and `game.js`; re-render; second review round | Claude | WAIT(1.1, 1.2) |
 | 1.4 | Real in-game frames (title, Ward with HUD, a fight, level-up, shrine menu) captured through `tools/serve.py` into pack `001` | Claude | DONE |
-| 1.5 | First human playtest of region 1 with the checklist in `astra/README.md` (arena width against real crowds, corridor widths, the 7:00 clock, the walk to Kingshill) | Sebastian | NEXT |
+| 1.5 | First human playtest of region 1 with the checklist in `archive/astra/README.md` (arena width against real crowds, corridor widths, the 7:00 clock, the walk to Kingshill) | Sebastian | NEXT |
 | 1.6 | Tune from 1.5: spawn density per room, clock, boss HP; keep the difficulty philosophy (deaths expected, do not soften) | Claude | WAIT(1.5) |
-| 1.7 | Regression harness: extend `tools/check_meadow_runtime.cjs` with a headless run (N ticks, level-ups, boss kill, both choices) that fails on any error; run it before every commit | Claude | NEXT |
+| 1.7 | Regression harness: extend `tests/runtime/meadow.cjs` with a headless run (N ticks, level-ups, boss kill, both choices) that fails on any error; run it before every commit | Claude | DONE as far as infrastructure goes (2026-09-14: `npm test` runs 17 runtime suites in seconds, `npm run test:browser` 14 Chrome suites; `npm run check` is the pre-commit gate). A dedicated long headless-run suite is still open. |
 | 1.8 | Atmosphere pass: a colour script (dusk grading, light layer, emissive letters, particles, hitstop) proposed with renders, approved by Sebastian, then implemented in the renderer | Claude, Sebastian decides | LATER |
 
 ## M2 - Two regions in one world
@@ -65,22 +68,23 @@ play it. Everything in M1 is judged against region 1 only.
 
 Haunted Hollow, Scorched Dunes, Lake Lumen with the Sunken Cathedral, Frozen Crown, Ember Peaks,
 then Castle Lumen's interior as the endgame. One region at a time, same five steps as 2.1 to 2.5,
-bosses in `docs/WORLD.md` order: Drowned Bishop, Cinder Wyrm, Hollow King; a frost hero for the
+bosses in `docs/design/WORLD.md` order: Drowned Bishop, Cinder Wyrm, Hollow King; a frost hero for the
 fourth card in the Hall of Heroes.
 
 ## M4 - Systems that deepen a run
 
 More gate objectives (`kills`, `keys`, `survive nightfall`), the second evolution tier and passive
-pairs, vault relics, a weekly seed with a tavern leaderboard. All in `docs/GAME_DESIGN.md` section 9.
+pairs, vault relics, a weekly seed with a tavern leaderboard. All in `docs/design/GAME_DESIGN.md` section 9.
 Nothing here starts before M2 has two regions playable.
 
 ## Cross-cutting rules
 
-* Commit after every completed task; never leave the tree with a broken build (`tools/build.lua`,
-  `tools/export.sh`, `python tools/regions/meadow.py`, `node tools/check_meadow_runtime.cjs`,
-  `python tools/build_demo.py` all pass).
-* `README.md` contents list and `docs/` stay current; `PLAN.md` status tags are updated at the end
-  of every session.
+* Commit after every completed task, staging only your own paths; never leave the tree with a broken
+  build: `npm run check` (bundle + 17 runtime suites) passes, `npm run test:browser` when rendering, menus,
+  input or travel changed, `tools/build.lua` and `tools/export.sh` when art changed, `python tools/regions/<key>.py`
+  when a region changed. Rules for working next to other sessions: `docs/AGENTS.md`.
+* `README.md` contents list and `docs/` stay current; `PLAN.md` status tags are updated by exact-match
+  patches; every session leaves a note in `docs/log/`.
 * Nothing goes into the game without a render or screenshot being looked at first; nothing is
   called finished without a scaled preview or an in-game frame having been checked. Sebastian has
   the final word on looks.
@@ -90,7 +94,7 @@ Nothing here starts before M2 has two regions playable.
 **Claude**: whatever Sebastian hands out next. Written-down candidates: 1.1 audit fix list, 1.2
 palette comparison, 1.7 regression harness, 1.8 atmosphere pass, 2.6 Reedmarsh, then M3 and M4.
 
-**Sebastian**: hands out the work; play region 1 once with the checklist in `astra/README.md` and
+**Sebastian**: hands out the work; play region 1 once with the checklist in `archive/astra/README.md` and
 pass on what happened (free text is fine).
 
 ## 2026-09-10 — Star Sword redesign (complete)
@@ -104,8 +108,8 @@ falls back to the facing direction when nobody is near; the sweep mirrors so it 
 bottom. Reach 17.5 -> 20 px (the trail follows; the blade sprite is where it was). Melee hits
 (Star Sword, Vine Whip; `melee` flag in `WEAPONS`) stagger a non-boss beast out of a telegraphed
 attack: the spiny's wind-up and roll (stunned 1.1 s, then it winds up again), the storm cloud's
-bolt; bosses shrug it off (`interruptEnemy` in `game.js`, rules in `docs/GAME_DESIGN.md` section 3).
-Verified: `tools/check_sword_runtime.cjs` covers the reach edge, nearest-beast aim and the stagger
+bolt; bosses shrug it off (`interruptEnemy` in `game.js`, rules in `docs/design/GAME_DESIGN.md` section 3).
+Verified: `tests/runtime/sword.cjs` covers the reach edge, nearest-beast aim and the stagger
 through the real tick; `check_meadow_runtime.cjs` green; browser capture of a left-hand cut
 cancelling a spiny's wind-up while the hero faces right. Astra has not seen the trail at the new
 reach; it goes into the next in-game frames pack (1.4).
@@ -121,7 +125,7 @@ file 1 on first load. **Spawns** land only on ground that connects to the hero's
 dead ahead sidesteps along it until the way is open instead of jamming (`detour`), and one that is out of sight, stuck
 and making no headway for three seconds is moved back to reachable ground on its own side (`relocate`; nothing
 visible ever teleports). **Bosses** take no knockback and are not shoved by the crowd. Rules in
-`docs/GAME_DESIGN.md` sections 1 and 3.
+`docs/design/GAME_DESIGN.md` sections 1 and 3.
 Verified: `check_meadow_runtime.cjs` (now with a real in-memory localStorage seeded with a legacy save) covers the
 migration, the file select by keyboard and mouse with text extents, the delete question defaulting to no, 300 arena
 spawns all reachable with a clear approach, a lone-tree sidestep (4.7 s), a nine-tile treeline detour (9.0 s), pocket
@@ -146,13 +150,13 @@ Refined the boomerang, axe and hammer in native Lua/Aseprite art; added bounded 
 trails, return/catch feedback, orbit trails, bomb fuse/radius cues and thunder impact
 accents. Boomerang cooldown is now 2150/1850 ms at levels 1/2 (11.63%/8.11% less
 nominal sustained output); damage, piercing, steering, Fern and level 3+ stats remain
-intact. Calculations and validation commands are in docs/WEAPON_BALANCE.md. Rebuilt
+intact. Calculations and validation commands are in docs/features/WEAPON_BALANCE.md. Rebuilt
 the playable demo; combat regression checks and real Chrome renders passed. Sprite
 frames inspected at 6x. No external aesthetic review claimed.
 
 ## 2026-09-11 - Farm and garden progression
 
-Added Morrel's persistent farm recruitment errand, spring water and a once-per-run fountain heal, town shop arrival and free tonic. Existing progressed saves keep their shop. Added live quest/vault guidance, map details, potion supplies, bees, animal strolls and spring/beacon motes using existing art. Fixed power-card description overlap. Rebuilt demo/index.html. Farm quest, meadow runtime, browser save isolation and map browser suites pass; screenshots inspected. Details: docs/FARM_STORY.md.
+Added Morrel's persistent farm recruitment errand, spring water and a once-per-run fountain heal, town shop arrival and free tonic. Existing progressed saves keep their shop. Added live quest/vault guidance, map details, potion supplies, bees, animal strolls and spring/beacon motes using existing art. Fixed power-card description overlap. Rebuilt demo/index.html. Farm quest, meadow runtime, browser save isolation and map browser suites pass; screenshots inspected. Details: docs/features/FARM_STORY.md.
 
 
 ## Boss entrances - 2026-09-11
@@ -181,7 +185,7 @@ story and Fern's earned-trust recruitment beyond this camp expedition.
 Built five native sheets with 132 named assets / 143 frames: 12 ground materials in
 three variations, 64 patch masks, eight detail stamps, 15 plants and nine trees.
 Added a searchable offline catalog, individual strips, metadata, 6x contact sheets
-and four composed scene recipes. Source and rebuild notes: docs/LIVING_LANDSCAPE.md.
+and four composed scene recipes. Source and rebuild notes: docs/features/LIVING_LANDSCAPE.md.
 Fixed shared Aseprite builder tag expansion; rebuilt only the new pack. Verified
 palette, dimensions, nonempty frames, disjoint tags and straight-run tile borders.
 Asset pack complete; placement into playable maps remains separate. No external
@@ -197,7 +201,7 @@ landscape rendering. Screenshots: scratch/living-landscape/game-*.png.
 
 ## 2026-09-11 - NPC introduction and progression plan
 
-PLANNED: [NPC introductions and a growing Maple Garden](docs/NPC_PROGRESSION_PLAN.md).
+PLANNED: [NPC introductions and a growing Maple Garden](docs/proposals/NPC_PROGRESSION_PLAN.md).
 Reviewed the current keeper, quest, hero, service and save logic. Proposed Tam and
 Marta as the starting town cast, Sera after the first resolved expedition, and
 later services tied to the Morrel/Violet/Woods sequence. Includes failure recovery,
@@ -228,7 +232,7 @@ inherited Morrel button label and overflowing return text. Review pack 004 is pr
 not externally reviewed. No full player combat balance pass claimed.
 
 Remaining archive, sanctuary and forest-restoration campaign work is explicitly planned
-in docs/HEART_OF_THE_WOODS.md; this delivery is the playable first chapter.
+in docs/features/HEART_OF_THE_WOODS.md; this delivery is the playable first chapter.
 
 ## 2026-09-11 - Woodland refinement and optional errands
 
@@ -242,12 +246,12 @@ sheets / 134 named entries / 186 frames total. All 18 approaches remain reachabl
 
 Runtime errands, Woods, Fern rescue, story and map checks pass, including Chrome
 rendering and persistent lanterns after reload. Sprites inspected at 6x. Details in
-docs/WOODS_SIDE_QUESTS.md. Main campaign progression remains planned per user steering;
+docs/features/WOODS_SIDE_QUESTS.md. Main campaign progression remains planned per user steering;
 this work enriches the current world. No external visual review or full player balance
 pass claimed.
 
 ## Ice Bloom — September 12, 2026
-Replaced Ice Shard with a growing snowflake and delayed area burst/50% slow. Low damage at levels 1–3; 9/15 base damage at levels 4/5. Updated Blizzard, snowflake icon and effect, retained unlock key, rebuilt demo. Added burst/timing/area/modifier regression coverage and Chrome growth/burst previews. See docs/WEAPON_BALANCE.md.
+Replaced Ice Shard with a growing snowflake and delayed area burst/50% slow. Low damage at levels 1–3; 9/15 base damage at levels 4/5. Updated Blizzard, snowflake icon and effect, retained unlock key, rebuilt demo. Added burst/timing/area/modifier regression coverage and Chrome growth/burst previews. See docs/features/WEAPON_BALANCE.md.
 
 ## 2026-09-12 - Book discovery and formula progression
 
@@ -255,7 +259,7 @@ Removed explicit evolution recipes from level-up weapon/passive cards and the
 rotating death-screen tips. Rebuilt demo/index.html; JavaScript syntax checks and
 weapon runtime checks passed. Combat and evolution eligibility remain unchanged.
 
-PLANNED in docs/NPC_PROGRESSION_PLAN.md: recover a magic book from the zone-two
+PLANNED in docs/proposals/NPC_PROGRESSION_PLAN.md: recover a magic book from the zone-two
 Root Archive and bring it to Elwin to unlock the Unholy Book, Codex and initial
 formulas. Each zone from three onward carries a missing page unlocking further
 formulas. Includes safe-return persistence, retry, duplicate protection and legacy
@@ -276,7 +280,7 @@ restored lanterns, reduced-motion pixels and console errors pass. Inspected gard
 farm, spring and Hollow Oak screenshots. Woods progression regression passes.
 The broader meadow check passes routes, collision and menus before an existing
 "Spell purchase failed" assertion, reproduced with the environment disabled.
-See docs/LIVING_LANDSCAPE.md and scratch/environment/ for implementation notes
+See docs/features/LIVING_LANDSCAPE.md and scratch/environment/ for implementation notes
 and browser captures. No external art review or full combat balance pass claimed.
 
 ## 2026-09-12 - Lost book and Codex in the first two zones
@@ -293,7 +297,7 @@ formula eligibility, legacy migration and slot isolation pass runtime checks.
 Chrome checks cover quest/return screens, Codex paging and mouse selection plus
 actual saved reloads. Existing weapon, first quest, Woods errand and run-reset
 regressions pass. Reused existing art and archive beacon encounter. Later-zone
-missing pages remain planned. Details: docs/BOOK_CODEX.md.
+missing pages remain planned. Details: docs/features/BOOK_CODEX.md.
 
 ## 2026-09-14 - Clear quest acceptance and dialogue
 
@@ -302,7 +306,7 @@ accept/later actions, active reminders with Close, and named turn-in actions.
 Acceptance closes the dialogue and confirms in the world; Morrel shows beacon
 progress. Full-width quest objectives retain character dialogue and hide stale
 world interaction prompts. Existing saves and exploration-first progress work
-without migration. See docs/QUEST_DIALOGUE.md.
+without migration. See docs/features/QUEST_DIALOGUE.md.
 
 Validation: eight runtime checks pass for dialogue, story progression, first-quest
 gating, farm, Woods errands, Fern, book and run reset. Three Chrome checks pass for
@@ -314,7 +318,7 @@ Inspected offer, active, hand-in, marker and optional quest captures at two size
 
 BUILT: automatic, bidirectional walking along the Fallen Oak trail; cached region encounters, pickups and clocks survive return visits during an expedition. Town remains accessible and safe. M/Tab opens the world map; R opens the detailed local atlas. First entry permanently unlocks each built zone waypoint. Fast travel is guarded by actual town bounds and discovery, with a saved first-unlock tutorial. The town gate opens the map, and Bank & Rest secures carried rewards after walking home. Hero changes bank the current expedition before resetting it. Unfinished destinations remain unavailable.
 
-Runtime and Chrome checks cover both walking crossings, the town gate, map pause/navigation, pointer and keyboard travel, discovery/save migration/file isolation, tutorial acknowledgement, saved reload, and preserved region state. Local atlas, combat, first quest, story progression, Woods, book/Codex, errands, lodge, run reset and boss entrance regressions pass. Screenshots: scratch/world-travel/. Details: docs/MAP.md.
+Runtime and Chrome checks cover both walking crossings, the town gate, map pause/navigation, pointer and keyboard travel, discovery/save migration/file isolation, tutorial acknowledgement, saved reload, and preserved region state. Local atlas, combat, first quest, story progression, Woods, book/Codex, errands, lodge, run reset and boss entrance regressions pass. Screenshots: scratch/world-travel/. Details: docs/design/MAP.md.
 
 
 ## 2026-09-14 - Zone rerolls
@@ -324,7 +328,7 @@ The starting Meadow grants one; Woods discovery, its quest route or legacy progr
 grants the second. Blessings shows the automatic allowance. Existing paid ranks
 remain a minimum, and new discoveries grant only the extra charge during a run.
 Level-up and chest offers share charges; vault/evolution guarantees remain intact.
-Documented pool dilution and reroll probabilities in docs/GAME_DESIGN.md.
+Documented pool dilution and reroll probabilities in docs/design/GAME_DESIGN.md.
 Validated runtime spending/refills/save isolation/legacy handling, world travel,
 run resets, story progression and Codex regressions; Chrome click/keyboard, reload
 and menu screenshots passed. Rebuilt demo/index.html.
@@ -333,7 +337,7 @@ and menu screenshots passed. Rebuilt demo/index.html.
 ## 2026-09-14 — Astra retired, plan head restored
 
 Sebastian retired the Astra loop ("I will hand out the work from now on"): `CLAUDE.md`, `README.md`,
-`astra/README.md` and `astra/DECISIONS.md` say so, the ownership table and queues above are rewritten
+`archive/astra/README.md` and `archive/astra/DECISIONS.md` say so, the ownership table and queues above are rewritten
 without Astra, and the Woods rows of M2 are marked DONE from the log entries of 2026-09-11 to
 2026-09-14. No art, code or game data changed.
 
@@ -346,7 +350,7 @@ bytes with no text left and needs to be rewritten.
 
 ## 2026-09-14 - Open-world progression design handoff
 
-PROPOSED: `docs/OPEN_WORLD_PROGRESSION.md` consolidates the user's open-world goals
+PROPOSED: `docs/proposals/OPEN_WORLD_PROGRESSION.md` consolidates the user's open-world goals
 and the Codex/Fable design critiques into a standalone handoff. Covers persistent
 travel and pursuit, local pressure versus objective deadlines, enemy-origin XP,
 retry reward budgets, build ceilings, fresh waypoint starts, boss completion flow,

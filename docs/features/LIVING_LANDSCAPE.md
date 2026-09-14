@@ -20,14 +20,14 @@ Emission is capped at 90 accents per frame and distant wildlife rests. Garden,
 meadow and woods review pages advance the same environment simulation.
 
 Rebuild with `py -3 tools/build_demo.py` and `py -3 tools/build_woods_review.py`.
-Run `node tools/check_environment_runtime.cjs` and, with Playwright available,
-`node tools/check_environment_browser.cjs`. The checks exercise retreat/settling,
+Run `node tests/runtime/environment.cjs` and, with Playwright available,
+`node tests/browser/environment.cjs`. The checks exercise retreat/settling,
 habitat boundaries, collision immutability, pause, seven rendered locations and
 reduced-motion pixels. Captures are written to `scratch/environment/`.
 
 ## Landscape asset library
 
-[Open the catalog](../export/living-landscape/index.html) or [view the four scene recipes](../export/living-landscape/scenes.png).
+[Open the catalog](../../export/living-landscape/index.html) or [view the four scene recipes](../../export/living-landscape/scenes.png).
 
 Five native Aseprite sheets contain **132 named entries / 143 frames**, using 23 colors
 from the existing palette. The playable Willow Meadows now uses all five sheets in
@@ -40,7 +40,7 @@ Rebuild with `py -3 tools/regions/meadow.py` then `py -3 tools/build_demo.py`.
 The demo build registers the five existing exports automatically. Ground and detail
 layers draw before actors; plants and trees use the existing depth-sorted object pass.
 Meadow grass blends into the established ground palette at 40% opacity.
-Run `node tools/check_living_browser.cjs` with Playwright available for browser checks.
+Run `node tests/browser/living_landscape.cjs` with Playwright available for browser checks.
 
 | Sheet | Contents |
 |---|---|

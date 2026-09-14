@@ -24,7 +24,7 @@ the whole realm is one loop: walk away from the castle to earn the right to walk
 
 Two routes run south, west and east, and meet at the lake. The lake needs both tier-3 clears, so
 the Cathedral is where a long run turns into a legendary one. The number is the difficulty tier,
-which drives the enemy health multiplier (see `docs/GAME_DESIGN.md`).
+which drives the enemy health multiplier (see `docs/design/GAME_DESIGN.md`).
 
 Everything above stays as designed on 2026-09-09 except the castle's role: it used to be the
 distant final region in the north with the village at the south edge. Putting the hub at its foot
@@ -138,11 +138,11 @@ functions so they stay consistent at size:
   and `tiles_farm` (wheat x2, young crop, ploughed, hedge).
 
 Landmark architecture is the deliberate exception to the 32x32 cap; see
-`docs/ART_DIRECTION.md` section 1.
+`docs/design/ART_DIRECTION.md` section 1.
 
 ## 7. Region 1 in the game
 
-Wired and playable. `demo/game.js` loads `demo/regions/meadow.json` (embedded into `index.html` by
+Wired and playable. `buildWorld` (`src/game/world.js`) loads `demo/regions/meadow.json` (embedded into `index.html` by
 `tools/build_demo.py` as `window.__REGIONS`) and autotiles it with the same rules
 `tools/render_region.py` previews with, so the preview and the game agree.
 

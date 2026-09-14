@@ -1,75 +1,114 @@
-# Meadow Survivors – pixel art pack
+# Meadow Survivors
 
-Nintendo-flavoured (NES/SNES palette, chunky outlines, chibi proportions) sprite set for a
-Vampire Survivors–style game. Everything is authored as text grids and built into real
-`.aseprite` files by Aseprite's Lua scripting, then exported to sprite sheets.
+A Nintendo-flavoured (NES/SNES palette, chunky outlines, chibi proportions) pixel-art pack and a
+Vampire Survivors-style game set in one hand-authored, gated realm. Art is authored as text grids in
+Lua and built into real `.aseprite` files by Aseprite's scripting; the game is plain script fragments
+bundled into a single page; regions are composed by hand with brushes. Everything here was built by
+agents, usually several at once: `CLAUDE.md` is their brief, `docs/AGENTS.md` their working rules,
+`docs/ARCHITECTURE.md` the code map.
+
+## Start here
+
+```
+npm install                       once: Playwright for the Chrome suites (Chrome itself must be installed)
+npm test                          17 runtime suites, headless Node, a few seconds
+npm run check                     bundle parses + runtime suites (the pre-commit gate)
+npm run test:browser              14 suites in real Chrome; screenshots under scratch/
+npm run build                     src/ + export/ + demo/regions/ -> demo/index.html (not tracked)
+npm run serve                     dev server on http://127.0.0.1:8765 (rebuilds a stale bundle); the game is
+                                  /demo/index.html, ?dbg=1 exposes window.__MS
+```
+
+Art needs Aseprite (`C:/dev/aseprite/build/bin/aseprite.exe`, or `$ASEPRITE`), always with `-b`:
+
+```
+aseprite -b --script tools/build.lua                      art/*.lua -> aseprite/*.aseprite + export/manifest.json
+aseprite -b --script-param only=99_windmill_farm.lua --script tools/build.lua    one art file, manifest merged
+sh tools/export.sh                                        aseprite/*.aseprite -> export/<name>.png + .json
+python tools/regions/meadow.py && python tools/render_region.py meadow --half    compose, then look
+python tools/art_status.py                                after a rebuild: which art really changed
+```
 
 ## Docs
 
-* **[Open-world progression and zone challenges](docs/OPEN_WORLD_PROGRESSION.md)** — proposed direction and implementation handoff: cross-zone pursuit, fair travel, local pressure, objective commitments, XP incentives, character growth limits, examples and prototype validation. No gameplay changes implemented.
+**Working here**: [`CLAUDE.md`](CLAUDE.md) (the brief), [`docs/AGENTS.md`](docs/AGENTS.md) (rules for
+parallel sessions: exact-match patches, own paths only, derived files, session notes),
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (folders, pipelines, every `src/game` fragment, the debug
+API), [`tests/README.md`](tests/README.md), [`PLAN.md`](PLAN.md) (milestones and rules; the dated log up to
+2026-09-14), [`docs/log/`](docs/log/) (one note per session since).
 
-* **[Quest dialogue and markers](docs/QUEST_DIALOGUE.md)** — available quests, ready hand-ins, explicit acceptance, active objectives and conversations that close after confirming.
+**Design of record** (`docs/design/`): [Art direction](docs/design/ART_DIRECTION.md) (palette, drawing
+rules, animation and category specs, backlog), [Game design](docs/design/GAME_DESIGN.md) (the realm and its
+gates, the go-home choice, beacons and vaults, slots, rerolls, evolutions, resonance, economy, debug tools,
+backlog with BUILT / PLACEHOLDER / PLANNED tags), [The realm](docs/design/WORLD.md) (how a region is
+authored, the rules that make a map read, region 1 in full, build order), [World map and
+waypoints](docs/design/MAP.md).
 
-* **[Responsive environmental life](docs/LIVING_LANDSCAPE.md)** — swimming koi, foraging and startled wildlife, butterflies, brushable plants, water ripples, drifting spores and lantern insects in the playable meadow and woods.
+**Guides** (`docs/guides/`): [Adding art](docs/guides/ADDING_ART.md): author, build, preview, export and
+wire new sprites into the game.
 
-* **[Lost book and Codex](docs/BOOK_CODEX.md)** — playable Woods retrieval quest, Unholy Book reward, eight discovered formulas, and persistent progression across the first two zones.
+**Feature notes** (`docs/features/`, what shipped and how it was verified):
+[Quest dialogue and markers](docs/features/QUEST_DIALOGUE.md),
+[Responsive environmental life](docs/features/LIVING_LANDSCAPE.md),
+[Lost book and Codex](docs/features/BOOK_CODEX.md),
+[Woodland refinements and side quests](docs/features/WOODS_SIDE_QUESTS.md),
+[The Heart of the Woods](docs/features/HEART_OF_THE_WOODS.md),
+[Farm, spring and garden progression](docs/features/FARM_STORY.md),
+[Weapon polish and balance](docs/features/WEAPON_BALANCE.md),
+[The Maple Garden](docs/features/GARDEN.md) ([live review page](demo/garden-review.html)),
+[Whispering Woods](docs/features/WHISPERING_WOODS.md).
 
-* **[Woodland refinements and side quests](docs/WOODS_SIDE_QUESTS.md)** — Rowan's lost toolkit, persistent spring lanterns, a healing service, and richer spring/ruin planting.
+**Proposals** (`docs/proposals/`, not built): [Open-world progression and zone
+challenges](docs/proposals/OPEN_WORLD_PROGRESSION.md), [NPC introduction and progression
+plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 
-* **[The Heart of the Woods](docs/HEART_OF_THE_WOODS.md)** — expansion roadmap and playable first chapter: a refined ranger lodge, the Briar Captain encounter, Fern's journal rescue and home-only recruitment.
-
-* **[NPC introduction and progression plan](docs/NPC_PROGRESSION_PLAN.md)** — proposed quieter opening, staged town arrivals, failure recovery, save compatibility and implementation/playtest criteria.
-
-* **[Farm, spring and garden progression](docs/FARM_STORY.md)** — light the beacons to bring Morrel home, follow his rescue lead to recruit Violet, and choose companions in the town square.
-
-* **[Weapon polish and balance](docs/WEAPON_BALANCE.md)** — clearer physical weapons and pixel attack trails, plus a calculated 11.63% / 8.11% reduction in the boomerang's level 1 / 2 sustained output while preserving damage and its returning, piercing flight.
-
-* **[The Maple Garden](demo/garden-review.html)** — rebuilt playable town with a koi pond, red bridge, Japanese garden planting, distinct shops, drifting leaves, and upgraded heroes and keepers. [Source and rebuild notes](docs/GARDEN.md).
-
-* **[Updated assembled meadow](export/meadow-polished/index.html)** — before/after comparison and detailed crops of the improved Castle Lumen, village and meadow. Applied to the live game, with [Aseprite assembly source](art/world/meadow-polished.aseprite) and [build/validation notes](art/world/MEADOW-POLISH.md).
-
-* **[Lumenwild production asset catalog](export/lumenwild-pack/index.html)** — 22 Aseprite sheets, 363 named entries and 432 frames, including biome/material variants and connectivity masks. [Integration contract and rebuild instructions](art/world/PACK.md). Includes an editable scene assembled from the actual tiles.
-
-* **New: [The Lumenwild visual atlas](art/world/index.html)** — a detailed nine-region world painting, zoomable explorer with ambient life and progression route previews, [editable Aseprite source](art/world/lumenwild.aseprite), and eight new 16×16 environmental accents. [Build notes and production plan](art/world/README.md). This is an art foundation; the playable demo still uses its existing four-region terrain.
-
-* `docs/ART_DIRECTION.md` – visual identity: palette, drawing rules, animation and category specs, backlog.
-* `docs/ADDING_ART.md` – how to author, build, preview, export and wire new sprites into the demo.
-* `docs/GAME_DESIGN.md` – the 2.0 game: the realm and its gates, the go-home / press-on choice, beacons and vaults, slots, rerolls, evolutions, resonance, village economy, debug tools, backlog with BUILT / PLACEHOLDER / PLANNED tags.
-* `docs/WORLD.md` – the realm bible: how a region is authored, the rules that make a map read, region 1 in full, and the build order.
-* `PLAN.md` – the master plan: who does what (Sebastian hands out the work and decides looks, Claude builds), milestones with status tags, the dated session log.
-* `astra/` – archived mailbox of the retired ChatGPT art-director experiment (2026-09-10 to 2026-09-14): `BRIEF.md`, `outbox/` (prompts, never answered), `packs/` (image panels), `DECISIONS.md` (empty). Kept for reference; nothing routes through it any more.
-* `CLAUDE.md` – short brief loaded by agents working in this repo.
+**Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
+[Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
+[Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
+planted in Willow Meadows), [Whispering Woods pack](art/world/whispering-woods/index.html)
+([brief](art/world/WHISPERING-WOODS.md)), [Updated assembled meadow](export/meadow-polished/index.html)
+([notes](art/world/MEADOW-POLISH.md)), [Lumenwild production asset catalog](export/lumenwild-pack/index.html)
+([integration contract](art/world/PACK.md)), [The Lumenwild visual atlas](art/world/index.html) (an
+art-direction plate and explorer, [notes](art/world/README.md); not the playable geography).
 
 ## Layout
 
 | Path | What |
 |------|------|
-| `art/*.lua` | Sprite definitions. One letter per pixel, palette in `tools/build.lua`. |
-| `tools/build.lua` | Builds `aseprite/*.aseprite` (frames, tags, durations) + `export/manifest.json`. |
-| `tools/export.sh` | Exports every sprite to `export/<name>.png` (horizontal strip) + `<name>.json`. |
-| `tools/preview.lua` | Contact sheet of all frames, scaled (`--script-param scale=6 only=hero,slime`). |
-| `tools/mapkit.py` | Map authoring brushes (blob, path, ring, scatter, fringe) plus reachability checks and a schematic preview. Needs Pillow. |
-| `tools/regions/*.py` | One hand-composed region each. Running one writes `demo/regions/<key>.json` and a schematic. |
-| `tools/render_region.py` | Renders a region with the real exported tiles, at 1:1 or zoomed. The quality gate before anything is wired into the game. |
-| `tools/astra.py` | Review-pack kit kept from the retired Astra loop: `pack` builds labelled image panels (screens, crops, sprites, palettes, game frames) for any visual review; `new` / `copy` / `reply` / `status` drove the old prompt mailbox. |
-| `tools/serve.py` | Dev server for the demo (what `.claude/launch.json` runs) plus `POST /shot` that saves canvas frames as PNG for review packs. |
-| `tools/realm_map.py` | The superseded 80x34 macro-grid sketch of the whole realm. Kept for reference only. |
-| `tools/mockup_village.lua` | Composes `export/village_mockup.png`, the hub laid out as a scene (`--script-param scale=4`). |
-| `aseprite/` | Editable source files – open them in Aseprite. |
-| `export/` | Sheets, JSON (Aseprite json-array format with frame tags), `manifest.json`, `showcase.png`. |
-| `demo/` | Playable game (2.0 "The Realm"). `game.js` + `page.html` + `regions/*.json` are bundled into `index.html` by `tools/build_demo.py`. Title -> the Outer Ward at the foot of Castle Lumen (the hub, inside the world) -> out through the open town gate -> Willow Meadows: farm, light three beacons to open the vault, find the Ford Camp -> the Kingshill stones wake King Shroomp -> kill him and go home to bank everything before the next expedition. M opens the world map; first-entry waypoints allow fast travel from town. Walk both ways along the Fallen Oak trail between the Meadows and Woods. [Map controls](docs/MAP.md). Weapon slots, rerolls, evolutions and element resonance as in `docs/GAME_DESIGN.md`; the region and what is wired in `docs/WORLD.md`. `?dbg=1` enables `window.__MS`. The page is fullscreen: the 480x270 game fills the viewport; `F` or the `[ ]` button toggles browser fullscreen. |
-| `demo/regions/*.json` | Composed region data (terrain rows, props, gameplay objects). Written by `tools/regions/<key>.py`, never edited by hand. |
-| `.claude/launch.json` | `demo` / `demo-alt` configs: `python tools/serve.py` on 8765 / 8766 for previewing `demo/index.html` over http (scripts are inert when the file is opened as a snapshot). |
+| `art/*.lua` | Sprite definitions, the only art source. One letter per pixel, palette in `tools/build.lua`; `art/world/pixel_brush.lua` for procedural pieces. |
+| `art/world/` | Asset-pack notes and builders, the Lumenwild plate and explorer, editable Aseprite assemblies. |
+| `aseprite/` | Built `.aseprite` files, one per sprite (committed because Aseprite is a custom build). Rebuilt from `art/`, never hand-edited. |
+| `export/` | Built sheets `<name>.png` + Aseprite JSON, `manifest.json` (sorted by name, one entry per line), generated pack catalogs. |
+| `src/page.html`, `src/game/*.js` | The game. Fragments bundled in `src/game/ORDER.txt` order into one IIFE; table of fragments in `docs/ARCHITECTURE.md`. |
+| `demo/` | The served web root: `index.html` (built, not tracked), `regions/*.json` (built by `tools/regions/<key>.py`, one row/prop per line), `*-review.html` pages that drive the game for visual review. |
+| `tools/build.lua` | `art/*.lua` -> `aseprite/` + `export/manifest.json`; `only=`, `out=`, `manifest=`, `root=` script params; works from any directory. |
+| `tools/export.sh` | Every `.aseprite` -> `export/<name>.png` (horizontal strip) + `<name>.json`. |
+| `tools/preview.lua` | Contact sheet of all frames, scaled (`--script-param scale=6 --script-param only=hero,slime`). |
+| `tools/build_demo.py` | The bundler (`npm run build`); `--check`, `--js-only`, `--if-stale`. |
+| `tools/serve.py` | Dev server (`npm run serve`, `.claude/launch.json`), rebuilds a stale bundle, `POST /shot` saves canvas PNGs. |
+| `tools/mapkit.py`, `tools/regions/*.py`, `tools/render_region.py` | Region brushes, one hand-composed region per script, the real-tile renderer that gates wiring. |
+| `tools/build_farm.py`, `build_living_landscape.py`, `build_garden.py`, `art/world/build_woods.py`, `build_pack.py` | Pack catalog generators on top of `build.lua`. |
+| `tools/art_status.py` | After a rebuild: which `aseprite/` and `export/` changes are real and which are byte noise (`--revert`). |
+| `tests/` | `runtime/` (headless Node through `harness.cjs`), `browser/` (Playwright through `browser.cjs`), `run.cjs`. |
+| `docs/` | `AGENTS.md`, `ARCHITECTURE.md`, `design/`, `guides/`, `features/`, `proposals/`, `log/`. |
+| `archive/` | Retired: the Astra art-director mailbox and its pack tool (`archive/astra/`), the 2026-09-09 macro-grid realm sketch, the old village mockup. |
+| `.claude/` | `launch.json` (`demo` / `demo-alt` serve on 8765 / 8766), `settings.json` (permission allowlist for the build and test commands). |
+| `scratch/` | Ignored: previews, screenshots, throwaway scripts. |
 
 ## Rebuild everything
 
 ```
-C:/dev/aseprite/build/bin/aseprite.exe -b --script tools/build.lua
+aseprite -b --script tools/build.lua
 sh tools/export.sh
-python tools/build_demo.py
+npm run regions
+npm run build
+npm run test:all
 ```
 
-## Contents (135 sprites)
+## Contents (264 sheets in `export/manifest.json`)
+
+The original pack, by family (the asset packs above add the farm, garden, Living Landscape, Woods and
+Lumenwild sheets):
 
 * **Hero** 16x16 – idle (2), walk (4), hurt (1). Flip horizontally for left.
   Skins with the same silhouette: `hero_ranger` (green hood, brown tunic), `hero_witch` (pointed hat, plum robe).
@@ -109,30 +148,28 @@ python tools/build_demo.py
   * NPCs 16x16, `idle` (blink) + `talk`: npc_brann (smith), npc_morrel (alchemist), npc_ollo (merchant),
     npc_marta (innkeeper), npc_elwin (sage), npc_greta (captain), npc_sera (priestess), npc_bo (farmer),
     npc_tam (kid, `walk`), dog and chicken (`idle` + `walk`). `portrait` 16x16 busts: pip, fern, violet, locked.
-  * Wired in `demo/game.js` (`village hub` section): hero_hall = character select (`portrait`), smithy / apothecary =
+  * Wired in `src/game/hub.js` and `hub_menus.js`: hero_hall = character select (`portrait`), smithy / apothecary =
     one-run boosts, library = hero + weapon unlocks (`ui_lock`), shrine = stat levels (`ui_stat` + `ui_pip`, paid in `acorn`),
     tavern = records, notice_board = bestiary (silhouettes until met, weaknesses once discovered), portal = start run.
     Keepers stand in front of their doors and play `talk` while their menu is open.
   * Hub UI: `ui_stat` 8x8 (might, armor, haste, luck, magnet, greed, cooldown, area, revive, xp, amount, growth),
     `ui_pip` (empty/full/max), `ui_glyph` (check, cross, arrow, arrow_sel, star, star_empty, plus, minus),
     `acorn` 8x8 meta currency, `ui_lock` (locked/open), `ui_panel_gold` 24x24 (gold/wood), `ui_bubble` (dots/alert/coin).
-
-## Windmill Farm asset expansion
-
-The western Willow Meadows farm now has a dedicated barn, granary, drying shed, equipment,
-vegetable beds and animated farm critters. **25 new sheets, 85 named entries, 111 frames**
-(including growth stages, construction masks and animation states). All are native Lua/Aseprite
-pixel art with transparent PNG exports and named tags.
-
-Open [the searchable animated catalog](export/windmill-farm/index.html),
-[the full contact sheet](export/windmill-farm/contact-sheet.png), or
-[the placement and rebuild guide](art/world/WINDMILL-FARM.md).
-The [live map review](demo/map-review.html) includes Windmill, Barn yard and Harvest rows shortcuts.
+* **Windmill Farm** (`art/99_windmill_farm.lua`): 25 sheets, 85 named entries, 111 frames: barn, granary, drying shed,
+  mill-yard equipment, supplies, crops in three growth stages, fences, gate, 16 irrigation masks, hen, rooster, goose,
+  cat. [Catalog](export/windmill-farm/index.html), [contact sheet](export/windmill-farm/contact-sheet.png),
+  [placement and rebuild guide](art/world/WINDMILL-FARM.md); `demo/map-review.html` has Windmill, Barn yard and
+  Harvest rows shortcuts.
+* **Living Landscape** (`art/99_living_landscape.lua`): 132 named assets across five sheets (ground materials, edge
+  masks, details, plants, trees), planted in ten authored beds in Willow Meadows.
+  [Catalog](export/living-landscape/index.html), [build and placement guide](docs/features/LIVING_LANDSCAPE.md).
+* **Whispering Woods** (`art/99_whispering_woods.lua`), **Maple Garden** (`art/99_zen_garden.lua`,
+  `art/12_garden_characters.lua`), **meadow polish** (`art/99_meadow_polish.lua`, `art/99_opening_landmarks.lua`) and
+  **Lumenwild** (`art/96_lumenwild.lua`, `art/97_lumenwild_terrain.lua`, `art/98_lumenwild_objects.lua`): see the packs above.
 
 ## Palette
 
 Endesga-32 based. Outline `#181425`, key colours: red `#e43b44`, gold `#feae34`,
 yellow `#fee761`, green `#63c74d`/`#3e8948`, blue `#0099db`/`#124e89`, purple `#b55088`/`#68386c`,
-brown `#b86f50`/`#743f39`, skin `#f5cba0`.
-
-* **[Living Landscape sprite library](export/living-landscape/index.html)** — 132 named assets across five sheets. Now used in Willow Meadows: ten planted areas with terrain patches, animated flowers and grasses, and small trees. [Build and placement guide](docs/LIVING_LANDSCAPE.md).
+brown `#b86f50`/`#743f39`, skin `#f5cba0`. The full letter table is in `tools/build.lua` and
+`docs/design/ART_DIRECTION.md` section 2.

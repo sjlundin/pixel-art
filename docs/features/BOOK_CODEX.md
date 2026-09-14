@@ -38,9 +38,9 @@ receive access to the Codex's existing formulas. Existing book ownership is reta
 Migration does not mark the new quest completed; fresh slots start with neither
 the book nor formulas. Each save slot owns its own discoveries.
 
-Verification: `tools/check_book_quest.cjs` covers sealed-vault protection, beacon
+Verification: `tests/runtime/book_quest.cjs` covers sealed-vault protection, beacon
 retrieval, death/abandonment retry, safe banking, hand-in, free single rewards,
-formula gating, migration and slot isolation. `tools/check_book_browser.cjs` checks
+formula gating, migration and slot isolation. `tests/browser/book.cjs` checks
 the rebuilt demo in Chrome, real saved reloads, menus, paging and mouse selection.
 Screenshots are in `scratch/book-quest/`. Existing weapon, opening-quest, woodland
 errand and run-reset regressions also pass. These are functional checks, not a

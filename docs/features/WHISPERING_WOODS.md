@@ -24,7 +24,7 @@ credits both region clears and the carried rewards. The Lych Gate names Haunted 
 not enter it; that destination and Reedmarsh remain unbuilt. Lanternrest now has a six-briarling
 reclamation quest and a return waystone. Restore it and return safely to unlock it as a starting
 point. The camp and regional clear are separate rewards. The guardian and night clock wait for
-camp restoration; see `docs/FARM_STORY.md` for the complete quest and save rules.
+camp restoration; see `docs/features/FARM_STORY.md` for the complete quest and save rules.
 
 ## Review and rebuild
 
@@ -38,7 +38,7 @@ python tools/sync_woods_assets.py
 python tools/regions/woods.py
 python tools/build_woods_review.py
 python tools/build_demo.py
-node tools/check_woods_runtime.cjs
+node tests/runtime/woods.cjs
 python tools/render_region.py woods --half
 ```
 

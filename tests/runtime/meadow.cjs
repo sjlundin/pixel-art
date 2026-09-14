@@ -99,7 +99,7 @@ const noop=()=>{};
  ms.press('Enter');if(ms.META.acorns!==0)throw Error('Owned spell charged twice');
  pick('orb');ms.META.acorns=55;ms.press('Enter');
  if(!ms.META.unlocks.orb||ms.META.unlocks.axe)throw Error('Wizard has physical weapon stock');
- // The Unholy Book is a quest reward (docs/BOOK_CODEX.md); the wizard never stocks it.
+ // The Unholy Book is a quest reward (docs/features/BOOK_CODEX.md); the wizard never stocks it.
  if(ms.menuItems(ms.HUB.menu).some(it=>it.key==='holy_book'))throw Error('Wizard stocks the Unholy Book');
  ms.press('Escape');ms.META.acorns=40;ms.menu('shop');pick('axe');ms.press('Enter');
  if(!ms.META.unlocks.axe||ms.META.acorns!==0)throw Error('Smith blueprint purchase failed');
@@ -117,7 +117,7 @@ const noop=()=>{};
  for(let i=0;i<240&&!ms.G.begun;i++)ms.tick(1);
  events.keyup({key:'ArrowDown'});
  if(!ms.G.begun||ms.G.weapons[ms.G.hero.weapon]!==2||ms.META.boosts.whetstone!==0)throw Error('Leaving garden did not start run and consume supply once');
- if(ms.G.map.solid[42*ms.G.map.tw+88])throw Error('Town gate must stay open: the town is a safe zone you can walk back into (docs/MAP.md)');
+ if(ms.G.map.solid[42*ms.G.map.tw+88])throw Error('Town gate must stay open: the town is a safe zone you can walk back into (docs/design/MAP.md)');
  ms.tick(60);if(ms.META.boosts.whetstone!==0)throw Error('Supply consumed repeatedly');
  console.log('PASS: quiet garden, approaching and opening wizard, actual keyboard movement through the south gate, one-time supply consumption and an open gate behind you.');
  // ---- save files: the old single save became file 1; three files; X asks twice; T on the pause screen returns to the title.
