@@ -343,3 +343,17 @@ commit 1414d80 plus the 2026-09-10 "Save files, reachable spawns, immovable boss
 from a session transcript. Lost: about 1.9 KB of notes written between that note and the
 2026-09-11 "Farm beacon visibility" entry. `art/world/WINDMILL-FARM.md` (untracked) is 5,836 NUL
 bytes with no text left and needs to be rewritten.
+
+## 2026-09-14 - Open-world progression design handoff
+
+PROPOSED: `docs/OPEN_WORLD_PROGRESSION.md` consolidates the user's open-world goals
+and the Codex/Fable design critiques into a standalone handoff. Covers persistent
+travel and pursuit, local pressure versus objective deadlines, enemy-origin XP,
+retry reward budgets, build ceilings, fresh waypoint starts, boss completion flow,
+worked examples, staged implementation and measurement criteria. Corrects the
+claim that paused local time refunds accumulated pressure and distinguishes a
+source-confirmed arrival-protection concern from an unverified full exploit loop.
+
+Documentation only; linked from README. Source references, local links and diff
+formatting checked. No gameplay, map data, saves or generated demo changed; no
+gameplay tests run for this documentation task.

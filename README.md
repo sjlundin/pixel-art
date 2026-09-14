@@ -6,6 +6,8 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 
 ## Docs
 
+* **[Open-world progression and zone challenges](docs/OPEN_WORLD_PROGRESSION.md)** — proposed direction and implementation handoff: cross-zone pursuit, fair travel, local pressure, objective commitments, XP incentives, character growth limits, examples and prototype validation. No gameplay changes implemented.
+
 * **[Quest dialogue and markers](docs/QUEST_DIALOGUE.md)** — available quests, ready hand-ins, explicit acceptance, active objectives and conversations that close after confirming.
 
 * **[Responsive environmental life](docs/LIVING_LANDSCAPE.md)** — swimming koi, foraging and startled wildlife, butterflies, brushable plants, water ripples, drifting spores and lantern insects in the playable meadow and woods.
