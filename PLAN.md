@@ -357,3 +357,35 @@ source-confirmed arrival-protection concern from an unverified full exploit loop
 Documentation only; linked from README. Source references, local links and diff
 formatting checked. No gameplay, map data, saves or generated demo changed; no
 gameplay tests run for this documentation task.
+
+## 2026-09-14 - Visual inspiration boards
+
+Generated three discussion boards with the built-in image tool and saved them in
+`art/inspiration/2026-09-14/`: environments (Maple Garden, Whispering Woods, future
+Sunken Cathedral), existing heroes and woodland creatures, and six spell sequences.
+The accompanying README preserves exact prompts, discussion points and translation
+limits. Inspected all three generated boards. Concept references only; no approved
+art direction, production sprites, game behavior or map data changed.
+
+## 2026-09-14 - Dedicated main-character inspiration
+
+Generated and visually reviewed three additional boards: Pip, Fern and Violet,
+each with three outfit/silhouette variations and smaller simplified studies.
+Saved as 04–06 in `art/inspiration/2026-09-14/`; `CHARACTERS.md` records the exact
+built-in image-generation prompts and discussion notes. Proposed concepts only;
+no production sprites, approved art direction or gameplay changed.
+
+## 2026-09-14 - Higher-density hero experiment
+
+Authored isolated 48x48 Pip/Star Scout, Fern/Wayfinder and Violet/Bent-Hat Witch
+studies, using the fixed palette and four editable layers. Nine frames per hero
+cover idle/blink, walk, hurt and talk. PNG strips, per-layer strips, a prototype
+manifest, comparison image and Aseprite files live in
+`art/prototypes/character-density/`. Rebuild with `tools/build_character_density.py`.
+
+`demo/character-density.html` compares 24px and 48px art at the same display size
+and on the existing garden background, with animation, pause and facing controls.
+Browser controls/mobile checks passed; all Aseprite frames roundtrip exactly.
+The production world backing canvas would need increased resolution to preserve
+48px detail at the existing logical hero size. This is a visual experiment;
+no runtime, production assets, collisions or saves changed.
