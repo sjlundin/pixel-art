@@ -27,5 +27,17 @@ Verification in `C:/dev/pixel-art-integrate-pip`, seed `meadow`:
   white flashes, animation timing, logical dimensions, menu crops and keyboard movement.
 - Runtime report: `scratch/tests/2026-09-14T10-56-29-322Z-vDzONn/index.html`.
 
-The reviewed merge is intended for fast-forward integration into `refactor/agentic-codebase` so
-the user's ordinary `npm run dev` uses this combined version.
+Fast-forwarded the reviewed merge `5747d3f` into `refactor/agentic-codebase`. Ran the normal dev
+refresher, which rebuilt and exported all 283 sheets because the shared art builder changed.
+The only additional tracked output was 22 manifest entries gaining their existing authored
+per-frame durations; PNGs, Aseprite files and sheet metadata were unchanged. Preserved that
+generated manifest so a fresh checkout matches the rebuilt game.
+
+Final verification after that rebuild in `C:/dev/pixel-art`: `npm run check` passed all tooling
+checks and 19/19 runtime suites; full `npm run test:browser` passed 19/19, seed `meadow`.
+Final browser report: `scratch/tests/2026-09-14T10-58-47-636Z-AL4bvz/index.html`; opened the report
+and inspected its production combat and world-atlas screenshots. Also loaded the actual server
+at `http://127.0.0.1:8765/demo/index.html?dbg=1&headless=1` in a fresh browser context: HTTP 200,
+no JavaScript errors, production `pip_refined`, 48px source / 24px logical size, 960x540 buffer,
+embedded atlas and 283 sheets. Inspected `scratch/pip-integration/dev-game.png` from that page.
+Existing user saves were not accessed or changed by this fresh-context smoke test.
