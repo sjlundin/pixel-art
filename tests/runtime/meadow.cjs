@@ -150,7 +150,7 @@ const noop=()=>{};
  ms.press('Enter');dismiss();
  // The fresh third file must fetch its map before the later combat scenarios.
  if(ms.G.openingThought)ms.press('Enter');
- if(!ms.META.journey.owned){ms.warp(85,40);ms.tick(1);ms.press('Enter');ms.press('Enter');ms.press('Escape');}
+ if(!ms.META.journey.owned){ms.warp(93,41);ms.tick(1);ms.press('Enter');ms.press('Enter');ms.press('Escape');}
  const g=ms.G,gm=g.map;ms.warp(88,76);
  const pc=ms.compAt(g.player.x,g.player.y+4);if(pc<0)throw Error('Hero stands on a solid tile');
  let straight=0;

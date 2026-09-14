@@ -6,7 +6,7 @@ const {launch,openGame,shotDir}=require('../browser.cjs');
     const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     const out=shotDir('map-atlas');await openGame(page,'map-atlas');
-    await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.render();});
+    await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.press('r');__MS.render();});   // the map opens local; this suite starts from the world view
     await page.waitForFunction(()=>__MS.atlasArtReady);
     const press=async key=>{await page.keyboard.press(key);await page.evaluate(()=>__MS.render());};
     const button=async label=>{
@@ -35,7 +35,7 @@ const {launch,openGame,shotDir}=require('../browser.cjs');
     const after=await page.evaluate(()=>({time:__MS.G.time,hp:__MS.G.player.hp,x:__MS.G.player.x,y:__MS.G.player.y}));
     assert.deepEqual(after,before,'Map actions do not move the player or advance combat');
     await press('Escape');
-    await page.evaluate(()=>{const g=__MS.G.map.gates.find(g=>g.to==='woods');__MS.travelGate(g);__MS.META.camps.lanternrest=1;__MS.G.map.campState='restored';__MS.G.map.lodgeState='idle';__MS.press('m');__MS.render();});
+    await page.evaluate(()=>{const g=__MS.G.map.gates.find(g=>g.to==='woods');__MS.travelGate(g);__MS.META.camps.lanternrest=1;__MS.G.map.campState='restored';__MS.G.map.lodgeState='idle';__MS.press('m');__MS.press('r');__MS.render();});   // reopens on the remembered local scale; switch to world first
     await button('Open local map [R]');await button('Quests [Q]');
     await button('The Heart of the Woods');
     const route=await page.evaluate(()=>{

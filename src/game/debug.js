@@ -27,7 +27,7 @@ if (DBG) window.__MS = {
   drawSnowflake, drawSword, drawWeaponTrail, drawWeaponAccent, drawOrbitWeapons,
   questDialogueState, keeperQuestMarker, keeperInteractionPrompt,
   updateEnvironment, animalCanMove,
-  codexOpen, formulaKnown, evoReady, rollChoices, parseMeta, worldObjective, spawnPoints, buildWorld, travelGate, openGate, fastTravel, canFastTravel, waypointPosition, worldAtlas, tick, render: dbgRender, menu: dbgMenu, menuItems, menuItemState, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,
+  codexOpen, formulaKnown, evoReady, rollChoices, parseMeta, worldObjective, runStake, spawnPoints, buildWorld, travelGate, openGate, fastTravel, canFastTravel, waypointPosition, worldAtlas, tick, render: dbgRender, menu: dbgMenu, menuItems, menuItemState, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,
   start: k => { if (!FILE) useFile(lastFile() || 1); startRun(k || 'ward'); }, ward: () => { if (!FILE) useFile(lastFile() || 1); returnToWard(); }, save: saveMeta,
   reset: () => { store.del(fileKey(FILE || lastFile() || 1)); location.reload(); },
   title: () => toTitle(), files: () => { openFiles(); dbgRender(); }, useFile, deleteFile, fileSummary, fileUsed, get file() { return FILE; }, FILES,

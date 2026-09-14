@@ -53,6 +53,8 @@ function update(dt) {
     let bd = 22;
     for (const k of M.keepers) { if (!keeperVisible(k) || (!k.field && !inWard(p.x,p.y))) continue; const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < bd) { bd = d; HUB.near = k; } }
   }
+  // a changed objective is shown on screen for a few seconds; the map (M) keeps the full list
+  { const objective = worldObjective(); if (objective !== G.objectiveShown) { G.objectiveShown = objective; G.questShow = 6; } }
   if (G.choiceAt && G.time >= G.choiceAt) { G.choiceAt = 0; openChoice(false); return; }
   if (G.pendingLevels > 0 && G.time > 0.6) { G.pendingLevels--; levelUp(); return; }   // growth stat
   // movement with terrain collision (slide along walls)
@@ -178,7 +180,6 @@ function update(dt) {
       pk.got = true; SFX.pickup();
       if (isGem) gainXp(pk.v);
       else if (pk.kind === 'heart') { p.hp = Math.min(p.maxHp, p.hp + 1); addText('+HP', p.x, p.y - 14, '#e43b44'); }
-      else if (pk.kind === 'coin') { G.coins++; gainXp(3); addText('+COIN', p.x, p.y - 14, '#fee761'); }
       else if (pk.kind === 'acorn') { G.acorns++; addText('+ACORN', p.x, p.y - 14, '#b86f50'); }
       else if (pk.kind === 'magnet') { for (const o of G.pickups) if (o.kind.startsWith('gem')) o.pull = true; addText('MAGNET!', p.x, p.y - 14, '#2ce8f5'); }
       else if (pk.kind === 'clock') { G.freeze = 4; addText('FREEZE!', p.x, p.y - 14, '#2ce8f5'); SFX.freeze(); }

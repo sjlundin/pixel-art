@@ -63,8 +63,15 @@ function buildWorld(key) {
       M.keepers.push(Object.assign({}, d, { x: p.x, y: p.y + 6, at: 0, prop: p }));
     }
   }
+  // Treasure is a gamble: of the region's authored chest spots at most one holds a chest this run, and sometimes none does.
+  const spots = M.objects.treasure?.spots;
+  if (spots) {
+    const keep = Math.random() < 0.8 ? pick(spots) : null;
+    M.props = M.props.filter(p => p.name !== 'chest' || (keep && p.tx === keep[0] && p.ty === keep[1]));
+  }
   if (key === 'meadow') {
-    M.keepers.push({x:85*TS+8,y:40*TS+8,at:0,menu:'errand',role:'gateLead',npc:'npc_tam',who:'TAM',title:'MORREL IS MISSING',line:'Morrel never came back from Windmill Farm. There are creatures on the western road. Please find him.'});
+    // Tam stands beside the gate, clear of its 9x7 sprite (tiles 82..91 x 36..43) which would otherwise draw over him.
+    M.keepers.push({x:93*TS+8,y:41*TS+8,at:0,menu:'errand',role:'gateLead',npc:'npc_tam',who:'TAM',title:'MORREL IS MISSING',line:'Morrel never came back from Windmill Farm. There are creatures on the western road. Please find him.'});
     const spring = M.objects.spring;
     if (spring) {
       M.keepers.push({x:spring.x*TS+8,y:spring.y*TS+8,at:0,field:true,menu:'errand',role:'spring',who:'FAIRY SPRING',title:'THE LIVING SPRING',line:'The farm beacon wakes these waters. A blessing restores your hearts once each run.'});

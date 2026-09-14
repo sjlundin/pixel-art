@@ -4,12 +4,12 @@ The map uses the approved illustrated-world concept: dark slate framing, a large
 
 ## Working behavior
 
-- **M / Tab** opens the world map. **R** opens the selected discovered region's local atlas. Inspecting another region does not move the player, start a run, discover a waypoint, or advance that region.
+- **M / Tab** opens the map on the local atlas of the current region; the scale you last used (local or world) is remembered for the rest of the session, and a new region snaps back to where you stand. **R** switches scale; in the world view it opens the selected discovered region's local atlas. Inspecting another region does not move the player, start a run, discover a waypoint, or advance that region.
 - **Q / E** selects Quests / Waypoints. Click rows or use Up / Down to select; long lists have pages and support wheel scrolling over the sidebar.
 - Quests derive their next objective from the existing Morrel, Violet, Lanternrest, Fern, lost-book, and woodland-errand flags. One focused quest marker is visible. The sidebar shows only its current instruction.
 - Local Waypoints lists the region waypoint, Maple Garden where applicable, camps, connecting trails and guardian waystones. These are walking destinations; only the actual region waypoints offer fast travel in world view.
 - **Places [O]** optionally expands the local Waypoints layer to include treasure, beacons, shops, and other landmarks. It starts off, keeping the everyday map calm without removing access to those details.
-- **Set destination** tracks one destination for the current expedition. **X** clears it. Tracking follows the live quest target when an objective changes and clears when that tracked quest disappears. A compact bearing below the minimap continues guidance during play. There is no automatic walking.
+- **Set destination** tracks one destination for the current expedition. **X** clears it. Tracking follows the live quest target when an objective changes and clears when that tracked quest disappears. During play the destination is a gold mark on the corner minimap; there is no bearing box under it any more. There is no automatic walking.
 - Local routes use the real collision grid and the hero's foot box. Routes use reachable ground near solid interaction props, never a line through walls or water. An unreachable destination has no drawn route. Cross-region guidance leads to the relevant open trail, then resolves the destination inside the next region.
 - **Fast travel** still starts only from Maple Garden and requires a discovered, built region. Locked and future places cannot teleport. **Bank & rest** remains available from town during an expedition.
 - Drag or use WASD to pan the local atlas; wheel or +/- zoom; **0 / Fit** fits the region; **C** returns to the current region and centers the player; **L** toggles labels. Each region remembers its pan and zoom for the expedition. Escape / M closes the map.

@@ -8,7 +8,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     page.on('pageerror',e=>errors.push(e.message));
     // Instrument only the test copy; the production debug API stays unchanged.
     await openGame(page, 'map');
-    await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.press('r');__MS.render();});
+    await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.render();});
     const initial=await page.evaluate(()=>({state:__MS.G.state,time:__MS.G.time,hp:__MS.G.player.hp,x:__MS.G.player.x,y:__MS.G.player.y,cache:[__MS.atlas.terrain.width,__MS.atlas.terrain.height]}));
     assert.equal(initial.state,'map');assert(initial.cache[0]>2000);
     const out=shotDir('map-review');
@@ -46,7 +46,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     const after=await page.evaluate(()=>({time:__MS.G.time,hp:__MS.G.player.hp,x:__MS.G.player.x,y:__MS.G.player.y}));
     for(const k of ['time','hp','x','y'])assert.equal(after[k],initial[k],'Map changed '+k);
     await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>__MS.G.state),'play');
-    await page.keyboard.press('m');await page.keyboard.press('r');await page.keyboard.press('0');
+    await page.keyboard.press('m');await page.keyboard.press('0');
     await page.evaluate(()=>{const M=__MS.G.map,R=__MS.G.reg[__MS.G.regionKey];M.beacons.forEach(b=>b.lit=true);R.beacons=M.beacons.length;__MS.openGate(M.runegate);M.props.filter(p=>p.name==='chest'||p.name==='vault').forEach(p=>p.taken=true);__MS.G.begun=true;R.state='cleared';__MS.render();});
     const states=await page.evaluate(()=>__MS.atlasMarkers().filter(m=>['beacon','chest','stone'].includes(m.kind)).map(m=>m.detail));
     assert(states.some(s=>s.startsWith('Cleared.')));assert(states.some(s=>s.startsWith('Already collected')));assert(states.filter(s=>s.startsWith('Lit.')).length===3);
@@ -54,7 +54,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     await page.setViewportSize({width:960,height:540});await page.screenshot({path:path.join(out,'compact.png')});
     await page.mouse.click(868,40);assert.equal(await page.evaluate(()=>__MS.G.state),'play');
     // New runs rebuild the artwork cache and reset navigation.
-    await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.press('r');__MS.render();});
+    await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.render();});
     assert.equal(await page.evaluate(()=>__MS.atlas.zoom),1);
     assert.equal(await page.evaluate(()=>__MS.atlas.selected),null);
     assert.deepEqual(errors,[]);

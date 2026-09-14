@@ -116,7 +116,7 @@ by name).
 | `ui_map.js` | shared atlas state, per-region terrain caches, World/Local switching, tab selection, keyboard/pointer navigation |
 | `map_entries.js` | live quest and waypoint entries, optional landmarks, read-only region previews |
 | `map_render.js`, `map_world.js` | shared map chrome/sidebar and local atlas; illustrated realm overview with live pins and travel actions |
-| `map_navigation.js` | expedition-scoped destinations, collision-aware walking routes, cross-region trail guidance and HUD bearing |
+| `map_navigation.js` | expedition-scoped destinations, collision-aware walking routes, cross-region trail guidance (the HUD shows the destination only as a minimap mark) |
 | `main.js` | `loop`, `fit`/`present` (integer upscale), fullscreen, idle cursor |
 | `debug.js` | `tick`, `dbgRender`, `dbgMenu`, `window.__MS` (the debug API; only with `?dbg=1`) |
 | `start.js` | load fonts and sheets, then start the loop (unless `HEADLESS`) |

@@ -37,7 +37,7 @@ Title -> the Outer Ward (hub, inside the world) -> out the town gate -> Willow M
 A run is one walk through the realm. Progress lives in one of **three save files** (`localStorage` keys
 `meadow_file_1..3`, chosen on the file select that follows the title; the single save of 1.0 / early 2.0,
 `meadow_meta_v2`, moves into file 1 on first load). An empty file starts a fresh garden, `X` deletes a file after a
-second question, and `T` on the pause screen returns to the title and the files (giving up a begun run, like `Q`). The stake of a run (`runStake()`) is acorns picked up + coins + minutes + kills/40 + region bonuses, times
+second question, and `T` on the pause screen returns to the title and the files (giving up a begun run, like `Q`). The stake of a run (`runStake()`) is acorns picked up + minutes + kills/40 + region bonuses, times
 Greed. Going home banks it plus every region clear (charting, hero mastery, shrine caps, hero unlocks). The completion screen shows the rewards and offers a single Go Home action.
 
 ## 2. The realm  (BUILT as a first slice; REDESIGNED, see docs/design/WORLD.md)
@@ -65,7 +65,9 @@ passage through the walls and block it with a bramble gate (`gate` sprite). Ever
 * **three beacons** (braziers, `beacon` sprite) spread over its open screens: walk up to light one; all three open
   the region's **vault** (the first `C` screen: a sealed ring of rocks with a `rune_gate`), whose chest gives 10 acorns
   and a treasure roll weighted towards new weapons and evolutions, and is the only place the Duplicator is offered;
-* a second, free chest in a rock ring, and its own enemy pool by minutes spent in that region.
+* a second, free chest, and its own enemy pool by minutes spent in that region. The Meadows roll this chest per run
+  over two authored spots (the farm's south lane, the orchard): 40% each, 20% no chest at all, never both
+  (`objects.treasure.spots` in the region JSON, rolled in `buildWorld`).
 
 | Region | Grid pos | Tier | Boss(es) | Clock | Enemy HP mult | First / repeat clear | Gates |
 |---|---|---|---|---|---|---|---|
@@ -102,7 +104,7 @@ discovered by hitting and remembered on the notice board. The regions are themed
 region is the comfortable, never the only, answer: the Hollow burns (Violet), the Dunes shrug off fire and cut easily
 (Fern), the Frozen Crown mixes everything. The weakness table is unchanged from 1.0 (see the bestiary in game).
 
-Drops: heart 1.2%, coin 4%, magnet 0.5%, clock 0.4%, bomb crate 0.6%, acorn 4%, all plus Luck. Bosses drop six red
+Drops: heart 1.2%, acorn 6.8% (2.8% of it is the old coin band: gold was removed on 2026-09-14, acorns are the one currency), magnet 0.5%, clock 0.4%, bomb crate 0.6%, all plus Luck. Bosses drop six red
 gems and eight acorns.
 
 **Stagger** (BUILT). A hit from a `melee` weapon (Star Sword, Vine Whip) knocks a beast out of a telegraphed attack:

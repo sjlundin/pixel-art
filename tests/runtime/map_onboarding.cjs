@@ -12,7 +12,7 @@ const assert=require('node:assert/strict'),load=require('../harness.cjs');
   ms.events.keydown({key:'s',preventDefault(){}});ms.tick(120);ms.events.keyup({key:'s'});
   assert(ms.G.player.y<ward.y1);assert(!ms.G.begun);assert.equal(ms.META.runs,0);assert.equal(ms.META.boosts.tonic,1);assert.equal(ms.G.time,0);
   assert(!ms.fastTravel('meadow'));assert(!ms.travelGate(ms.G.map.gates.find(g=>g.to==='woods')));
-  ms.warp(85,40);ms.tick(1);ms.press('Enter');assert.equal(ms.HUB.menu.t.role,'gateLead');
+  ms.warp(93,41);ms.tick(1);ms.press('Enter');assert.equal(ms.HUB.menu.t.role,'gateLead');
   ms.press('Escape');assert(!j().owned);assert(!ms.META.story.gateLead);
   ms.press('Enter');ms.press('Enter');assert(j().owned);assert(ms.META.story.gateLead);assert.equal(ms.G.state,'map');
   assert.equal(j().step,0);ms.press('q');assert.equal(j().step,1);ms.press('e');assert.equal(j().step,2);

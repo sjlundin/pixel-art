@@ -17,7 +17,8 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     await page.evaluate(()=>{__MS.start('ward');__MS.render();});
     assert(await page.evaluate(()=>__MS.G.waypointTutorial));
     await page.screenshot({path:path.join(out,'01-tutorial.png')});
-    await page.keyboard.press('m');assert.equal(await page.evaluate(()=>__MS.worldAtlas.mode),'world');
+    await page.keyboard.press('m');assert.equal(await page.evaluate(()=>__MS.worldAtlas.mode),'local');
+    await page.keyboard.press('r');assert.equal(await page.evaluate(()=>__MS.worldAtlas.mode),'world');
     await page.screenshot({path:path.join(out,'02-world-first-visit.png')});
     await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>__MS.G.regionKey),'meadow');assert.equal(await page.evaluate(()=>__MS.G.state),'map');
@@ -33,7 +34,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     await page.keyboard.down('d');await page.waitForFunction(()=>__MS.G.regionKey==='meadow');await page.keyboard.up('d');
     await page.evaluate(()=>{__MS.warp(88,44);__MS.G.enemies=[];__MS.G.spawnT=1000;});
     await page.keyboard.down('w');await page.waitForFunction(()=>__MS.G.player.y<42*16);await page.keyboard.up('w');
-    await page.keyboard.press('m');
+    await page.keyboard.press('m');await page.keyboard.press('r');   // the map remembers the local atlas from 04; fast travel lives in the world view
     // Select Woods with the real pointer, then use the visible fast-travel button.
     await page.evaluate(()=>__MS.render());
     await clickButton('Whispering Woods');await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(out,'05-town-fast-travel.png')});
@@ -43,7 +44,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     await page.reload();await page.waitForFunction(()=>window.__MS&&document.getElementById('loading').hidden);
     await page.evaluate(()=>__MS.start('ward'));
     assert(await page.evaluate(()=>__MS.META.waypoints.woods));assert(!(await page.evaluate(()=>__MS.G.waypointTutorial)));
-    await page.keyboard.press('m');await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
+    await page.keyboard.press('m');await page.keyboard.press('r');await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');   // a fresh page opens local again
     assert.equal(await page.evaluate(()=>__MS.G.regionKey),'woods');
     await page.keyboard.press('m');await page.setViewportSize({width:960,height:540});await page.screenshot({path:path.join(out,'06-compact.png')});
     await page.keyboard.press('Escape');

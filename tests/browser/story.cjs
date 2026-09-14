@@ -8,7 +8,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
   await openGame(page, 'story');
   const dir=shotDir('story-progression');
   const shot=async name=>{await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(dir,name+'.png')});};
-  await page.evaluate(()=>{__MS.start('ward');__MS.warp(85,40);__MS.tick(1);__MS.press('Enter');});await shot('01-gate-quest');
+  await page.evaluate(()=>{__MS.start('ward');__MS.warp(93,41);__MS.tick(1);__MS.press('Enter');});await shot('01-gate-quest');
   await page.evaluate(()=>{__MS.press('Escape');Object.assign(__MS.META.story,{morrel:true,violet:true});__MS.ward();__MS.warp(91,36);__MS.tick(1);__MS.press('Enter');});await shot('02-violet-lead');
   await page.evaluate(()=>{__MS.press('Enter');__MS.press('Escape');__MS.menu('setout');});await shot('03-departure');
   await page.evaluate(()=>{__MS.press('Escape');__MS.start('woodsTrail');__MS.G.player.inv=1000;__MS.G.spawnT=1000;__MS.G.weapons={};__MS.warp(149,55);__MS.tick(1);});await shot('04-overgrown-camp');

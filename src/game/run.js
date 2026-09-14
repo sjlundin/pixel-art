@@ -12,10 +12,10 @@ function newGame(spawnKey) {
   const hd = HEROES[META.hero] || HEROES.pip, hk = HEROES[META.hero] ? META.hero : 'pip', rank = masteryRank(hk);
   const hp = hd.hp + statLv('armor') * 2 + (hk === 'pip' && rank >= 2 ? 2 : 0);
   G = {
-    regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, coins: 0, acorns: 0,
+    regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, acorns: 0,
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
     reg: {}, cleared: [], risk: false, begun: false, night: false, questT: 0, bossesUp: false,
-    choice: null, choiceAt: 0, questShow: 0, nearHome: false, nearGate: null, sealedNear: null,
+    choice: null, choiceAt: 0, questShow: 0, objectiveShown: null, nearHome: false, nearGate: null, sealedNear: null,
     ended: false, lost: null, rerolls: rerollLimit(), rerollCapacity: rerollLimit(), res: {}, holyKills: 0, vaultRoll: false,
     player: { x: 0, y: 0, hp, maxHp: hp, speed: (hd.speed + (hk === 'fern' && rank >= 2 ? 10 : 0)) * (1 + statLv('haste') * 0.05),
       flip: false, anim: 'idle', at: 0, inv: 0, face: { x: 1, y: 0 },
@@ -90,7 +90,7 @@ const clearedThisRun = k => G.reg[k].state === 'cleared';
 function runStake() {
   let bonus = 0;
   for (const k of G.cleared) bonus += REGION_DEFS[k].bonus[regionClears(k) ? 1 : 0];
-  const base = G.acorns + G.coins + Math.floor(G.time / 60) + Math.floor(G.kills / 40) + bonus;
+  const base = G.acorns + Math.floor(G.time / 60) + Math.floor(G.kills / 40) + bonus;
   return { bonus, total: Math.max(1, Math.round(base * G.mods.greed)), regions: G.cleared.slice() };
 }
 // `home` = the hero walked back in through the gate or stepped into a cleared waystone.

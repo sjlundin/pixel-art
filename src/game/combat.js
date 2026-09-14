@@ -65,7 +65,7 @@ function killEnemy(e) {
     dropGem(e.x, e.y, kind, v);
     const r = Math.random(), lk = G.mods.luck;
     if (r < 0.012 + lk) G.pickups.push({ kind: 'heart', x: e.x, y: e.y, t: 0 });
-    else if (r < 0.04 + 2 * lk) G.pickups.push({ kind: 'coin', x: e.x, y: e.y, t: 0 });
+    else if (r < 0.04 + 2 * lk) G.pickups.push({ kind: 'acorn', x: e.x, y: e.y, t: 0 });   // the old coin band: acorns are the one currency
     else if (r < 0.045 + 2 * lk) G.pickups.push({ kind: 'magnet', x: e.x, y: e.y, t: 0 });
     else if (r < 0.049 + lk) G.pickups.push({ kind: 'clock', x: e.x, y: e.y, t: 0 });
     else if (r < 0.055 + lk) G.pickups.push({ kind: 'bomb_crate', x: e.x, y: e.y, t: 0 });

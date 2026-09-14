@@ -65,16 +65,3 @@ function mapNavigationTarget() {
   if(!entry?.target){G.navigation=null;return null;}
   return {...entry.target,label:entry.label};
 }
-function drawMapNavigation() {
-  if(!G.navigation||G.state!=='play'||HUB.menu||G.bossIntro)return;
-  const target=mapNavigationTarget();if(!target)return;
-  const path=mapRoute(G.map,target),p=G.player,arrived=Math.hypot(p.x-target.x,p.y-target.y)<TS*2;
-  const next=path.find(q=>Math.hypot(q.x-p.x,q.y-p.y)>TS)||target;
-  const dx=next.x-p.x,dy=next.y-p.y,angle=Math.atan2(dy,dx);
-  // One compact bearing beside the minimap; no extra objective paragraph over combat.
-  const x=18,y=92;ctx.fillStyle='rgba(24,20,37,.9)';ctx.fillRect(5,81,106,22);
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=ATLAS_COL.gold;
-  ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();
-  text(arrived?'DESTINATION':path.length?'FOLLOW TRAIL':'NO CLEAR PATH',29,86,ATLAS_COL.gold,5);
-  text('M: MAP',29,95,ATLAS_COL.pale,5);
-}

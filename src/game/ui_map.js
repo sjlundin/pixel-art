@@ -1,18 +1,19 @@
 // Shared world/local atlas state, terrain cache, and input.
-const worldAtlas={mode:'world',selected:'meadow',tab:'waypoints'};
+const worldAtlas={mode:'local',selected:'meadow',tab:'waypoints'};   // the scale is kept from run to run; local is where the map opens first
 const ATLAS_VIEW={x:16,y:62,w:672,h:414};
 const ATLAS_COL={ink:'#181425',gold:'#fee761',cyan:'#2ce8f5',pale:'#c0cbdc',green:'#63c74d',red:'#e43b44',muted:'#8b9bb4'};
 const atlas={run:null,region:'meadow',map:null,terrain:null,zoom:1,x:0,y:0,labels:true,selected:null,hits:[],buttons:[],views:{},previews:{},selections:{},page:0,drag:null};
 function atlasSession() {
   if(atlas.run===G)return;
   Object.assign(atlas,{run:G,lastRegion:G.regionKey,region:G.regionKey,map:null,terrain:null,zoom:1,selected:null,views:{},previews:{},selections:{},page:0,drag:null,details:false});
-  Object.assign(worldAtlas,{mode:'world',selected:G.regionKey,tab:'waypoints'});
+  Object.assign(worldAtlas,{selected:G.regionKey,tab:'waypoints'});
 }
 function openWorldMap(){
   if(!META.journey.owned){banner(journeyReminder(),'#fee761');return;}
   atlasSession();atlasRemember();
-  if(atlas.lastRegion!==G.regionKey){worldAtlas.selected=G.regionKey;atlas.lastRegion=G.regionKey;}
-  worldAtlas.mode='world';atlasRestore();G.state='map';touch=null;
+  // A new region snaps both scales to where you stand; otherwise the map opens at the scale and place you last looked at.
+  if(atlas.lastRegion!==G.regionKey){worldAtlas.selected=G.regionKey;atlas.region=G.regionKey;atlas.lastRegion=G.regionKey;}
+  atlasRestore();G.state='map';touch=null;
   prepareMapGuide();
 }
 function atlasSelectionKey(){return worldAtlas.mode+':'+(worldAtlas.mode==='world'?worldAtlas.selected:atlas.region)+':'+worldAtlas.tab;}

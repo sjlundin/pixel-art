@@ -23,7 +23,6 @@ function drawIcon(name, x, y, scale) {
 }
 function drawPassiveIcon(def, x, y, scale) { if (def.stat) sheets.ui_stat.draw(def.stat, 0, x, y, { scale: (scale || 1) * 1.6 }); else drawIcon(def.icon, x, y, scale); }
 function drawHud() {
-  drawMapNavigation();
   const p = G.player, hs = sheets.ui_heart, M = G.map, R = curReg(), ward = inWard(p.x, p.y);
   for (let i = 0; i < p.maxHp / 2; i++) { const v = p.hp - i * 2; hs.draw(v >= 2 ? 'full' : v === 1 ? 'half' : 'empty', 0, 10 + i * 10, 12); }
   const bs = sheets.ui_bar, bx = 6, by = 20, bw = 120;
@@ -38,9 +37,9 @@ function drawHud() {
   text(G.begun ? fmtTime(G.time) : 'SAFE', W / 2 - 26, 20, '#c0cbdc', 6);
   if (G.risk && (G.frame / 20 | 0) % 2 === 0) text('ALL AT STAKE', W / 2 + 40, 10, '#e43b44', 6);
   sheets.ui_icons.draw('skull', 0, W - 60, 12); text(String(G.kills), W - 52, 8, '#ffffff');
-  sheets.coin.drawFrame(0, W - 60, 24); text(String(G.coins), W - 52, 20, '#fee761');
-  // before the run begins the counter is the bank the keepers spend (META); once out it is this run's pickups
-  sheets.acorn.draw('idle', G.time * 1000, W - 60, 36); text(String(G.begun ? G.acorns : META.acorns), W - 52, 32, '#b86f50');
+  // the bank is always the number you own; what this run has picked up rides underneath until it is banked or lost
+  sheets.acorn.draw('idle', G.time * 1000, W - 60, 24); text(String(META.acorns), W - 52, 20, '#b86f50');
+  if (G.acorns > 0) text('+' + G.acorns, W - 52, 32, '#fee761', 6);
   // the corner map: the region at one pixel per tile, with where you are and what matters
   if(META.journey.owned){
   const mw = Math.round(M.tw / 3), mh = Math.round(M.th / 3), gx = 6, gy = 32;
@@ -50,6 +49,8 @@ function drawHud() {
   if (M.stone) { ctx.fillStyle = cleared ? '#2ce8f5' : R.state === 'awake' ? '#b55088' : '#e43b44'; ctx.fillRect(mx(M.stone.tx) - 1, my(M.stone.ty) - 1, 3, 3); }
   for (const bc of M.beacons) { ctx.fillStyle = bc.lit ? '#fee761' : '#5a6988'; ctx.fillRect(mx(bc.tx), my(bc.ty), 2, 2); }
   for (const g of M.gates) { ctx.fillStyle = g.open ? '#63c74d' : '#e43b44'; ctx.fillRect(mx(g.tx) - 1, my(g.ty) - 1, 3, 3); }
+  const dest = G.navigation && mapNavigationTarget();   // a set destination is a gold mark on the corner map, nothing more
+  if (dest) { ctx.fillStyle = '#fee761'; ctx.fillRect(mx(dest.x / TS) - 1, my(dest.y / TS) - 1, 3, 3); }
   if ((G.frame / 15 | 0) % 2 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(mx(p.x / TS) - 1, my(p.y / TS) - 1, 3, 3); }
   text('M', gx + mw + 3, gy + mh - 6, '#8b9bb4', 6);
   }
@@ -73,7 +74,8 @@ function drawHud() {
   bosses.forEach((b, n) => { text((b.enraged ? 'ENRAGED ' : '') + ETYPES[b.type].title, W / 2, 30 + n * 14, b.enraged ? '#b55088' : '#e43b44', 6, 'center'); ctx.fillStyle = '#181425'; ctx.fillRect(W / 2 - 61, 38 + n * 14, 122, 6); ctx.fillStyle = b.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(W / 2 - 60, 39 + n * 14, Math.max(0, Math.round(120 * b.hp / b.maxHp)), 4); });
   const objective=worldObjective(),notice=G.banner&&G.banner.msg!==objective;
   if (notice) { ctx.save(); ctx.globalAlpha = Math.min(1, G.banner.t * 2); text(G.banner.msg, W / 2, 72, G.banner.color, Math.min(10, Math.floor((W-20)/G.banner.msg.length)), 'center'); ctx.restore(); }
-  if (!bosses.length && G.state==='play'&&!HUB.menu) text(objective, W/2, notice?88:72, G.questShow>0?'#fee761':'#c0cbdc', Math.min(6,Math.floor((W-20)/objective.length)), 'center');
+  // a new objective is announced for a few seconds and then leaves the screen; the map (M) keeps the full quest list
+  if (!bosses.length && G.state==='play'&&!HUB.menu && G.questShow>0) { ctx.save(); ctx.globalAlpha = Math.min(1, G.questShow); text(objective, W/2, notice?88:72, '#fee761', Math.min(6,Math.floor((W-20)/objective.length)), 'center'); ctx.restore(); }
   // the prompt line at the foot of the screen
   let prompt = null, pc = '#fee761';
   if (ward && !G.begun) prompt = canAdventure()?'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.':'VISIT TAM BY THE SOUTH GATE BEFORE SETTING OFF.';
@@ -132,7 +134,7 @@ function drawOver() {
   const lost = G.lost;
   text(lost ? 'FALLEN. EVERYTHING LOST.' : 'GAME OVER', W / 2, 44, '#e43b44', lost ? 16 : 20, 'center');
   text(`${REGION_DEFS[G.regionKey].name}   SURVIVED ${fmtTime(G.time)}`, W / 2, 80, '#ffffff', 8, 'center');
-  text(`LEVEL ${G.level}   KILLS ${G.kills}   COINS ${G.coins}`, W / 2, 96, '#fee761', 8, 'center');
+  text(`LEVEL ${G.level}   KILLS ${G.kills}`, W / 2, 96, '#fee761', 8, 'center');
   sheets[G.hero.sheet].drawFrame(6, W / 2, 132, { scale: 3 });
   if (lost) {
     text(`YOU PRESSED ON WITH ${lost.total} ACORNS AT STAKE. THEY ARE GONE.`, W / 2, 160, '#e43b44', 6, 'center');

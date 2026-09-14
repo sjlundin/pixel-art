@@ -17,7 +17,7 @@ const {launch,openGame,shotDir}=require('../browser.cjs');
     await page.evaluate(()=>{__MS.G.player.x=88*16+8;__MS.G.player.y=__MS.G.map.ward.y1-1;});
     await page.keyboard.down('s');await page.evaluate(()=>__MS.tick(90));await page.keyboard.up('s');
     assert(await page.evaluate(()=>!__MS.G.begun&&__MS.G.player.y<__MS.G.map.ward.y1));await shot('02-fetch-map-reminder');
-    await page.evaluate(()=>{__MS.warp(85,40);__MS.tick(1);});await press('Enter');await shot('03-tam-offer');
+    await page.evaluate(()=>{__MS.warp(93,41);__MS.tick(1);});await press('Enter');await shot('03-tam-offer');
     await click(700,374);assert(!await page.evaluate(()=>__MS.META.journey.owned||__MS.META.story.gateLead));
     await press('Enter');await click(260,374);
     assert(await page.evaluate(()=>__MS.META.journey.owned&&__MS.META.story.gateLead&&__MS.G.state==='map'));

@@ -14,7 +14,7 @@ const assert=require('node:assert/strict'),load=require('../harness.cjs');
   M.solid[12*M.tw+9]=0;M.solid[3*M.tw+15]=1;
   const near=ms.mapFindRoute(M,start,end);assert(near.length,'A solid waypoint prop can be approached');
   const last=near[near.length-1];assert(Math.hypot(last.x-end.x,last.y-end.y)<=32);
-  ms.press('m');assert(!ms.mapSetDestination(ms.atlasEntries().find(e=>e.id==='woods')),'Unknown waypoints cannot be tracked');
+  ms.press('m');ms.atlasSwitchMode('world');assert(!ms.mapSetDestination(ms.atlasEntries().find(e=>e.id==='woods')),'Unknown waypoints cannot be tracked');
   ms.META.waypoints.woods=true;
   ms.atlasSelect(ms.atlasEntries().find(e=>e.id==='woods'));
   assert(ms.mapSetDestination(ms.atlasSelected()));assert.equal(ms.G.navigation.id,'waypoint');

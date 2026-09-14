@@ -202,12 +202,17 @@ for x, y in ((53, 68), (57, 70), (26, 72)):
     r.prop(x, y, 'haystack')
 r.prop(34, 72, 'cart')
 r.prop(43, 60, 'beacon')
+r.prop(44, 70, 'chest')   # the farm's chest spot, on the south lane below the pumpkin patch
 
 # ================================================================ 6. the orchard
 r.blob(126, 55, 18, 10, 'o', seed=51, wobble=0.18, only='G')
 r.rows_of(110, 46, 144, 64, 'blossom', dx=5, dy=4, jitter=1, seed=52, on='o')
+# The chest tile stays clear of the blossom rows: a tree's solid foot on it kept the lid shut.
+r.props = [p for p in r.props if not (p[2] == 'blossom' and (p[0], p[1]) == (126, 58))]
 r.prop(126, 58, 'chest')
 r.obj('chest', x=126, y=58)
+# Each run at most one of these spots holds a chest, and sometimes neither does (world.js rolls it).
+r.obj('treasure', spots=[[44, 70], [126, 58]], note='ONE CHEST PER RUN AT MOST, SOMETIMES NONE')
 r.prop(132, 50, 'beacon')
 r.speckle(108, 44, 146, 66, ',', 0.05, seed=53, on='oG')
 
@@ -569,7 +574,7 @@ if __name__ == '__main__':
     scale = 4
     if '--scale' in sys.argv:
         scale = int(sys.argv[sys.argv.index('--scale') + 1])
-    targets = {'waystone': (HX, HY + 2), 'chest': (126, 58), 'beacon farm': (43, 60), 'beacon orchard': (132, 50),
+    targets = {'waystone': (HX, HY + 2), 'chest orchard': (126, 58), 'chest farm': (44, 70), 'beacon farm': (43, 60), 'beacon orchard': (132, 50),
                'beacon pond': (26, 80), 'camp': (160, 76), 'west gate': (12, 82), 'east gate': (168, 72),
                'spring': (17, 64), 'vault gate': (148, 90), 'great gate': (AX, CLIFF0 + 2),
                'windmill': (55, 66), 'barn': (30, 71), 'fork west': (66, 80), 'fork east': (110, 80)}

@@ -103,7 +103,7 @@ The meadows' rooms, and what each is for:
 |---|---|---|
 | Gate Green | south of the town gate | the formal approach, first fighting ground |
 | the Farm | west | wheat and ploughed fields behind hedges, windmill, barn, a beacon |
-| the Orchard | east | blossom rows, the free chest, a beacon |
+| the Orchard | east | blossom rows, one of the two chest spots (the other is the farm's south lane; at most one holds a chest per run), a beacon |
 | **Kingshill** | centre | the ring of twenty standing stones, the waystone, King Shroomp |
 | the Willow Pond | south-west | willows, ducks, a beacon |
 | the Fairy Spring | west, tucked away | a ring of rocks around a spring |
@@ -170,7 +170,9 @@ Title -> the Outer Ward (safe, menus open, no clock)
   (kept even if that run is lost, in `META.camps`), and the Kingshill waystone once the region has
   been cleared and carried home.
 * **Beacons, vault, chest, camp** are props with state, triggered by walking into them. Three
-  beacons open the rune gate; the vault's roll is weighted towards new weapons.
+  beacons open the rune gate; the vault's roll is weighted towards new weapons. The free chest is
+  rolled per run over the spots in `objects.treasure` (40% farm, 40% orchard, 20% none); a chest
+  tile must stay clear of solid props or the lid can never be reached.
 * **The gates west and east** name what lies beyond them and say it is not built yet.
 * **The camera lifts 46px while you are in the Ward** so Castle Lumen looms over the town instead
   of sitting off-screen.
