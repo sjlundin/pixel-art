@@ -164,6 +164,7 @@
   {"name":"npc_sera","kind":"npc","w":16,"h":16,"frames":4,"anims":[{"name":"idle","from":0,"to":1,"dur":120,"loop":true},{"name":"talk","from":2,"to":3,"dur":120,"loop":true}]},
   {"name":"npc_tam","kind":"npc","w":16,"h":16,"frames":4,"anims":[{"name":"idle","from":0,"to":1,"dur":120,"loop":true},{"name":"walk","from":2,"to":3,"dur":120,"loop":true}]},
   {"name":"orb","kind":"projectile","w":8,"h":8,"frames":2,"anims":[{"name":"fly","from":0,"to":1,"dur":150,"loop":true}]},
+  {"name":"pip_refined","kind":"hero","w":48,"h":48,"frames":15,"anims":[{"name":"idle","from":0,"to":3,"dur":650,"loop":true,"durations":[650,500,650,120]},{"name":"walk","from":4,"to":11,"dur":85,"loop":true,"durations":[85,85,85,85,85,85,85,85]},{"name":"hurt","from":12,"to":12,"dur":160,"loop":false,"durations":[160]},{"name":"talk","from":13,"to":14,"dur":160,"loop":true,"durations":[160,180]}],"pixelDensity":2},
   {"name":"poof","kind":"fx","w":16,"h":16,"frames":4,"anims":[{"name":"poof","from":0,"to":3,"dur":80,"loop":false}]},
   {"name":"portal","kind":"building","w":32,"h":32,"frames":3,"anims":[{"name":"idle","from":0,"to":2,"dur":150,"loop":true}]},
   {"name":"portrait","kind":"ui","w":16,"h":16,"frames":4,"anims":[{"name":"pip","from":0,"to":0,"dur":120,"loop":true},{"name":"fern","from":1,"to":1,"dur":120,"loop":true},{"name":"violet","from":2,"to":2,"dur":120,"loop":true},{"name":"locked","from":3,"to":3,"dur":120,"loop":true}]},

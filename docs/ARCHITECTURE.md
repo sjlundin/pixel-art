@@ -173,14 +173,18 @@ bible: `docs/design/WORLD.md`.
 `art/prototypes/character-density/`. `tools/pip_refinement_art.py` authors Pip's second pass;
 `tools/build_pip_refinement.py` builds `art/prototypes/pip-refinement/`, with layered Aseprite
 sources imported by `tools/import_pip_refinement.lua`. These are separate from the production
-Lua/manifest pipeline and implement the user's requested density experiment.
+Lua/manifest pipeline initially; approved Pip now enters that pipeline through `art/13_pip_refined.lua`.
+`python tools/build_pip_refinement.py --production` rebuilds the source strip, production Aseprite,
+exported sheet and bundle. The Lua adapter reads the committed strip and its timing metadata.
 
 `demo/pip-review.html` and its CSS/JS compare the three Pip versions. `pip-review-combat.js` drives
 the existing `__MS` API in a private game snapshot at `scratch/pip-refinement/game.html`, built
 from `build_demo.build_html()` without altering the game's script. `pip-review-memory.js` runs
-before that snapshot's scripts to isolate every localStorage operation. The review adapter alone
-raises its backing canvas to 960×540 and substitutes a logically 24px Pip sheet; production
-rendering, saves and collisions are unchanged. `--preview-only` rebundles this snapshot;
+before that snapshot's scripts to isolate every localStorage operation. The review adapter
+substitutes the original and study sheets without changing simulation. Production now also uses a
+960×540 backing canvas with 480×270 logical coordinates. `Sheet.sourceW/sourceH` crop physical
+pixels; `w/h` divide by optional manifest `pixelDensity` for logical placement. Optional animation
+`durations` preserve authored per-frame timing. Pip uses `pip_refined` in gameplay, town and menus. `--preview-only` rebundles this snapshot;
 `--use-built-game` explicitly uses the existing demo bundle during concurrent asset rebuilding.
 
 The regression suite is `tests/browser/pip_refinement.cjs`; it uses real simulation and exports

@@ -100,6 +100,10 @@ game's own animation loop, so the page only moves when the suite calls `__MS.tic
 `browser/world_travel.cjs`). Do not patch the page source; if a suite needs an internal, expose it in
 `src/game/debug.js` under `if (DBG)`.
 
+`browser/pip_production.cjs` verifies all 15 production Pip frames pixel-for-pixel in both
+facings and white-flash rendering, animation boundaries, hero menu source crops, NPC selection,
+combat, input and responsive display. Screenshots are in the report's `pip-production/` folder.
+
 `browser/pip_refinement.cjs` exercises the isolated higher-density art preview. It uses Python
 to bundle a private, unchanged game snapshot (no Aseprite or Pillow needed for this test), then
 checks real crowd simulation, equal-frame sprite swaps, input, logical size and storage isolation.

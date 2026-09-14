@@ -1,4 +1,4 @@
-// A 960x540 pixel-art menu layer, composited over the 480x270 game world.
+// A 960x540 pixel-art menu layer, composited over the game world at the same source density.
 // Five tall rows per page; descriptions never share a row with borders or prices.
 const MENU_W=960,MENU_H=540,MENU_PAGE_SIZE=5;
 const menuCanvas=document.createElement('canvas');menuCanvas.width=MENU_W;menuCanvas.height=MENU_H;
@@ -37,7 +37,7 @@ function uiSprite(name,anim,x,y,box=40){
   const s=sheets[name];if(!s)return;
   const frame=typeof anim==='number'?anim:s.frame(anim||s.first.name,HUB.t*1000);
   const scale=Math.min(box/s.w,box/s.h),w=Math.round(s.w*scale),h=Math.round(s.h*scale);
-  menuCtx.drawImage(s.img,frame*s.w,0,s.w,s.h,Math.round(x-w/2),Math.round(y-h/2),w,h);
+  menuCtx.drawImage(s.img,frame*s.sourceW,0,s.sourceW,s.sourceH,Math.round(x-w/2),Math.round(y-h/2),w,h);
 }
 function itemSprite(m,it,x,y,box=38){
   if(m.kind==='shrine')return uiSprite(STATS[it.key].sheet||'ui_stat',it.key,x,y,box);

@@ -36,7 +36,7 @@ const out = shotDir('weapon-review');
     // projectiles, with enough room to inspect each effect at integer scale.
     await page.evaluate(() => {
       const ms = __MS, g = ms.G, ctx = ms.ctx, keys = Object.keys(ms.WEAPONS);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, 480, 270);
       for (let index = 0; index < keys.length; index++) {
         const key = keys[index], x = (index % 4) * 120, y = Math.floor(index / 4) * 90;
@@ -52,7 +52,7 @@ const out = shotDir('weapon-review');
         ms.updateWeapons(0);
         const frames = key === 'lightning' ? 5 : key === 'slash' || key === 'whip' ? 9 : key === 'axe' ? 8 : key === 'fireball' ? 12 : 18;
         for (let j = 0; j < frames; j++) {g.time += 1 / 60; ms.updateProjectiles(1 / 60);}
-        ms.sheets.garden_pip.draw('idle', 0, g.player.x, g.player.y);
+        ms.sheets[ms.G.hero.sheet].draw('idle', 0, g.player.x, g.player.y);
         for (const pr of g.projectiles) {
           if (pr.type === 'ice_shard') ms.drawSnowflake(pr.x, pr.y, 5 + 7 * Math.min(1, pr.t / pr.bloomAt), pr.t * 2);
           else if (pr.type === 'slash') ms.drawSword(pr);

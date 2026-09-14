@@ -12,7 +12,7 @@ agents, usually several at once: `CLAUDE.md` is their brief, `docs/AGENTS.md` th
 ```
 npm run dev                       play: brings regions, art and the bundle up to date, serves, opens the game
 npm install                       once: Playwright for the Chrome suites (Chrome itself must be installed)
-npm test                          17 runtime suites, headless Node, a few seconds
+npm test                          runtime suites, headless Node, a few seconds
 npm run check                     bundle parses + tooling regressions + runtime suites
 npm run test:browser              fresh private build + Chrome suites; report under scratch/tests/<run>/
 npm run test:browser -- book      focus one area; add --seed <name> to reproduce random choices
@@ -71,7 +71,7 @@ plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 **Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
 [Arcana animated catalog](export/arcana/index.html) ([all frames at 6×](export/arcana/all-frames-6x.png)),
 [World and local map concept](art/inspiration/2026-09-14/07-world-and-local-map.md) (proposed Quests / Waypoints sidebar and destination navigation),
-[Pip refinement and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
+[Pip’s approved 48px design and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
 [Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
 [Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
 planted in Willow Meadows), [Whispering Woods pack](art/world/whispering-woods/index.html)
@@ -114,7 +114,7 @@ npm run build
 npm run test:all
 ```
 
-## Contents (282 sheets in `export/manifest.json`)
+## Contents (283 sheets in `export/manifest.json`)
 
 The original pack, by family (the asset packs above add the farm, garden, Living Landscape, Woods and
 Lumenwild sheets):

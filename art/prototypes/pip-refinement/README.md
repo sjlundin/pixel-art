@@ -14,7 +14,7 @@ A second, more deliberate translation of Pip's Star Scout concept into **48 × 4
 
 ![Eight-frame walk study](walk.gif)
 
-These remain pixel-art studies. They are closer in shape and personality to the concept, but the illustration's fine shading and fabric detail have deliberately been simplified. All opaque pixels use the existing production palette. The 48px size continues the user's approved density experiment; it does not change the ordinary production sprite cap.
+This revision is now the approved production Pip design. They are closer in shape and personality to the concept, but the illustration's fine shading and fabric detail have deliberately been simplified. All opaque pixels use the existing production palette. The user approved adopting this 48px revision for Pip on 2026-09-14. It establishes the direction for future hero work; other heroes retain their existing production art.
 
 ## Inspect in the real game
 
@@ -24,7 +24,7 @@ The embedded encounter runs an unchanged build of the actual game. It supports 3
 
 Pause and swap artwork to compare the same positions, HP and time. Paused random camera shake is held stable too. The iframe uses private in-memory storage from before the game's initialization, including save migration and last-file selection. It does not touch real localStorage.
 
-Only this iframe's backing canvas is increased to **960 × 540**, with a 2× drawing transform and logical world coordinates retained. The replacement sprite reports the original 24 × 24 logical dimensions and draws its 48 × 48 source into that footprint. The game's existing depth sorting, sword ordering, foot anchors and collision functions remain in charge. No production renderer or hero entry is replaced.
+Both the production game and this iframe now use a **960 × 540** backing canvas, with a 2× drawing transform and logical world coordinates retained. The replacement sprite reports the original 24 × 24 logical dimensions and draws its 48 × 48 source into that footprint. The game's existing depth sorting, sword ordering, foot anchors and collision functions remain in charge. Production uses the separate `pip_refined` sheet; `garden_pip` remains the original comparison baseline.
 
 At a desktop width of 960px, each new sprite pixel is one display pixel, while environment pixels are two display pixels. The responsive mobile view necessarily scales the whole encounter down; use the desktop view to judge native detail.
 
@@ -34,6 +34,7 @@ The cap, face direction and scarf are clearer cues than the first study's small 
 
 ## Source and rebuild
 
+- `art/13_pip_refined.lua`: imports this committed strip and timing into the production pipeline.
 - `tools/pip_refinement_art.py`: integer-coordinate pixel drawings and poses.
 - `tools/build_pip_refinement.py`: palette/margin/frame validation, strips, comparisons, GIF, Aseprite roundtrip and private game snapshot.
 - `tools/import_pip_refinement.lua`: editable layered Aseprite import.
@@ -44,7 +45,7 @@ The cap, face direction and scarf are clearer cues than the first study's small 
 - `manifest.json`: prototype frame durations and logical size; not the production manifest format.
 
 ```powershell
-python tools/build_pip_refinement.py
+python tools/build_pip_refinement.py --production
 python tools/serve.py 8765
 # Open http://localhost:8765/demo/pip-review.html
 ```

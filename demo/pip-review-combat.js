@@ -79,7 +79,7 @@ window.PipCombat = class {
     // This isolated combat study starts with a map, beyond the new-player introduction.
     if(ms.G.openingThought)ms.press('Enter');
     if(ms.META.journey)Object.assign(ms.META.journey,{owned:true,legacy:true,thoughtSeen:true,step:4});
-    ms.G.hero = ms.HEROES.pip;
+    ms.G.hero = { ...ms.HEROES.pip, sheet: 'garden_pip' };
     // Arrival Green: authored open combat ground south of the town gate.
     ms.warp(88, 55);
     const G = ms.G, p = G.player;

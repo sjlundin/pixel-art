@@ -48,6 +48,7 @@ const HEROES = {
 };
 const HERO_ORDER = ['pip', 'violet', 'fern'];
 for(const k of HERO_ORDER) HEROES[k].sheet='garden_'+k;
+HEROES.pip.sheet='pip_refined';
 // placeholder for the hero who arrives with the fifth region (see docs/design/GAME_DESIGN.md section 9)
 const FUTURE_HERO = { name: '???', blurb: 'A HERO OF THE SKY ISLES', hint: 'ARRIVES WITH THE FIFTH REGION' };
 const MASTERY = ['EXCLUSIVE WEAPON JOINS THE POOL', 'HERO PERK', 'STARTING WEAPON BEGINS AT LV 2', 'STRONGER PASSIVE'];
