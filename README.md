@@ -64,7 +64,7 @@ challenges](docs/proposals/OPEN_WORLD_PROGRESSION.md), [NPC introduction and pro
 plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 
 **Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
-[Pip refinement and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
+[Pip’s approved 48px design and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
 [Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
 [Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
 planted in Willow Meadows), [Whispering Woods pack](art/world/whispering-woods/index.html)

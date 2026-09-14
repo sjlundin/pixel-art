@@ -72,7 +72,7 @@ function buildWorld(key) {
     }
     M.keepers.push({x:91*TS+8,y:33*TS+8,at:0,menu:'errand',role:'morrelTown',npc:'garden_morrel',who:'MORREL',title:'A CRY FROM KINGSHILL',line:'Violet held the creatures off so I could escape. She is still at Kingshill. Please bring her home.'});
     M.keepers.push({x:85*TS+8,y:69*TS+8,at:0,field:true,menu:'errand',role:'violetRescue',npc:'garden_violet',who:'VIOLET',title:'QUEST 2: HELP VIOLET',line:'The King has trapped me here. Help me defeat him and I will join you in town!'});
-    for(const [hero,x,y] of [['pip',87,36],['violet',91,36],['fern',91,39]]) M.keepers.push({x:x*TS+8,y:y*TS+8,at:0,menu:'hall',hero,role:'townHero',npc:'garden_'+hero,who:hero.toUpperCase(),title:'TOWN SQUARE',line:'Ready for an adventure? Choose me to set out together.'});
+    for(const [hero,x,y] of [['pip',87,36],['violet',91,36],['fern',91,39]]) M.keepers.push({x:x*TS+8,y:y*TS+8,at:0,menu:'hall',hero,role:'townHero',npc:HEROES[hero].sheet,who:hero.toUpperCase(),title:'TOWN SQUARE',line:'Ready for an adventure? Choose me to set out together.'});
   }
   if(key==='woods' && M.camp) {
     M.campState = META.camps.lanternrest ? 'restored' : 'idle';

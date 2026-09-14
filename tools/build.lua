@@ -186,7 +186,12 @@ function build(def)
     end
     local tag = spr:newTag(from, frameIndex)
     tag.name = anim.name
-    anims[#anims+1] = { name = anim.name, from = from-1, to = frameIndex-1, dur = math.floor(((anim.dur or def.dur or 0.12)*1000)+0.5), loop = anim.loop ~= false }
+    local durations = nil
+    if anim.durs then
+      durations = {}
+      for _, d in ipairs(anim.durs) do durations[#durations+1] = math.floor(d*1000+0.5) end
+    end
+    anims[#anims+1] = { durations = durations, name = anim.name, from = from-1, to = frameIndex-1, dur = math.floor(((anim.dur or def.dur or 0.12)*1000)+0.5), loop = anim.loop ~= false }
   end
   -- Adding frames at the end of a tag can expand it in Aseprite. Restore the
   -- authored ranges once all frames exist, before saving/exporting the sheet.
@@ -197,7 +202,7 @@ function build(def)
   local path = OUT.."/"..def.name..".aseprite"
   spr:saveAs(path)
   spr:close()
-  manifest[#manifest+1] = { name = def.name, w = w, h = h, frames = frameIndex, anims = anims, kind = def.kind or "sprite" }
+  manifest[#manifest+1] = { pixelDensity = def.pixelDensity, name = def.name, w = w, h = h, frames = frameIndex, anims = anims, kind = def.kind or "sprite" }
   print(string.format("  built %-14s %2dx%-2d  %2d frames", def.name, w, h, frameIndex))
 end
 
@@ -227,11 +232,13 @@ local function q(s) return '"'..s..'"' end
 local function entry_json(m)
   local a = {}
   for _, an in ipairs(m.anims) do
-    a[#a+1] = string.format('{"name":%s,"from":%d,"to":%d,"dur":%d,"loop":%s}', q(an.name), an.from, an.to, an.dur, tostring(an.loop))
+    local timing = an.durations and (',"durations":['..table.concat(an.durations, ',')..']') or ''
+    a[#a+1] = string.format('{"name":%s,"from":%d,"to":%d,"dur":%d,"loop":%s%s}', q(an.name), an.from, an.to, an.dur, tostring(an.loop), timing)
   end
   local frames = m.frames or (#m.anims > 0 and m.anims[#m.anims].to + 1 or 0)   -- older manifests lacked `frames`
-  return string.format('{"name":%s,"kind":%s,"w":%d,"h":%d,"frames":%d,"anims":[%s]}',
-    q(m.name), q(m.kind or "sprite"), m.w, m.h, frames, table.concat(a, ","))
+  local density = m.pixelDensity and (',"pixelDensity":'..m.pixelDensity) or ''
+  return string.format('{"name":%s,"kind":%s,"w":%d,"h":%d,"frames":%d,"anims":[%s]%s}',
+    q(m.name), q(m.kind or "sprite"), m.w, m.h, frames, table.concat(a, ","), density)
 end
 local entries = {}
 if ONLY and not app.params["manifest"] and app.fs.isFile(MANIFEST) then

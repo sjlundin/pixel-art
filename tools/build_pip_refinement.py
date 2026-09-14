@@ -76,8 +76,21 @@ def main(use_built_game=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--production',action='store_true',help='Also rebuild and export the approved production Pip sheet')
     parser.add_argument('--preview-only',action='store_true',help='Rebundle the private game preview without rebuilding art')
     parser.add_argument('--use-built-game',action='store_true',help='Explicitly use demo/index.html as the game snapshot during concurrent asset rebuilds')
     args=parser.parse_args()
     if args.preview_only:build_preview(args.use_built_game)
     else:main(args.use_built_game)
+    if args.production:
+        exe=os.environ.get('ASEPRITE','C:/dev/aseprite/build/bin/aseprite.exe')
+        subprocess.run([exe,'-b','--script-param','only=13_pip_refined.lua',
+                        '--script',str(ROOT/'tools/build.lua')],check=True)
+        subprocess.run([exe,'-b',str(ROOT/'aseprite/pip_refined.aseprite'),'--sheet-type','horizontal',
+                        '--sheet',str(ROOT/'export/pip_refined.png'),'--data',str(ROOT/'export/pip_refined.json'),
+                        '--list-tags','--format','json-array'],check=True)
+        metadata=ROOT/'export/pip_refined.json'
+        metadata.write_bytes(metadata.read_bytes().replace(b'\r\n',b'\n'))
+        build_demo.main([])
+        build_preview(args.use_built_game)
+        print('Production Pip rebuilt and bundled.')

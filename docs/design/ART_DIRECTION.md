@@ -39,6 +39,13 @@ characters and bosses that the smaller cap would not do justice. Current landmar
   as banners.
 Sheets are horizontal strips (frame `i` at `x = i * w`), one sprite per sheet.
 
+**Approved Pip exception (2026-09-14).** Pip now uses the refined Star Scout artwork at
+48 × 48 source pixels and `pixelDensity = 2`, retaining the existing 24 × 24 world footprint.
+The renderer preserves that detail in a 960 × 540 buffer with 480 × 270 logical coordinates.
+The folded blue cap, gold star, turned face, red scarf and eight-frame walk set the direction
+for future main-character work. Fern and Violet retain their current production sprites.
+Pip's source and animation timings are documented in `art/prototypes/pip-refinement/README.md`.
+
 ## 2. Palette (fixed)
 
 Endesga-32 based. Every pixel uses one of these letters (defined in `tools/build.lua`). Do not

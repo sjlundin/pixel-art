@@ -10,7 +10,7 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 // Fullscreen fit: the visible canvas fills the viewport (letterboxed only for aspect), CSS-scaled from an integer
-// upscale of the 480x270 backbuffer. Integer fit -> pixelated; fractional fit -> smooth-scale the integer upscale
+// upscale of the 960x540 backbuffer (480x270 logical coordinates). Integer fit -> pixelated; fractional fit -> smooth-scale the integer upscale
 // ("sharp bilinear"), which keeps pixels crisp without the shimmer of pixelated fractional scaling.
 let scaleK = 1;
 function fit() {

@@ -76,7 +76,7 @@ window.PipCombat = class {
     const ms = this.ms;
     ms.META.hero = 'pip';
     ms.start('ward');
-    ms.G.hero = ms.HEROES.pip;
+    ms.G.hero = { ...ms.HEROES.pip, sheet: 'garden_pip' };
     // Arrival Green: authored open combat ground south of the town gate.
     ms.warp(88, 55);
     const G = ms.G, p = G.player;
