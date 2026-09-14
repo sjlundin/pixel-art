@@ -94,8 +94,9 @@ Procedural FX recipe: paint with `disc` and `ring`, then call `outline(g)` last.
 2. Build. Fix any width or row errors the builder reports.
 3. Preview at 6x with `only=<name>`; compare frames side by side. Iterate on shading, eyes, bob.
 4. Export (`sh tools/export.sh`) and rebuild the demo (`python tools/build_demo.py`).
-5. If the sprite is used by the game, wire it (section 5), run `npm run check`, then `npm run serve` and
-   open `http://127.0.0.1:8765/demo/index.html?dbg=1`: no console errors, and the sprite where you expect it.
+5. If the sprite is used by the game, wire it (section 5), run `npm run check`, then `npm run dev`: it
+   rebuilds changed art, regions and the bundle, then opens the game (add `?dbg=1` for the debug API).
+   No console errors, and the sprite where you expect it.
 6. Refresh `export/showcase.png`: run `preview.lua` with `scale=4` and
    `out=C:/dev/pixel-art/export/showcase.png`.
 7. Update the contents list in `README.md`, and `docs/design/ART_DIRECTION.md` if you set a new convention.

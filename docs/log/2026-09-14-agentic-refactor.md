@@ -52,6 +52,18 @@ left alone.
   reverted: same content, new sort order).
 * Region JSON regenerated for meadow and woods: `json.load` equal to the committed data.
 
+## Follow-up the same day: `npm run dev`
+
+Sebastian asked for one command that runs the server with all the latest changes. `tools/serve.py` now
+brings the derived files up to date on start and on every page load: regions whose script is newer than
+their JSON are regenerated; art files whose content changed since the last build on this machine
+(`scratch/.art_stamp.json`, so a `git pull` never triggers a spurious, noise-producing rebuild) are built
+with `build.lua only=` and their sheets re-exported when Aseprite is present; a stale bundle is rebuilt.
+It takes the next free port when 8765 is busy, honours `$PORT` for the in-app browser (`autoPort` in
+`.claude/launch.json`), and `npm run dev` adds `--open`. Verified on a spare port: a touched region script
+regenerated its JSON (content identical), an edited `art/10_hero.lua` rebuilt and re-exported `hero` and
+the bundle followed.
+
 ## Not done, on purpose
 
 * No gameplay changes. pixel-art-f3 holds three proposed fixes (gate-arrival invulnerability exploit in

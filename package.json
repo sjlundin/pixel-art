@@ -4,6 +4,7 @@
   "version": "2.0.0",
   "description": "Meadow Survivors: a Nintendo-flavoured pixel-art pack and a Vampire Survivors-style game set in one gated realm.",
   "scripts": {
+    "dev": "python tools/serve.py --open",
     "build": "python tools/build_demo.py",
     "check": "python tools/build_demo.py --check && node tests/run.cjs",
     "test": "node tests/run.cjs",

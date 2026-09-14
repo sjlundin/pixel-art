@@ -45,7 +45,7 @@ scratch/        ignored by git: previews, screenshots, throwaway scripts
 | compose a region | `python tools/regions/meadow.py` (`npm run regions` for all) | validates reachability and the legend, writes the JSON one row / prop per line |
 | render a region | `python tools/render_region.py meadow --half` | real tiles, same autotile rules as the game; missing art is a labelled magenta box |
 | bundle the game | `python tools/build_demo.py` (`npm run build`) | `--check` parses the bundle with node and writes nothing; `--js-only out.js`; `--if-stale` |
-| serve | `python tools/serve.py 8765` (`npm run serve`, `.claude/launch.json`) | rebuilds `demo/index.html` when a source is newer; `POST /shot` saves canvas PNGs |
+| serve | `npm run dev` (opens the game) / `npm run serve` (`.claude/launch.json`) / `python tools/serve.py [port]` | on start and on every page load: stale regions are regenerated from their scripts, art whose `.lua` content changed is rebuilt and re-exported (when Aseprite is present; tracked in `scratch/.art_stamp.json`), a stale bundle is rebuilt. Next free port when 8765 is busy. `POST /shot` saves canvas PNGs |
 | test | `npm test`, `npm run test:browser`, `npm run test:all` | see `tests/README.md` |
 
 Everything under `aseprite/`, `export/`, `demo/index.html` and `demo/regions/` is derived. Change the

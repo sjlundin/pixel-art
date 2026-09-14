@@ -18,9 +18,10 @@ in `tools/regions/*.py`. Entirely built by agents, usually several at once.
 ## Commands
 
 ```
+npm run dev              play: regions, art and bundle brought up to date, served, opened in the browser
 npm test                 runtime suites (headless Node, seconds)     npm run test:browser  Chrome suites
 npm run check            bundle parses + runtime suites             npm run build         demo/index.html
-npm run serve            dev server on 8765 (rebuilds a stale bundle; also .claude/launch.json "demo")
+npm run serve            the same server without opening a browser (what .claude/launch.json "demo" runs)
 aseprite -b --script tools/build.lua        art -> aseprite/ + export/manifest.json (only=<file> for part)
 sh tools/export.sh                          aseprite/ -> export/<name>.png + .json
 python tools/regions/meadow.py              compose a region; python tools/render_region.py meadow --half

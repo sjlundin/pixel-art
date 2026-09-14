@@ -10,13 +10,14 @@ agents, usually several at once: `CLAUDE.md` is their brief, `docs/AGENTS.md` th
 ## Start here
 
 ```
+npm run dev                       play: brings regions, art and the bundle up to date, serves, opens the game
 npm install                       once: Playwright for the Chrome suites (Chrome itself must be installed)
 npm test                          17 runtime suites, headless Node, a few seconds
 npm run check                     bundle parses + runtime suites (the pre-commit gate)
 npm run test:browser              14 suites in real Chrome; screenshots under scratch/
 npm run build                     src/ + export/ + demo/regions/ -> demo/index.html (not tracked)
-npm run serve                     dev server on http://127.0.0.1:8765 (rebuilds a stale bundle); the game is
-                                  /demo/index.html, ?dbg=1 exposes window.__MS
+npm run serve                     the same server without opening a browser (what .claude/launch.json runs);
+                                  the game is /demo/index.html, ?dbg=1 exposes window.__MS
 ```
 
 Art needs Aseprite (`C:/dev/aseprite/build/bin/aseprite.exe`, or `$ASEPRITE`), always with `-b`:
@@ -85,7 +86,7 @@ art-direction plate and explorer, [notes](art/world/README.md); not the playable
 | `tools/export.sh` | Every `.aseprite` -> `export/<name>.png` (horizontal strip) + `<name>.json`. |
 | `tools/preview.lua` | Contact sheet of all frames, scaled (`--script-param scale=6 --script-param only=hero,slime`). |
 | `tools/build_demo.py` | The bundler (`npm run build`); `--check`, `--js-only`, `--if-stale`. |
-| `tools/serve.py` | Dev server (`npm run serve`, `.claude/launch.json`), rebuilds a stale bundle, `POST /shot` saves canvas PNGs. |
+| `tools/serve.py` | Dev server (`npm run dev`, `npm run serve`, `.claude/launch.json`). On start and on every page load it regenerates stale regions, rebuilds changed art (with Aseprite) and a stale bundle; picks the next free port when 8765 is busy; `POST /shot` saves canvas PNGs. |
 | `tools/mapkit.py`, `tools/regions/*.py`, `tools/render_region.py` | Region brushes, one hand-composed region per script, the real-tile renderer that gates wiring. |
 | `tools/build_farm.py`, `build_living_landscape.py`, `build_garden.py`, `art/world/build_woods.py`, `build_pack.py` | Pack catalog generators on top of `build.lua`. |
 | `tools/art_status.py` | After a rebuild: which `aseprite/` and `export/` changes are real and which are byte noise (`--revert`). |
