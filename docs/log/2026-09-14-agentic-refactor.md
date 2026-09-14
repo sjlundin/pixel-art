@@ -64,6 +64,13 @@ It takes the next free port when 8765 is busy, honours `$PORT` for the in-app br
 regenerated its JSON (content identical), an edited `art/10_hero.lua` rebuilt and re-exported `hero` and
 the bundle followed.
 
+While testing it, the `hero.json` re-export showed that the 105 `.aseprite` files a rebuild kept
+changing were not byte noise: sprites built before the 2026-09-11 tag-range fix carried tags extended to
+the last frame, in the `.aseprite` files and the sheet JSON (the manifest was right). Commit 84f6364 rebuilds
+and re-exports everything (105 `.aseprite`, 105 JSON tag corrections, PNGs pixel-identical); two consecutive
+builds are byte-identical, so a rebuild now leaves `git status` clean unless art changed. An early version of
+the CRLF strip in `export.sh` truncated the JSON it normalised; caught before it was committed, fixed.
+
 ## Not done, on purpose
 
 * No gameplay changes. pixel-art-f3 holds three proposed fixes (gate-arrival invulnerability exploit in
