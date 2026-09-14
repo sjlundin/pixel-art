@@ -7,8 +7,8 @@ These rules exist because concurrent whole-file writes have already destroyed tw
 
 ## Start of a task
 
-1. `git status --porcelain` and `git branch --show-current`. Anything modified that you did not touch
-   belongs to another session: do not revert, stage, stash or "clean up" it.
+1. `git status --porcelain` and `git branch --show-current` (expect `master`). Anything modified that
+   you did not touch belongs to another session: do not revert, stage, stash or "clean up" it.
 2. `npm test` (a few seconds). If it is red before you start, say so in your notes; do not fix
    someone else's failure in passing without telling them.
 3. Read `docs/ARCHITECTURE.md` for where things live, and the design doc for the area you touch
@@ -26,10 +26,11 @@ These rules exist because concurrent whole-file writes have already destroyed tw
 * **Coordinate overlaps.** The shared checkout is normal for separate areas. Keep changes scoped;
   do not reformat unrelated files. Before a large move or an edit to a shared integration point,
   tell the other sessions through the coordination tools available to you.
-* **Broad, overlapping or risky work belongs in a worktree**: `git worktree add ../pixel-art-<topic> -b codex/<topic>`.
-  Every tool derives the repository root from its own location, so a worktree builds and tests itself
-  (`npm install` once per worktree for the browser suites). Merge back with a fast-forward or a
-  reviewed merge, never by copying files across.
+* **Work on `master` in this checkout. Do not create branches or worktrees** unless Sebastian asks
+  for one by name. Four branches and three worktrees at once (2026-09-14) left him unable to see
+  where each agent was working or whether it was done; all of it was merged by hand. Broad or risky
+  work is still done here, in small commits, announced to the other sessions, with the tree green
+  between them. A branch Sebastian does ask for is fast-forwarded back and deleted the same day.
 
 ## Before you say something is done
 
@@ -52,7 +53,7 @@ These rules exist because concurrent whole-file writes have already destroyed tw
 * Commit only the paths you changed: `git commit --only -m "..." -- <paths>`. Stage newly created files
   explicitly first. Do not use a plain `git commit` in the shared checkout: it can include files another
   agent staged, even when you staged only your own paths. If another agent edited the same file,
-  coordinate the commit or use a worktree; path selection cannot separate edits within a file.
+  coordinate the commit; path selection cannot separate edits within a file.
   Never `git add -A`, `git add .`, `git stash` or `git commit -a` in the shared checkout: they sweep in
   other sessions' half-finished work.
 * One logical change per commit, message in the imperative, body says why. End with the

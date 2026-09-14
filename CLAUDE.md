@@ -7,8 +7,9 @@ in `tools/regions/*.py`. Entirely built by agents, usually several at once.
 
 ## Read first
 
-1. `docs/AGENTS.md` – how to work here alongside other sessions: exact-match patches, commit only your
-   paths, never touch derived files by hand, session notes in `docs/log/`.
+1. `docs/AGENTS.md` – how to work here alongside other sessions: work on `master`, no branches or
+   worktrees unasked, exact-match patches, commit only your paths, never touch derived files by hand,
+   session notes in `docs/log/`.
 2. `docs/ARCHITECTURE.md` – the code map: folders, pipelines, every `src/game` fragment, the debug API.
 3. For art: `docs/design/ART_DIRECTION.md` then `docs/guides/ADDING_ART.md`.
    For the world: `docs/design/WORLD.md` (hand-authored, area by area, never procedural).
