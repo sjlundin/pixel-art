@@ -1,11 +1,18 @@
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path=require('node:path'),assert=require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
   const browser=await launch();
   try{
     const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    const root=path.resolve(__dirname, '../..'),out=path.join(root,'scratch/world-travel');fs.mkdirSync(out,{recursive:true});
+    const out=shotDir('world-travel');
+    const clickButton=async label=>{
+      await page.evaluate(()=>__MS.render());
+      const p=await page.evaluate(label=>{const b=__MS.atlas.buttons.find(b=>b.label===label);return b?{x:b.x+b.w/2,y:b.y+b.h/2}:null;},label);
+      assert(p,'Missing map action: '+label);
+      const canvas=await page.locator('#game').boundingBox();
+      await page.mouse.click(canvas.x+p.x/960*canvas.width,canvas.y+p.y/540*canvas.height);
+    };
     await openGame(page, 'world_travel', {query: 'dbg=1'});   // real held keys walk the hero, so the game loop must run
     await page.evaluate(()=>{__MS.start('ward');__MS.render();});
     assert(await page.evaluate(()=>__MS.G.waypointTutorial));
@@ -29,9 +36,9 @@ const {launch, openGame} = require('../browser.cjs');
     await page.keyboard.press('m');
     // Select Woods with the real pointer, then use the visible fast-travel button.
     await page.evaluate(()=>__MS.render());
-    await page.mouse.click(200*1.5,340*1.5);await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(out,'05-town-fast-travel.png')});
+    await clickButton('Whispering Woods');await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(out,'05-town-fast-travel.png')});
     assert.equal(await page.evaluate(()=>__MS.worldAtlas.selected),'woods');
-    await page.mouse.click(820*1.5,413*1.5);
+    await clickButton('Fast travel [Enter]');
     assert.equal(await page.evaluate(()=>__MS.G.regionKey),'woods');assert.equal(await page.evaluate(()=>__MS.G.state),'play');
     await page.reload();await page.waitForFunction(()=>window.__MS&&document.getElementById('loading').hidden);
     await page.evaluate(()=>__MS.start('ward'));
@@ -42,7 +49,7 @@ const {launch, openGame} = require('../browser.cjs');
     await page.keyboard.press('Escape');
     await page.evaluate(()=>{__MS.travelGate(__MS.G.map.gates.find(g=>g.to==='meadow'));__MS.warp(88,40);__MS.G.acorns=12;__MS.press('m');__MS.render();});
     const bank=await page.evaluate(()=>__MS.META.acorns);
-    await page.mouse.click(820,458);assert.equal(await page.evaluate(()=>__MS.G.state),'clear');
+    await clickButton('Bank & rest');assert.equal(await page.evaluate(()=>__MS.G.state),'clear');
     assert((await page.evaluate(()=>__MS.META.acorns))>=bank+12);
     assert.deepEqual(errors,[]);
     console.log('PASS Chrome: tutorial, locked destination, automatic walking both ways, walking back into town, world/local map, mouse and keyboard fast travel, saved reload, no page errors.');

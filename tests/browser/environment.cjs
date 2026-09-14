@@ -1,11 +1,11 @@
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path=require('node:path'),assert=require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
  const browser=await launch();
  try{
   const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const root=path.resolve(__dirname, '../..'),dir=path.join(root,'scratch/environment');fs.mkdirSync(dir,{recursive:true});
+  const dir=shotDir('environment');
   await openGame(page, 'environment');
   const scenes=[['garden-pond','meadow',82,32],['farmyard','meadow',29,73],['flower-margin','meadow',124,57],['lanternrest','woods',149,56],['hollow-oak','woods',77,40],['mirror-spring','woods',115,22],['spore-garden','woods',34,73]];
   for(const [name,key,x,y] of scenes){

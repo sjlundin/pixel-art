@@ -27,6 +27,7 @@ function meadowBossReady() { return !!META.story.morrel && ((!!META.story.bossLe
 function hallHeroes(m) { return m.t.hero ? [m.t.hero] : [...HERO_ORDER,null]; }
 function farmBeaconLit() { return !!G.maps.meadow?.beacons.find(b=>b.tx===43&&b.ty===60)?.lit; }
 function worldObjective() {
+  if(!canAdventure())return META.journey.owned?'TALK TO TAM BESIDE THE SOUTH GATE':'FETCH YOUR MAP FROM TAM BY THE SOUTH GATE';
   if(G.carriedBook&&!META.story.bookRecovered)return 'LOST BOOK RECOVERED - RETURN HOME AT LANTERNREST';
   if(G.regionKey==='meadow'&&!G.begun&&META.story.bookRecovered&&!META.story.bookHandedIn)return 'BRING THE LOST BOOK TO ELWIN AT THE SPELL PAVILION';
   if(HUB.near?.role==='woodsSide') {
@@ -60,7 +61,8 @@ function worldObjective() {
 }
 function openKeeper(t) {
   if(!keeperVisible(t)) return;
-  if(t.menu==='setout'){HUB.menu=null;openWorldMap();return;}
+  if(t.menu==='setout'){HUB.menu=null;if(!canAdventure()){banner(journeyReminder(),'#fee761');return;}openWorldMap();return;}
+  if(t.role==='gateLead'&&!META.journey.owned)t={...t,title:'A MAP AND A MISSING FRIEND',line:'Here is your map. Morrel never came back from Windmill Farm. Take it and find him beside the farm beacon, southwest of town.'};
   if(t.role==='morrelTown'&&heroOpen('violet'))t={...t,title:'OUR GROWING TOWN',line:'Violet is home! Our friends are gathering in the town square.'};
   if(t.menu==='unlocks')t={...t,line:META.story.bookHandedIn?'The book is yours now. Keep it close on your travels.':META.story.bookRecovered?'You found it! Set it here, where the roots cannot reach.':bookQuestItem()?'A book vanished into the roots long ago. If you find it, bring it home.':'Thunder and enchanted orbs. There is old magic in these woods.'};
   if(t.role==='woodsSide'&&t.node<0) {
@@ -92,7 +94,7 @@ function questDialogueState(m, it) {
   const done=()=>state('DONE','CLOSE','close');
   if(it?.action==='book')return s.bookRecovered?ready('RETURN BOOK'):s.bookLead?active():offer();
   if(m.kind!=='errand')return null;
-  if(k.role==='gateLead')return s.errand||s.beacons?done():s.gateLead?active():offer('ACCEPT LEAD');
+  if(k.role==='gateLead')return s.errand||s.beacons?done():s.gateLead?active():offer(META.journey.owned?'ACCEPT LEAD':'TAKE MAP & QUEST');
   if(k.role==='woodsLead')return s.woodsLead?done():offer('ACCEPT & CHOOSE');
   if(k.role==='morrelTown')return heroOpen('violet')?done():s.bossLead?active():offer();
   if(k.role==='violetRescue')return s.rescue?active():offer('HELP VIOLET');

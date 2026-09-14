@@ -13,8 +13,9 @@ agents, usually several at once: `CLAUDE.md` is their brief, `docs/AGENTS.md` th
 npm run dev                       play: brings regions, art and the bundle up to date, serves, opens the game
 npm install                       once: Playwright for the Chrome suites (Chrome itself must be installed)
 npm test                          17 runtime suites, headless Node, a few seconds
-npm run check                     bundle parses + runtime suites (the pre-commit gate)
-npm run test:browser              browser suites in real Chrome; screenshots under scratch/
+npm run check                     bundle parses + tooling regressions + runtime suites
+npm run test:browser              fresh private build + Chrome suites; report under scratch/tests/<run>/
+npm run test:browser -- book      focus one area; add --seed <name> to reproduce random choices
 npm run build                     src/ + export/ + demo/regions/ -> demo/index.html (not tracked)
 npm run serve                     the same server without opening a browser (what .claude/launch.json runs);
                                   the game is /demo/index.html, ?dbg=1 exposes window.__MS
@@ -32,7 +33,7 @@ python tools/art_status.py                                after a rebuild: which
 
 ## Docs
 
-**Working here**: [`CLAUDE.md`](CLAUDE.md) (the brief), [`docs/AGENTS.md`](docs/AGENTS.md) (rules for
+**Working here**: [`AGENTS.md`](AGENTS.md) (agent entry point), [`CLAUDE.md`](CLAUDE.md) (the brief), [`docs/AGENTS.md`](docs/AGENTS.md) (rules for
 parallel sessions: exact-match patches, own paths only, derived files, session notes),
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (folders, pipelines, every `src/game` fragment, the debug
 API), [`tests/README.md`](tests/README.md), [`PLAN.md`](PLAN.md) (milestones and rules; the dated log up to
@@ -49,6 +50,8 @@ waypoints](docs/design/MAP.md).
 wire new sprites into the game.
 
 **Feature notes** (`docs/features/`, what shipped and how it was verified):
+[Illustrated map atlas and destination navigation](docs/features/MAP_ATLAS.md),
+[First map and farm introduction](docs/features/MAP_ONBOARDING.md),
 [Quest dialogue and markers](docs/features/QUEST_DIALOGUE.md),
 [Responsive environmental life](docs/features/LIVING_LANDSCAPE.md),
 [Lost book and Codex](docs/features/BOOK_CODEX.md),
@@ -59,11 +62,15 @@ wire new sprites into the game.
 [The Maple Garden](docs/features/GARDEN.md) ([live review page](demo/garden-review.html)),
 [Whispering Woods](docs/features/WHISPERING_WOODS.md).
 
+[Arcana asset library](docs/features/ARCANA_ASSETS.md): spell effects, enchanted props, menu and dialogue sprites (art only).
+
 **Proposals** (`docs/proposals/`, not built): [Open-world progression and zone
 challenges](docs/proposals/OPEN_WORLD_PROGRESSION.md), [NPC introduction and progression
 plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 
 **Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
+[Arcana animated catalog](export/arcana/index.html) ([all frames at 6×](export/arcana/all-frames-6x.png)),
+[World and local map concept](art/inspiration/2026-09-14/07-world-and-local-map.md) (proposed Quests / Waypoints sidebar and destination navigation),
 [Pip refinement and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
 [Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
 [Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
@@ -86,7 +93,7 @@ art-direction plate and explorer, [notes](art/world/README.md); not the playable
 | `tools/build.lua` | `art/*.lua` -> `aseprite/` + `export/manifest.json`; `only=`, `out=`, `manifest=`, `root=` script params; works from any directory. |
 | `tools/export.sh` | Every `.aseprite` -> `export/<name>.png` (horizontal strip) + `<name>.json`. |
 | `tools/preview.lua` | Contact sheet of all frames, scaled (`--script-param scale=6 --script-param only=hero,slime`). |
-| `tools/build_demo.py` | The bundler (`npm run build`); `--check`, `--js-only`, `--if-stale`. |
+| `tools/build_demo.py` | The bundler (`npm run build`); `--check`, `--js-only`, `--out <html>`, `--if-stale`; input fingerprints and atomic page writes. |
 | `tools/serve.py` | Dev server (`npm run dev`, `npm run serve`, `.claude/launch.json`). On start and on every page load it regenerates stale regions, rebuilds changed art (with Aseprite) and a stale bundle; picks the next free port when 8765 is busy; `POST /shot` saves canvas PNGs. |
 | `tools/mapkit.py`, `tools/regions/*.py`, `tools/render_region.py` | Region brushes, one hand-composed region per script, the real-tile renderer that gates wiring. |
 | `tools/build_farm.py`, `build_living_landscape.py`, `build_garden.py`, `art/world/build_woods.py`, `build_pack.py` | Pack catalog generators on top of `build.lua`. |
@@ -107,7 +114,7 @@ npm run build
 npm run test:all
 ```
 
-## Contents (264 sheets in `export/manifest.json`)
+## Contents (282 sheets in `export/manifest.json`)
 
 The original pack, by family (the asset packs above add the farm, garden, Living Landscape, Woods and
 Lumenwild sheets):
@@ -132,6 +139,10 @@ Lumenwild sheets):
   `menhir` 16x32, `tiles_farm` (wheat x2, young crop, ploughed, hedge).
 * **Realm props** (`art/95_realm.lua`): `gate` 16x16 (`closed` bramble with a golden lock, `open` vines drawn to the sides) walls the regions off; `rune_gate` is the same shape in stone with cyan runes and seals each region's vault; `beacon` 16x16 brazier (`unlit`, `lit` 2-frame flame); `ui_stat2` 8x8 shrine glyphs `reroll` and `arsenal`.
 * **FX** hit 16x16x3, poof 16x16x4, levelup 32x32x4, explosion 32x32x4, shadow 16x8.
+* **Arcana** (`art/61_arcana_fx.lua`, `82_arcana_ui.lua`, `99_arcana_world.lua`): 18 optional sheets / 62 frames;
+  rune seal, frost/ember/leaf bursts, comet, crescent, spell glints; six enchanted props; nine-slice panels,
+  loadout slots, six spell icons, dialogue bubbles and markers. Rebuild with `python tools/build_arcana.py`.
+  Exported artwork only; no gameplay or region integration.
 * **Tiles** 16x16 `tiles`: 3 grass, dirt, 4 edges, 4 outer + 4 inner corners (autotile-ready),
   bush, rock, fence, sign, tallgrass, mushrooms, stump. Plus tree 32x32 and water 16x16x2.
   `tiles_pond`: grass-to-water edges (4 edges, 4 outer, 4 inner) + bridge_h / bridge_v.

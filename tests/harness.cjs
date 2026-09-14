@@ -6,10 +6,12 @@
 //
 // Options
 //   regions   region keys to load from demo/regions/ (default: every region json)
-//   storage   Map seeding the in-memory localStorage (default: empty)
+//   storage   Map seeding localStorage (default: existing garden, before map onboarding)
+//   onboarding true starts with empty storage to test the first-map journey
 //   search    location.search seen by the game (default '?dbg=1'; the debug API needs dbg)
 //   start     spawn key to start at, 'ward' by default; false leaves the game on the title screen
 //   dismissTutorial  press Enter once if the first-waypoint tutorial is showing (default true)
+//   seed      repeatable random sequence (default MS_TEST_SEED or 'meadow')
 //
 // The returned object is the game's own window.__MS (see src/game/debug.js) plus a few harness handles:
 //   ms.sandbox   the vm context (globals the game sees)
@@ -20,6 +22,7 @@
 //
 // bundleSource() concatenates src/game/ in ORDER.txt order, the same way tools/build_demo.py does.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const { createRandom, defaultSeed } = require('./random.cjs');
 const root = path.resolve(__dirname, '..');
 const SRC = path.join(root, 'src', 'game');
 
@@ -43,6 +46,9 @@ function regionKeys() {
 }
 
 async function loadGame(opts = {}) {
+  if(!opts.storage&&!opts.onboarding)opts={...opts,storage:new Map([['meadow_file_1',JSON.stringify({book:{version:1}})]])};
+  const seed = opts.seed === undefined ? defaultSeed : opts.seed;
+  const math = Object.assign(Object.create(Math), { random: createRandom(seed) });
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'export', 'manifest.json'), 'utf8'));
   const noop = () => {};
   const ctx = new Proxy({ measureText: s => ({ width: s.length * 5 }) },
@@ -65,7 +71,7 @@ async function loadGame(opts = {}) {
   const regions = Object.fromEntries((opts.regions || regionKeys()).map(k =>
     [k, JSON.parse(fs.readFileSync(path.join(root, 'demo', 'regions', k + '.json'), 'utf8'))]));
   const sandbox = {
-    console, Math, JSON, Uint8Array, Uint16Array, Int16Array, Set, Map, Promise, Date, URLSearchParams,
+    console, Math: math, JSON, Uint8Array, Uint16Array, Int16Array, Set, Map, Promise, Date, URLSearchParams,
     performance: { now: () => 0 },
     document: { getElementById: id => els[id] || (els[id] = node()), createElement: node, body: node(),
       documentElement: node(), addEventListener: noop, fonts: { load: () => Promise.resolve() } },
@@ -88,7 +94,7 @@ async function loadGame(opts = {}) {
   await new Promise(resolve => setImmediate(resolve));
   const ms = sandbox.__MS;
   if (!ms) throw new Error('window.__MS missing: the game only exposes it with ?dbg=1 in location.search');
-  for (const [k, v] of Object.entries({ sandbox, storage, els, events }))
+  for (const [k, v] of Object.entries({ sandbox, storage, els, events, seed }))
     Object.defineProperty(ms, k, { value: v, enumerable: false });
   if (opts.start !== false) {
     ms.start(opts.start || 'ward');

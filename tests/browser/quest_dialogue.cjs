@@ -1,5 +1,5 @@
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path=require('node:path'),assert=require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
   const browser=await launch();
   try{
@@ -15,7 +15,7 @@ const {launch, openGame} = require('../browser.cjs');
     });
     await openGame(page, 'quest_dialogue');
     await page.evaluate(()=>document.fonts.ready);
-    const dir=path.join(__dirname,'../../scratch/quest-dialogue');fs.mkdirSync(dir,{recursive:true});
+    const dir=shotDir('quest-dialogue');
     const render=()=>page.evaluate(()=>{drawn=[];__MS.render();});
     const shot=async name=>{await render();await page.screenshot({path:path.join(dir,name+'.png')});};
     const click=async(x,y)=>{const r=await page.locator('#game').boundingBox();await page.mouse.click(r.x+x*r.width/960,r.y+y*r.height/540);};

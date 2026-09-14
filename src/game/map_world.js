@@ -29,8 +29,8 @@ function renderWorldMap() {
     atlas.buttons.push({x:point.x-72,y:point.y-30,w:144,h:80,label:def.name,fn:()=>{atlasRemember();worldAtlas.selected=key;atlasRestore();}});
   }
   const here=p(G.regionKey);
-  uiSprite('portrait',G.hero.portrait,here.x+34,here.y-21,22);
-  atlasLabel('You',here.x+42,here.y,ATLAS_COL.pale,7);
+  uiSprite('portrait',G.hero.portrait,here.x-36,here.y-26,22);
+  atlasLabel('You',here.x-36,here.y-11,ATLAS_COL.pale,7);
   atlasLabel('Castle Lumen',v.x+v.w*.73,v.y+v.h*.09,ATLAS_COL.pale,8);
   atlasLabel('Maple Garden',v.x+v.w*.76,v.y+v.h*.32,ATLAS_COL.pale,8);
   atlasLabel('Fallen Oak',v.x+v.w*.43,v.y+v.h*.53,ATLAS_COL.muted,8);

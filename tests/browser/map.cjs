@@ -1,7 +1,6 @@
 // Run with Playwright available on NODE_PATH. Exercises the built demo in a real browser.
-const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
-const root=path.resolve(__dirname, '../..');
+const path=require('path'),assert=require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
   const browser=await launch();
   try{
@@ -12,8 +11,9 @@ const root=path.resolve(__dirname, '../..');
     await page.evaluate(()=>{__MS.start('ward');__MS.press('m');__MS.press('r');__MS.render();});
     const initial=await page.evaluate(()=>({state:__MS.G.state,time:__MS.G.time,hp:__MS.G.player.hp,x:__MS.G.player.x,y:__MS.G.player.y,cache:[__MS.atlas.terrain.width,__MS.atlas.terrain.height]}));
     assert.equal(initial.state,'map');assert(initial.cache[0]>2000);
-    const out=path.join(root,'scratch','map-review');fs.mkdirSync(out,{recursive:true});
+    const out=shotDir('map-review');
     await page.screenshot({path:path.join(out,'overview.png')});
+    await page.keyboard.press('o'); // Optional Places layer includes keepers without cluttering the default map.
     await page.keyboard.press('+');await page.keyboard.press('ArrowRight');
     assert.equal(await page.evaluate(()=>__MS.atlas.zoom),2);
     await page.screenshot({path:path.join(out,'garden-zoom.png')});
@@ -31,7 +31,7 @@ const root=path.resolve(__dirname, '../..');
         for(const b of __MS.trace.text.filter(b=>b.state==='map')){
           const w=b.str.length*b.size,left=b.x-(b.align==='center'?w/2:b.align==='right'?w:0);
           if(left<0||left+w>960||b.y<0||b.y+b.size>540)errors.push(marker.id+': text outside screen '+b.str);
-          if(b.x===708&&b.y>=260&&b.y<397&&b.y+b.size>386)errors.push(marker.id+': detail overlaps legend '+b.str);
+          if(b.x===708&&b.y>=403&&b.y<457&&b.y+b.size>451)errors.push(marker.id+': detail overlaps action '+b.str);
         }
       }
       __MS.atlas.selected=null;return errors;

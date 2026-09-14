@@ -41,7 +41,8 @@ function home(ms){const c=ms.G.map.camp;ms.warp(c.tx,c.ty+1);ms.tick(1);ms.press
   assert(!ms.parseMeta(null).book.legacy);assert(!ms.parseMeta('broken').book.legacy);
   const weird=ms.parseMeta(JSON.stringify({book:{version:1,formulas:['slash','slash','bogus'],pages:null}}));assert.equal(weird.book.formulas.length,1);assert.equal(weird.book.pages.length,0);
   // Exploration can find the book without an Elwin lead or a guardian clear.
-  Object.assign(ms.META,ms.parseMeta(null));prepareWoods(ms);retrieve(ms);home(ms);ms.ward();quest(ms);assert(ms.codexOpen());assert(!ms.META.regions.woods);
+  Object.assign(ms.META,ms.parseMeta(null));ms.META.journey.owned=true;ms.META.story.gateLead=true;
+  prepareWoods(ms);retrieve(ms);home(ms);ms.ward();quest(ms);assert(ms.codexOpen());assert(!ms.META.regions.woods);
   ms.useFile(2);assert(!ms.codexOpen());assert(!ms.META.story.bookRecovered);
   console.log('PASS: fresh secrecy, sealed archive, beacon retrieval, death/retry, safe return and hand-in, free single reward, Codex paging/pause, learned-only evolutions, reload parsing, legacy access, exploration-first and slot isolation.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

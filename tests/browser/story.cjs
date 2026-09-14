@@ -1,12 +1,12 @@
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path=require('node:path'),assert=require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
  const browser=await launch();
  try{
   const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await openGame(page, 'story');
-  const dir=path.join(__dirname,'../../scratch/story-progression');fs.mkdirSync(dir,{recursive:true});
+  const dir=shotDir('story-progression');
   const shot=async name=>{await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(dir,name+'.png')});};
   await page.evaluate(()=>{__MS.start('ward');__MS.warp(85,40);__MS.tick(1);__MS.press('Enter');});await shot('01-gate-quest');
   await page.evaluate(()=>{__MS.press('Escape');Object.assign(__MS.META.story,{morrel:true,violet:true});__MS.ward();__MS.warp(91,36);__MS.tick(1);__MS.press('Enter');});await shot('02-violet-lead');

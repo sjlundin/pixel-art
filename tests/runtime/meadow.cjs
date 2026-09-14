@@ -147,7 +147,11 @@ const noop=()=>{};
  ms.render();ms.menuClick({x:(494+120)/2,y:(290+22)/2});if(ms.fileUsed(3)||ms.FILES.confirm!==-1)throw Error('Mouse delete answer failed');
  console.log('PASS: legacy save migrated to file 1; file select by keyboard and mouse, fresh files, delete question defaulting to no, delete, reload, T to title; all file select text fits.');
  // ---- spawning lands on ground that connects to the hero, preferring a straight walk in.
- ms.press('Enter');dismiss();const g=ms.G,gm=g.map;ms.warp(88,76);
+ ms.press('Enter');dismiss();
+ // The fresh third file must fetch its map before the later combat scenarios.
+ if(ms.G.openingThought)ms.press('Enter');
+ if(!ms.META.journey.owned){ms.warp(85,40);ms.tick(1);ms.press('Enter');ms.press('Enter');ms.press('Escape');}
+ const g=ms.G,gm=g.map;ms.warp(88,76);
  const pc=ms.compAt(g.player.x,g.player.y+4);if(pc<0)throw Error('Hero stands on a solid tile');
  let straight=0;
  for(let i=0;i<300;i++){const f=ms.spawnSpot(false);

@@ -42,6 +42,7 @@ function drawHud() {
   // before the run begins the counter is the bank the keepers spend (META); once out it is this run's pickups
   sheets.acorn.draw('idle', G.time * 1000, W - 60, 36); text(String(G.begun ? G.acorns : META.acorns), W - 52, 32, '#b86f50');
   // the corner map: the region at one pixel per tile, with where you are and what matters
+  if(META.journey.owned){
   const mw = Math.round(M.tw / 3), mh = Math.round(M.th / 3), gx = 6, gy = 32;
   ctx.fillStyle = 'rgba(24,20,37,0.65)'; ctx.fillRect(gx - 1, gy - 1, mw + 2, mh + 2);
   ctx.drawImage(M.mini, 0, 0, M.tw, M.th, gx, gy, mw, mh);
@@ -51,6 +52,7 @@ function drawHud() {
   for (const g of M.gates) { ctx.fillStyle = g.open ? '#63c74d' : '#e43b44'; ctx.fillRect(mx(g.tx) - 1, my(g.ty) - 1, 3, 3); }
   if ((G.frame / 15 | 0) % 2 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(mx(p.x / TS) - 1, my(p.y / TS) - 1, 3, 3); }
   text('M', gx + mw + 3, gy + mh - 6, '#8b9bb4', 6);
+  }
   // weapon slots (left, empty ones shown) and items (right)
   const slots = maxWeapons(); let i = 0;
   for (const k in G.weapons) {
@@ -74,7 +76,7 @@ function drawHud() {
   if (!bosses.length && G.state==='play'&&!HUB.menu) text(objective, W/2, notice?88:72, G.questShow>0?'#fee761':'#c0cbdc', Math.min(6,Math.floor((W-20)/objective.length)), 'center');
   // the prompt line at the foot of the screen
   let prompt = null, pc = '#fee761';
-  if (ward && !G.begun) prompt = 'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.';
+  if (ward && !G.begun) prompt = canAdventure()?'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.':'VISIT TAM BY THE SOUTH GATE BEFORE SETTING OFF.';
   if (HUB.near) prompt = keeperInteractionPrompt(HUB.near);
   else if (G.nearHome) { prompt = 'ENTER: STEP INTO THE WAYSTONE AND GO HOME'; pc = (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff'; }
   else if (G.nearGate) {

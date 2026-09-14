@@ -28,6 +28,7 @@ world.js
 # progression and a run's life cycle
 meta.js
 run.js
+onboarding.js
 input.js
 levelup.js
 

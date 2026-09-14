@@ -1,7 +1,6 @@
 // NODE_PATH must include Playwright. Exercise movement and actual sprite draw order.
-const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
-const root = path.resolve(__dirname, '../..');
+const path = require('node:path'), assert = require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async () => {
   const browser = await launch();
   try {
@@ -64,8 +63,7 @@ const root = path.resolve(__dirname, '../..');
       ms.render();
       return failures;
     });
-    const out = path.join(root, 'scratch/prop-depth');
-    fs.mkdirSync(out, {recursive: true});
+    const out = shotDir('prop-depth');
     await page.locator('#game').screenshot({path: path.join(out, 'apothecary-front.png')});
     assert.deepEqual(errors, [], 'Browser errors');
     assert.deepEqual(failures, [], 'Prop depth regression');

@@ -4,10 +4,13 @@ Press On is disabled for now. Completing Lanternrest offers only Go Home, bankin
 
 # Meadow quests and town companions
 
-The introduction begins with Tam beside the south gate. His quest marker and the
-HUD point new players to Morrel at Windmill Farm. Finding Morrel first also works;
-Tam's conversation is guidance, not a mandatory prerequisite. Morrel explains the
-beacons, then tells the player that Violet protected him during his escape.
+The introduction begins with the hero thinking about fetching a map from Tam beside
+the south gate. New players must accept his map and farm lead before leaving town.
+His quest marker and the HUD lead to the conversation; acceptance opens the atlas
+guide before setting off to find Morrel at Windmill Farm. Existing saves retain
+their previous travel access. See [the map introduction](MAP_ONBOARDING.md).
+Morrel explains the beacons, then tells the player that Violet protected him during
+his escape.
 
 Quest 1 is lighting all three meadow beacons. Morrel waits at Windmill Farm.
 Once the beacons are lit, talk to him to return to town together. This completes

@@ -37,7 +37,7 @@ function update(dt) {
   HUB.t += dt;
   if (G.state === 'clear') { G.clearT += dt; return; }
   if (G.state !== 'play') return;
-  if (G.waypointTutorial) return;
+  if (G.waypointTutorial || G.openingThought) return;
   if (G.bossIntro) { updateBossIntro(dt); return; }
   updateEnvironment(dt);
   const p = G.player, M = G.map;
@@ -61,7 +61,14 @@ function update(dt) {
   if (ml > 1) { mx /= ml; my /= ml; ml = 1; }
   if (ml > 0.01) {
     const sp = p.speed * (p.haste > 0 ? 1.45 : 1), nx = p.x + mx * sp * dt, ny = p.y + my * sp * dt;
-    if (!footBlocked(nx, p.y)) p.x = nx; if (!footBlocked(p.x, ny)) p.y = ny;
+    const blocked=(x,y)=>{
+      if(inWard(p.x,p.y)&&!inWard(x,y)&&!canAdventure()){
+        if(!G.banner||G.banner.t<1)banner(journeyReminder(),'#fee761');
+        return true;
+      }
+      return footBlocked(x,y);
+    };
+    if (!blocked(nx, p.y)) p.x = nx; if (!blocked(p.x, ny)) p.y = ny;
     p.face = { x: mx / ml, y: my / ml };
     if (Math.abs(mx) > 0.05) p.flip = mx < 0;
     if (p.anim === 'idle') { p.anim = 'walk'; p.at = 0; }
@@ -225,4 +232,3 @@ function gainXp(v) {
   G.xp += v * G.player.xpMul;
   if (G.xp >= G.xpNext) { G.xp -= G.xpNext; levelUp(); }
 }
-

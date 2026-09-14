@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),load=require('../harness.cjs');
+(async()=>{
+  const ms=await load({onboarding:true}),j=()=>ms.META.journey;
+  assert(ms.G.openingThought);assert(!ms.G.waypointTutorial);assert(!j().owned);
+  const pos={x:ms.G.player.x,y:ms.G.player.y};ms.events.keydown({key:'s',preventDefault(){}});ms.tick(60);
+  ms.events.keyup({key:'s'});assert.equal(ms.G.player.y,pos.y);assert.equal(ms.G.time,0);
+  ms.press('Enter');assert(!ms.G.openingThought);assert(j().thoughtSeen);
+  ms.press('m');assert.equal(ms.G.state,'play');ms.press('Tab');assert.equal(ms.G.state,'play');
+  ms.press('Escape');ms.press('m');assert.equal(ms.G.state,'pause');ms.press('Escape');
+  ms.META.boosts.tonic=1;const hp=ms.G.player.maxHp;
+  const ward=ms.G.map.ward;ms.G.player.x=88*16+8;ms.G.player.y=ward.y1-1;
+  ms.events.keydown({key:'s',preventDefault(){}});ms.tick(120);ms.events.keyup({key:'s'});
+  assert(ms.G.player.y<ward.y1);assert(!ms.G.begun);assert.equal(ms.META.runs,0);assert.equal(ms.META.boosts.tonic,1);assert.equal(ms.G.time,0);
+  assert(!ms.fastTravel('meadow'));assert(!ms.travelGate(ms.G.map.gates.find(g=>g.to==='woods')));
+  ms.warp(85,40);ms.tick(1);ms.press('Enter');assert.equal(ms.HUB.menu.t.role,'gateLead');
+  ms.press('Escape');assert(!j().owned);assert(!ms.META.story.gateLead);
+  ms.press('Enter');ms.press('Enter');assert(j().owned);assert(ms.META.story.gateLead);assert.equal(ms.G.state,'map');
+  assert.equal(j().step,0);ms.press('q');assert.equal(j().step,1);ms.press('e');assert.equal(j().step,2);
+  ms.press('Escape');ms.ward();ms.press('m');assert.equal(j().step,2,'Incomplete guide survives rest');
+  ms.press('r');assert.equal(j().step,3);assert.equal(ms.worldAtlas.mode,'local');ms.press('q');assert.equal(j().step,4);
+  assert.equal(ms.atlasSelected().target.role,'morrel');ms.press('Enter');assert(ms.G.navigation);ms.press('Escape');
+  ms.G.player.x=88*16+8;ms.G.player.y=ward.y1-1;
+  ms.events.keydown({key:'s',preventDefault(){}});ms.tick(30);ms.events.keyup({key:'s'});
+  assert(ms.G.begun);assert(ms.G.player.y>ward.y1);assert.equal(ms.META.boosts.tonic,0);assert.equal(ms.G.player.maxHp,hp+2);
+  const again=await load({onboarding:true,storage:ms.storage});assert(again.META.journey.owned);assert.equal(again.META.journey.step,4);assert(!again.G.openingThought);
+  again.useFile(2);again.ward();assert(again.G.openingThought);assert(!again.META.journey.owned);
+  for(const raw of [null,'broken'])assert(!ms.parseMeta(raw).journey.owned);
+  for(const raw of ['{}','{"runs":4,"waypoints":{"woods":true}}'])assert(ms.parseMeta(raw).journey.legacy);
+  // A map alone does not substitute for accepting the farm lead.
+  const missing=await load({onboarding:true});missing.press('Enter');missing.META.journey.owned=true;
+  assert(!missing.canFastTravel('meadow'));missing.warp(88,60);assert(!missing.G.begun);
+  console.log('PASS: thought, map/quest gate, blocked walking and travel, supplies, acceptance, guide controls/resume, farm destination, saves and migration.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

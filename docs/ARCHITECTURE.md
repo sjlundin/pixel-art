@@ -45,7 +45,7 @@ scratch/        ignored by git: previews, screenshots, throwaway scripts
 | preview | `aseprite -b --script-param scale=6 --script-param only=hero,slime --script-param out=<png> --script tools/preview.lua` | look before calling a sprite done |
 | compose a region | `python tools/regions/meadow.py` (`npm run regions` for all) | validates reachability and the legend, writes the JSON one row / prop per line |
 | render a region | `python tools/render_region.py meadow --half` | real tiles, same autotile rules as the game; missing art is a labelled magenta box |
-| bundle the game | `python tools/build_demo.py` (`npm run build`) | `--check` parses the bundle with node and writes nothing; `--js-only out.js`; `--if-stale` |
+| bundle the game | `python tools/build_demo.py` (`npm run build`) | `--check` validates fragment registration, parses with Node and writes nothing; `--js-only out.js`; `--out <html>` for a private page; `--if-stale` compares a fingerprint of every input |
 | serve | `npm run dev` (opens the game) / `npm run serve` (`.claude/launch.json`) / `python tools/serve.py [port]` | on start and on every page load: stale regions are regenerated from their scripts, art whose `.lua` content changed is rebuilt and re-exported (when Aseprite is present; tracked in `scratch/.art_stamp.json`), a stale bundle is rebuilt. Next free port when 8765 is busy. `POST /shot` saves canvas PNGs |
 | test | `npm test`, `npm run test:browser`, `npm run test:all` | see `tests/README.md` |
 
@@ -59,6 +59,12 @@ The asset packs (`tools/build_farm.py`, `tools/build_living_landscape.py`, `tool
 `tools/build.lua` (with `only=`) and `render_region.py`, then write searchable HTML catalogs and
 contact sheets under `export/<pack>/` or `art/world/<pack>/`. Their sprite sources are the ordinary
 `art/*.lua` files; the copies of `.aseprite`/`.png` files inside a pack folder are review output.
+
+`tools/build_arcana.py` builds only the three Arcana art files (`61_arcana_fx.lua`, `82_arcana_ui.lua`,
+`99_arcana_world.lua`) through the same pipeline. It exports `arc_*` sheets, uses `tools/preview.lua`
+for a six-times frame plate, and generates an animated catalog plus a dialogue vignette in
+`export/arcana/`. It does not change game code or region placement. `--catalog-only` reuses existing
+exports. The preview controls and sheet/tag contracts are checked by `tests/browser/arcana.cjs`.
 
 ## 3. The game: src/game
 
@@ -91,6 +97,7 @@ by name).
 | `meta.js` | save files and migration, `STATS`, `HEROES`, `SHOPS`, `UNLOCKS`, `BOOK_FORMULAS`, `parseMeta`/`useFile`/`saveMeta`, reroll allowance, `weaponOpen` |
 | `run.js` | `newGame`, spawn points, `beginRun`/`endRun`/`runStake`, story routes, waypoints and fast travel, `enterRegion`/`travelGate`, `startRun`/`returnToWard` |
 | `input.js` | keyboard, pointer and touch, sword aim, `onPress` (key routing per state) |
+| `onboarding.js` | first-map thought, saved map possession and departure prerequisite, Tam's map/lead acceptance, interactive atlas guide |
 | `levelup.js` | `rollChoices`/`applyChoice`/`reroll`, `levelUp`, `openChest`, `evoReady`, resonance recompute |
 | `spawning.js` | `spawnEnemy`/`spawnSpot`/`relocate`, `spawnBoss`, boss entrances, `wakeBosses`, `updateSpawns` (pools by region minutes) |
 | `combat.js` | banners, fx and floating text, `damageEnemy`/`interruptEnemy`/`killEnemy`, drops, `nearestEnemies` |
@@ -106,7 +113,10 @@ by name).
 | `hub.js` | `HUB`, keeper visibility, quest states and objectives, `openKeeper`, dialogue, `say`/`spend` |
 | `hub_menus.js` | `menuItems`/`menuConfirm` for every keeper menu (shrine, shops, unlocks, hall, records, bestiary, codex), navigation and clicks |
 | `ui_menu.js` | the 960x540 pixel menu layer: text and panels, keeper menus, cards, file select (was `pixel-menu.js`) |
-| `ui_map.js` | the world map (M) and local atlas (R): drawing, navigation, fast travel (was `pixel-map.js`) |
+| `ui_map.js` | shared atlas state, per-region terrain caches, World/Local switching, tab selection, keyboard/pointer navigation |
+| `map_entries.js` | live quest and waypoint entries, optional landmarks, read-only region previews |
+| `map_render.js`, `map_world.js` | shared map chrome/sidebar and local atlas; illustrated realm overview with live pins and travel actions |
+| `map_navigation.js` | expedition-scoped destinations, collision-aware walking routes, cross-region trail guidance and HUD bearing |
 | `main.js` | `loop`, `fit`/`present` (integer upscale), fullscreen, idle cursor |
 | `debug.js` | `tick`, `dbgRender`, `dbgMenu`, `window.__MS` (the debug API; only with `?dbg=1`) |
 | `start.js` | load fonts and sheets, then start the loop (unless `HEADLESS`) |
@@ -146,6 +156,16 @@ bible: `docs/design/WORLD.md`.
   folders build themselves, not the main checkout.
 * Tests are plain scripts discovered by folder; a new suite is a new file. Anything a test needs from
   the game is exposed in `debug.js` under `if (DBG)`, never spliced into the source.
+* Browser tests build one private game per run using `tests/session.cjs`. `tests/browser.cjs` serves
+  that page at the usual game URL; `shotDir()` keeps screenshots in the run's directory. The runner
+  writes `scratch/tests/<run>/index.html` with screenshots, logs, seed and a build hash. It does not
+  overwrite the development page. See `tests/README.md` for focused runs and visual inspection.
+* Test randomness is seeded in the Node harness and browser helper, without changing production
+  gameplay. The default seed is `meadow`; use `--seed <name>` to reproduce another sequence.
+* The bundler fingerprints the complete input set (including deletions, images and its own code),
+  validates that every fragment is listed exactly once, and publishes the page with an atomic replace.
+  If inputs change during assembly, it asks for another build. A failed game build is shown as an
+  HTTP 503 on reload so the previous page cannot be mistaken for a successful current preview.
 
 ## 7. Higher-density character studies
 
@@ -164,4 +184,5 @@ rendering, saves and collisions are unchanged. `--preview-only` rebundles this s
 `--use-built-game` explicitly uses the existing demo bundle during concurrent asset rebuilding.
 
 The regression suite is `tests/browser/pip_refinement.cjs`; it uses real simulation and exports
-comparison screenshots to `scratch/pip-refinement/`. Details: `docs/features/PIP_REFINEMENT.md`.
+comparison screenshots to the test run's `pip-refinement/` folder through `shotDir()`; its preview
+input remains at `scratch/pip-refinement/game.html`. Details: `docs/features/PIP_REFINEMENT.md`.

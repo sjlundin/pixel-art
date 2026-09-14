@@ -1,9 +1,8 @@
 // NODE_PATH must include Playwright. Renders the built game in real Chromium.
-const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
-const root = path.resolve(__dirname, '../..'), out = path.join(root, 'scratch/weapon-review');
+const path = require('node:path'), assert = require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
+const out = shotDir('weapon-review');
 (async () => {
-  fs.mkdirSync(out, {recursive: true});
   const browser = await launch();
   try {
     const page = await browser.newPage({viewport: {width: 1440, height: 810}}), errors = [];

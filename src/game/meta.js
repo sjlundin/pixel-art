@@ -87,7 +87,7 @@ function bookQuestItem() {
 }
 function defaultMeta() {
   return { acorns: 0, stats: {}, unlocks: {}, boosts: {}, hero: 'pip', start: 'meadow', runs: 0, deaths: 0, earned: 0, kills: 0, lost: 0, deepest: 0,
-    best: { time: 0, kills: 0, level: 0 }, feats: { survive: 0 }, regions: {}, heroClears: {}, bestiary: {}, camps: {}, waypoints: {}, waypointTutorialSeen: false, story: {}, book: {version:1,legacy:false,formulas:[],pages:[]} };
+    best: { time: 0, kills: 0, level: 0 }, feats: { survive: 0 }, regions: {}, heroClears: {}, bestiary: {}, camps: {}, waypoints: {}, waypointTutorialSeen: false, story: {}, journey: {owned:false,legacy:false,thoughtSeen:false,step:0}, book: {version:1,legacy:false,formulas:[],pages:[]} };
 }
 function parseMeta(raw) {   // a stored file (or nothing) -> a complete META shape; unknown or mistyped keys fall back to defaults
   const d = defaultMeta(); let m = null;
@@ -107,6 +107,11 @@ function parseMeta(raw) {   // a stored file (or nothing) -> a complete META sha
   // Established gardens keep their existing shop access when upgrading.
   if (m && !m.story && (d.runs > 0 || Object.keys(d.boosts).length || Object.keys(d.regions).length)) d.story.morrel = true;
   if (!HEROES[d.hero]) d.hero = 'pip';
+  // Saves from before the map errand keep access without fabricating accepted quests.
+  const legacyJourney=m && typeof m==='object' && !Array.isArray(m) && !Object.hasOwn(m,'journey');
+  const j=m?.journey;
+  d.journey=legacyJourney?{owned:true,legacy:true,thoughtSeen:true,step:4}:
+    {owned:j?.owned===true,legacy:j?.legacy===true,thoughtSeen:j?.thoughtSeen===true,step:Number.isInteger(j?.step)?clamp(j.step,0,4):0};
   d.waypoints=Object.fromEntries(REGION_ORDER.filter(k=>d.waypoints?.[k]===true).map(k=>[k,true]));
   if (!REGION_DEFS[d.start] || REGION_DEFS[d.start].future) d.start = 'meadow';
   return d;
@@ -169,4 +174,3 @@ function weaponOpen(k, hero) {   // can this weapon show up in this hero's level
   if (w.hero) return w.hero === hero && masteryRank(hero) >= 1;
   return !w.locked || !!META.unlocks[k];
 }
-

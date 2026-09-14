@@ -1,12 +1,12 @@
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path=require('node:path'),assert=require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
  const browser=await launch();
  try{
   const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await openGame(page, 'heart_woods');
-  const dir=path.join(__dirname,'../../scratch/heart-woods');fs.mkdirSync(dir,{recursive:true});
+  const dir=shotDir('heart-woods');
   const shot=async name=>{await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(dir,name+'.png')});};
   await page.evaluate(()=>{__MS.start('ward');__MS.META.camps.lanternrest=1;__MS.start('lanternrest');if(__MS.G.waypointTutorial)__MS.press('Enter');/* first-waypoint tutorial */__MS.G.player.inv=1000;__MS.G.spawnT=1000;__MS.G.weapons={};__MS.warp(112,47);__MS.tick(1);});
   await shot('01-lodge');

@@ -41,6 +41,7 @@ function newGame(spawnKey) {
   for (const p of G.map.props) if (p.name === 'chest' || p.name === 'vault') p.taken = false;
   recomputeRes();
   unlockWaypoint(G.regionKey);
+  G.openingThought=!META.journey.owned&&!META.journey.thoughtSeen;
 }
 // where a sortie can start. The Ward is always open; a camp opens the moment it is lit, and stays
 // open even if that run is lost; a waystone opens once its region has been cleared and carried home.
@@ -63,6 +64,7 @@ function spawnPoint(key) {
 // Called the first time the hero steps out of the Ward: this is when the run is really on.
 function beginRun() {
   if (G.begun) return;
+  if(!canAdventure()){banner(journeyReminder(),'#fee761');return;}
   G.begun = true;
   const used = [], boost = k => { if ((META.boosts[k] || 0) > 0) { META.boosts[k]--; used.push(k); return true; } return false; };
   const tonic = boost('tonic'), brew = boost('brew'), salve = boost('salve');
@@ -141,12 +143,12 @@ function openStoryRoutes() {
 const REGION_ENTITY_LISTS=['enemies','projectiles','pickups','fx','texts','bolts'];
 function unlockWaypoint(key) {
   if(!REGION_ORDER.includes(key))return;
-  if(!META.waypointTutorialSeen)G.waypointTutorial=true;
+  if(META.journey.owned&&!META.waypointTutorialSeen)G.waypointTutorial=true;
   if(META.waypoints[key])return;
   META.waypoints[key]=true;
   syncRerolls();
-  G.waypointTutorial=!META.waypointTutorialSeen;
-  saveMeta();banner('WAYPOINT UNLOCKED / '+REGION_DEFS[key].name+' / M: WORLD MAP','#2ce8f5');
+  G.waypointTutorial=META.journey.owned&&!META.waypointTutorialSeen;
+  saveMeta();if(META.journey.owned)banner('WAYPOINT UNLOCKED / '+REGION_DEFS[key].name+' / M: WORLD MAP','#2ce8f5');
 }
 function dismissWaypointTutorial() { G.waypointTutorial=false;META.waypointTutorialSeen=true;saveMeta(); }
 function waypointPosition(key) {
@@ -177,7 +179,7 @@ function enterRegion(key,arrival) {
   banner(REGION_DEFS[key].name,'#83cec5');markSolidDirty();unlockWaypoint(key);
 }
 function canFastTravel(key) {
-  return !!G && !G.ended && !G.bossIntro && inWard(G.player.x,G.player.y) && META.waypoints[key]===true && REGION_ORDER.includes(key) && !!window.__REGIONS[key];
+  return !!G && canAdventure() && !G.ended && !G.bossIntro && inWard(G.player.x,G.player.y) && META.waypoints[key]===true && REGION_ORDER.includes(key) && !!window.__REGIONS[key];
 }
 function fastTravel(key) {
   if(!canFastTravel(key))return false;
@@ -185,7 +187,7 @@ function fastTravel(key) {
   enterRegion(key);SFX.levelup();return true;
 }
 function travelGate(g){
-  if(!g||!g.open||G.bossIntro)return false;
+  if(!g||!g.open||G.bossIntro||!canAdventure())return false;
   const def=REGION_DEFS[g.to];if(!def||def.future||!window.__REGIONS[g.to])return false;
   enterRegion(g.to,(M,from)=>{
     const back=M.gates.find(q=>q.to===from);
@@ -193,10 +195,9 @@ function travelGate(g){
   });return true;
 }
 function openChoice(atStone) { G.state = 'choice'; G.choice = { sel: 0, atStone: !!atStone }; SFX.select(); }
-function startRun(spawnKey) { if(spawnKey && !spawnPoints().some(p=>p.key===spawnKey&&p.open)) spawnKey='ward'; newGame(spawnKey); screen = 'run'; if (spawnKey && spawnKey !== 'ward') beginRun(); SFX.levelup(); }
+function startRun(spawnKey) { if(!canAdventure() || spawnKey && !spawnPoints().some(p=>p.key===spawnKey&&p.open)) spawnKey='ward'; newGame(spawnKey); screen = 'run'; if (spawnKey && spawnKey !== 'ward') beginRun(); SFX.levelup(); }
 // back to the Outer Ward: a fresh sortie, standing in town, menus open
 function returnToWard() {
   touch = null; HUB.menu = null; HUB.near = null;
   newGame('ward'); screen = 'run';
 }
-

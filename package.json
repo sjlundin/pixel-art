@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "python tools/serve.py --open",
     "build": "python tools/build_demo.py",
-    "check": "python tools/build_demo.py --check && node tests/run.cjs",
+    "check": "python tools/build_demo.py --check && npm run test:tools && node tests/run.cjs",
     "test": "node tests/run.cjs",
     "test:browser": "node tests/run.cjs --browser",
     "test:all": "node tests/run.cjs --all",
+    "test:tools": "python -m unittest discover -s tests/tooling -p *_test.py && node --test tests/tooling/runner.test.cjs",
     "regions": "python tools/regions/meadow.py && python tools/regions/woods.py",
     "serve": "python tools/serve.py 8765"
   },

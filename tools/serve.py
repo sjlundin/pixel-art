@@ -13,10 +13,11 @@ On start, and again on every request for the game page, in this order:
               Aseprite export of every aseprite/*.aseprite newer than its export/<name>.png. Needs Aseprite
               ($ASEPRITE or C:/dev/aseprite/build/bin/aseprite.exe); skipped with a note otherwise. The first
               run on a machine only records the stamp: committed exports match committed art by convention.
-  3. bundle   any source newer than demo/index.html  ->  tools/build_demo.py
+  3. bundle   input contents or file membership changed  ->  tools/build_demo.py (atomic publication)
 
-So editing src/game/*.js, a region script or an art file and reloading the page is enough. A step that
-fails is reported once and not retried until its inputs change. --bundle-only limits this to step 3.
+So editing src/game/*.js, a region script or an art file and reloading the page is enough. Failed region
+and art steps are not retried until their inputs change. A failed game build returns HTTP 503 and is
+retried on reload. --bundle-only limits this to step 3.
 
 Port: the argument, else $PORT, else 8765. When it is busy the next free port up to +10 is used and
 printed (an older dev server usually holds the first one); --strict-port fails instead, and $PORT (set by
@@ -114,9 +115,11 @@ class Refresher:
                     print('serve.py: art refresh failed:', e)
             try:
                 if build_demo.is_stale():
-                    build_demo.main([])
-            except Exception as e:   # a broken source must not take the server down; the old page keeps serving
+                    if build_demo.main([]):
+                        raise RuntimeError('Game script did not pass the build check; see the server output.')
+            except Exception as e:   # keep the server alive, but do not present the old game as a fresh build
                 print('serve.py: bundle rebuild failed:', e)
+                return 'Game build failed: %s\nFix the source and reload.' % e
 
     def regions(self):
         shared = [os.path.join(ROOT, 'tools', 'mapkit.py'), os.path.join(ROOT, 'tools', 'living_landscape.py')]
@@ -198,7 +201,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if urlparse(self.path).path in ('/demo/index.html', '/demo/'):
-            REFRESHER.refresh()
+            error = REFRESHER.refresh()
+            if error:
+                return self.fail(503, error)
         super().do_GET()
 
     def do_POST(self):

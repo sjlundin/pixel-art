@@ -9,7 +9,7 @@ function menuItems(m) {
       const desc=m.t.node>=0?(tools?'Carry this back to Rowan at Lanternrest.':'Kindle this light, then find the others around Mirror Spring.'):e.done?(tools?'Rowan can repair the camp again. Thank you for bringing his tools home.':'The spring restores all hearts once each expedition. Its blessing waits until you need it.'):!e.started?(tools?'Search beside the ranger lodge, south of the Root Archive and on the eastern side of the Spore Garden. Return all three for 12 carried acorns.':'Find the three lanterns around the spring. Return here for a full heal and 8 carried acorns.'):e.found.length===3?'All three are ready. Finish the errand here, then return home to preserve the discovery.':(tools?'The field atlas marks the missing tools. Return to Rowan when you have all three.':'The field atlas marks the unlit lanterns. Each waits on the walkable shore.');
       return [{key:'errand',name,desc,icon:tools?'hammer':'potion',cost:0}];
     }
-    if(role==='gateLead')return [{key:'errand',name:'Find Morrel',desc:'Follow the western road to Windmill Farm. Speak to Morrel beside the beacon to learn how to bring him home.',icon:'potion',cost:0}];
+    if(role==='gateLead')return [{key:'errand',name:META.journey.owned?'Find Morrel':'Take your map and find Morrel',desc:'Follow the western road to Windmill Farm. Speak to Morrel beside the beacon to learn how to bring him home.',icon:'potion',cost:0}];
     if(role==='woodsLead')return [{key:'errand',name:'Find Lanternrest',desc:'Follow the western Fallen Oak trail into the Woods. Entering unlocks its waypoint; from town, press M to travel there again. Clear Lanternrest to open a way home.',icon:'fireball',cost:0}];
     if(role==='lanternrest') {
       const state=G.map.campState;
@@ -87,7 +87,7 @@ function menuConfirm() {
       if(M.lodgeState==='cleared'){M.lodgeState='rescued';addFx('levelup','burst',m.t.x,m.t.y);}
       closeMenu();return banner('JOURNAL RECOVERED. BRING FERN HOME FROM LANTERNREST.','#2ce8f5');
     }
-    if(m.t.role==='gateLead'){s.gateLead=true;saveMeta();return finishDialogue('LEAD ACCEPTED: FIND MORREL AT WINDMILL FARM.');}
+    if(m.t.role==='gateLead'){acceptMapLead();return;}
     if(m.t.role==='woodsLead'){s.woodsLead=true;saveMeta();openStoryRoutes();openKeeper({...m.t,menu:'hall',role:'townHero',title:'CHOOSE YOUR COMPANION',line:'Follow the western Fallen Oak trail into the Woods. My fire works well against the woodland roots.'});return;}
     if(m.t.role==='lanternrest') {
       const M=G.map;

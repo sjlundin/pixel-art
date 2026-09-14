@@ -18,6 +18,9 @@ first 10-20% slice; play it, then grow it.
 **2026-09-11 completion update:** The Press On option is removed for now, including its risk confirmation. Boss and camp completion offer only Go Home / Keep Everything. Start a fresh expedition from an unlocked departure point. References to continued runs and risk below describe the earlier design, currently disabled.
 
 **2026-09-11 progression update:** Tam introduces the farm rescue at the town gate.
+New files now begin with a thought about fetching a map: accept Tam's map and farm
+lead before leaving town, then learn the atlas tabs inside the map. Existing saves
+retain their travel access. See [map onboarding](../features/MAP_ONBOARDING.md).
 Morrel's rescue leads to Violet; her first town conversation unlocks a fresh expedition
 from the Fallen Oak trail. Reclaim Lanternrest in the Woods and return safely to bank
 a permanent starting point before starting a new expedition. The camp

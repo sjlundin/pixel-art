@@ -157,6 +157,7 @@ function render() {
   else if (G.state === 'pause') { dim(); text('V / CLICK: SWORD AIM ' + (manualSwordAim ? 'MANUAL' : 'AUTO'), W / 2, H / 2 + 58, '#fee761', 7, 'center'); text('MANUAL: MOUSE TO AIM, WASD / ARROWS TO MOVE', W / 2, H / 2 + 72, '#c0cbdc', 6, 'center'); text('PAUSED', W / 2, H / 2 - 12, '#fee761', 16, 'center'); text('P TO RESUME   M FOR THE MAP', W / 2, H / 2 + 14, '#c0cbdc', 8, 'center'); text(G.risk ? 'Q TO GIVE UP. EVERYTHING AT STAKE IS LOST.' : 'Q TO GIVE UP AND WALK BACK TO THE WARD', W / 2, H / 2 + 30, G.risk ? '#e43b44' : '#8b9bb4', 6, 'center'); text(G.begun ? 'T TO GIVE UP AND RETURN TO THE TITLE AND YOUR FILES' : 'T FOR THE TITLE AND YOUR FILES', W / 2, H / 2 + 40, '#8b9bb4', 6, 'center'); }
   else if (G.state === 'over') drawOver();
   else if (G.state === 'clear') drawClear();
+  if(G.openingThought&&G.state==='play')drawOpeningThought();
   if(G.waypointTutorial&&G.state==='play'){
     dim(.8);drawPanel(32,56,416,164,true);
     text('WAYPOINT UNLOCKED',W/2,72,'#2ce8f5',14,'center');

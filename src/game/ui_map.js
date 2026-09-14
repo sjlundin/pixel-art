@@ -9,9 +9,11 @@ function atlasSession() {
   Object.assign(worldAtlas,{mode:'world',selected:G.regionKey,tab:'waypoints'});
 }
 function openWorldMap(){
+  if(!META.journey.owned){banner(journeyReminder(),'#fee761');return;}
   atlasSession();atlasRemember();
   if(atlas.lastRegion!==G.regionKey){worldAtlas.selected=G.regionKey;atlas.lastRegion=G.regionKey;}
   worldAtlas.mode='world';atlasRestore();G.state='map';touch=null;
+  prepareMapGuide();
 }
 function atlasSelectionKey(){return worldAtlas.mode+':'+(worldAtlas.mode==='world'?worldAtlas.selected:atlas.region)+':'+worldAtlas.tab;}
 function atlasRemember() {
@@ -26,8 +28,9 @@ function atlasSwitchMode(mode) {
   if(mode==='local')atlas.region=META.waypoints[worldAtlas.selected]&&!REGION_DEFS[worldAtlas.selected]?.future?worldAtlas.selected:G.regionKey;
   else worldAtlas.selected=atlas.region;
   worldAtlas.mode=mode;atlasRestore();if(focused)atlas.selected=focused;atlas.drag=null;
+  mapGuideAction(mode);
 }
-function atlasSwitchTab(tab){atlasRemember();worldAtlas.tab=tab;atlasRestore();}
+function atlasSwitchTab(tab){atlasRemember();worldAtlas.tab=tab;atlasRestore();mapGuideAction(tab);}
 function atlasBrowse(delta) {
   const list=atlasEntries();if(!list.length)return;
   const current=atlasSelected(),i=list.findIndex(e=>e.id===current?.id);
@@ -165,4 +168,4 @@ canvas.addEventListener('wheel',e=>{
 addEventListener('keydown',e=>{
   if(e.repeat&&screen==='run'&&!HUB.menu&&G?.state==='map'&&['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'].includes(e.key.toLowerCase()))atlasPress(e.key);
 });
-function renderPixelMap(){atlasSession();if(worldAtlas.mode==='world')renderWorldMap();else renderLocalMap();}
+function renderPixelMap(){atlasSession();if(worldAtlas.mode==='world')renderWorldMap();else renderLocalMap();drawMapGuide();}

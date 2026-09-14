@@ -1,11 +1,10 @@
-const fs=require('fs'),path=require('path'),assert=require('assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path=require('path'),assert=require('assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async()=>{
  const browser=await launch();
  try {
   const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const root=path.resolve(__dirname, '../..');
   await openGame(page, 'living_landscape');
   const result=await page.evaluate(()=>{
    __MS.start('ward');
@@ -21,7 +20,7 @@ const {launch, openGame} = require('../browser.cjs');
    return {tiles:m.landscape.size,plants:props.filter(p=>p.d.s==='life_plants').length,trees:props.filter(p=>p.d.s==='life_trees').length};
   });
   assert(result.tiles>100&&result.plants>20&&result.trees>0);
-  const dir=path.join(root,'scratch/living-landscape');fs.mkdirSync(dir,{recursive:true});
+  const dir=shotDir('living-landscape');
   for(const [name,x,y] of [['gate-green',88,51],['orchard',126,56],['pond',31,79]]){
    await page.evaluate(([x,y])=>{__MS.inspect(x,y);__MS.tick(.6);__MS.render();},[x,y]);
    await page.screenshot({path:path.join(dir,'game-'+name+'.png')});

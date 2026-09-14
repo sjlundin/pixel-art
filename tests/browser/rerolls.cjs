@@ -1,12 +1,12 @@
-const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const {launch, openGame} = require('../browser.cjs');
+const path = require('node:path'), assert = require('node:assert/strict');
+const {launch, openGame, shotDir} = require('../browser.cjs');
 (async () => {
   const browser = await launch();
   try {
     const page = await browser.newPage({viewport: {width: 1440, height: 810}}), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await openGame(page, 'rerolls');
-    const dir = path.join(__dirname, '../../scratch/rerolls'); fs.mkdirSync(dir, {recursive: true});
+    const dir = shotDir('rerolls');
     const shot = async name => {
       await page.evaluate(() => __MS.render());
       await page.screenshot({path: path.join(dir, name + '.png')});

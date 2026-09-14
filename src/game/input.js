@@ -22,6 +22,7 @@ canvas.addEventListener('pointerdown', e => {
   readAimPointer(e);
   if (screen === 'title') { onPress('Enter'); return; }
   if (screen === 'files') { menuClick(p); return; }
+  if(G.openingThought&&G.state==='play'){dismissOpeningThought();return;}
   if(G.waypointTutorial&&G.state==='play'){dismissWaypointTutorial();openWorldMap();return;}
   if (HUB.menu) { menuClick(p); return; }
   if (G.state === 'map') { atlasPointerDown(e,p); return; }
@@ -41,6 +42,10 @@ canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointer
 const inRect = (p, r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
 
 function onPress(k) {
+  if(screen==='run'&&G?.openingThought&&G.state==='play'){
+    if(['enter','escape',' '].includes(k.toLowerCase()))dismissOpeningThought();
+    return;
+  }
   if(screen==='run'&&G?.waypointTutorial&&G.state==='play') {
     if(['m','tab','enter','escape',' '].includes(k.toLowerCase())){
       dismissWaypointTutorial();
