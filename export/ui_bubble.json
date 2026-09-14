@@ -35,8 +35,8 @@
   "size": { "w": 48, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "dots", "from": 0, "to": 2, "direction": "forward", "color": "#000000ff" },
-   { "name": "alert", "from": 1, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "dots", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "alert", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
    { "name": "coin", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" }
   ]
  }

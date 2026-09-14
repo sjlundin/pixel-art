@@ -71,12 +71,12 @@
   "size": { "w": 112, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "rail", "from": 0, "to": 6, "direction": "forward", "color": "#000000ff" },
-   { "name": "post", "from": 1, "to": 6, "direction": "forward", "color": "#000000ff" },
-   { "name": "end_left", "from": 2, "to": 6, "direction": "forward", "color": "#000000ff" },
-   { "name": "end_right", "from": 3, "to": 6, "direction": "forward", "color": "#000000ff" },
-   { "name": "broken", "from": 4, "to": 6, "direction": "forward", "color": "#000000ff" },
-   { "name": "corner", "from": 5, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "rail", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "post", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "end_left", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "end_right", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "broken", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "corner", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
    { "name": "vertical", "from": 6, "to": 6, "direction": "forward", "color": "#000000ff" }
   ]
  }

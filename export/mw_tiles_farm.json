@@ -53,10 +53,10 @@
   "size": { "w": 80, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "wheat", "from": 0, "to": 4, "direction": "forward", "color": "#000000ff" },
-   { "name": "wheat2", "from": 1, "to": 4, "direction": "forward", "color": "#000000ff" },
-   { "name": "young", "from": 2, "to": 4, "direction": "forward", "color": "#000000ff" },
-   { "name": "ploughed", "from": 3, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "wheat", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "wheat2", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "young", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "ploughed", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
    { "name": "hedge", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" }
   ]
  }

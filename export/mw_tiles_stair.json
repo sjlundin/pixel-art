@@ -26,7 +26,7 @@
   "size": { "w": 32, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "tread", "from": 0, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "tread", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
    { "name": "rail", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" }
   ]
  }

@@ -44,9 +44,9 @@
   "size": { "w": 256, "h": 64 },
   "scale": "1",
   "frameTags": [
-   { "name": "house0", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "house1", "from": 1, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "house2", "from": 2, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "house0", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "house1", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "house2", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
    { "name": "house3", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" }
   ]
  }

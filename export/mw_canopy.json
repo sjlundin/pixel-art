@@ -35,8 +35,8 @@
   "size": { "w": 144, "h": 48 },
   "scale": "1",
   "frameTags": [
-   { "name": "shade", "from": 0, "to": 2, "direction": "forward", "color": "#000000ff" },
-   { "name": "oak", "from": 1, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "shade", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "oak", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
    { "name": "blossom", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" }
   ]
  }

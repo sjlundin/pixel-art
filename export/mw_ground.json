@@ -107,14 +107,14 @@
   "size": { "w": 176, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "grass0", "from": 0, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "grass1", "from": 1, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "grass2", "from": 2, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "grass3", "from": 3, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "earth", "from": 4, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "deep", "from": 5, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "shallow", "from": 7, "to": 10, "direction": "forward", "color": "#000000ff" },
-   { "name": "forest", "from": 9, "to": 10, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass0", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass1", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass2", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass3", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "earth", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "deep", "from": 5, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "shallow", "from": 7, "to": 8, "direction": "forward", "color": "#000000ff" },
+   { "name": "forest", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff" },
    { "name": "paving", "from": 10, "to": 10, "direction": "forward", "color": "#000000ff" }
   ]
  }

@@ -35,7 +35,7 @@
   "size": { "w": 48, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "unlit", "from": 0, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "unlit", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
    { "name": "lit", "from": 1, "to": 2, "direction": "forward", "color": "#000000ff" }
   ]
  }

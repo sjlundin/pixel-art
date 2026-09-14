@@ -7,6 +7,14 @@ for f in aseprite/*.aseprite; do
   n=$(basename "$f" .aseprite)
   "$ASE" -b "$f" --sheet-type horizontal --sheet "export/$n.png" --data "export/$n.json" --list-tags --format json-array >/dev/null || echo "FAILED $n"
 done
-# Aseprite writes CRLF on Windows; the repository is LF (.gitattributes), so strip the CRs to keep git status quiet.
-python -c "import glob;[open(p,'wb').write(open(p,'rb').read().replace(b'\r\n',b'\n')) for p in glob.glob('export/*.json')]"
 echo "exported $(ls export/*.png | wc -l) sheets"
+# Aseprite writes CRLF on Windows; the repository is LF (.gitattributes), so strip the CRs to keep git status quiet.
+# Each file is read completely before it is opened for writing (open(p, 'wb') truncates).
+python - <<'PY'
+import glob
+for p in glob.glob('export/*.json'):
+    with open(p, 'rb') as f:
+        data = f.read()
+    with open(p, 'wb') as f:
+        f.write(data.replace(b'\r\n', b'\n'))
+PY

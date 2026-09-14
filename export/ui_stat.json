@@ -116,17 +116,17 @@
   "size": { "w": 96, "h": 8 },
   "scale": "1",
   "frameTags": [
-   { "name": "might", "from": 0, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "armor", "from": 1, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "haste", "from": 2, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "luck", "from": 3, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "magnet", "from": 4, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "greed", "from": 5, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "cooldown", "from": 6, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "area", "from": 7, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "revive", "from": 8, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "xp", "from": 9, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "amount", "from": 10, "to": 11, "direction": "forward", "color": "#000000ff" },
+   { "name": "might", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "armor", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "haste", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "luck", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "magnet", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "greed", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "cooldown", "from": 6, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "area", "from": 7, "to": 7, "direction": "forward", "color": "#000000ff" },
+   { "name": "revive", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff" },
+   { "name": "xp", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff" },
+   { "name": "amount", "from": 10, "to": 10, "direction": "forward", "color": "#000000ff" },
    { "name": "growth", "from": 11, "to": 11, "direction": "forward", "color": "#000000ff" }
   ]
  }

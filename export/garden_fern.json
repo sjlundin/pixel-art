@@ -134,8 +134,8 @@
   "size": { "w": 336, "h": 24 },
   "scale": "1",
   "frameTags": [
-   { "name": "idle", "from": 0, "to": 13, "direction": "forward", "color": "#000000ff" },
-   { "name": "walk", "from": 9, "to": 13, "direction": "forward", "color": "#000000ff" },
+   { "name": "idle", "from": 0, "to": 8, "direction": "forward", "color": "#000000ff" },
+   { "name": "walk", "from": 9, "to": 12, "direction": "forward", "color": "#000000ff" },
    { "name": "hurt", "from": 13, "to": 13, "direction": "forward", "color": "#000000ff" }
   ]
  }

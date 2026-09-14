@@ -44,9 +44,9 @@
   "size": { "w": 64, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "stone0", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "stone1", "from": 1, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "stone2", "from": 2, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "stone0", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "stone1", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "stone2", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
    { "name": "stone3", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" }
   ]
  }

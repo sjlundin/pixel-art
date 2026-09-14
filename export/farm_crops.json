@@ -116,17 +116,17 @@
   "size": { "w": 192, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "wheat_young", "from": 0, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "wheat_growing", "from": 1, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "wheat_ripe", "from": 2, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "pumpkin_young", "from": 3, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "pumpkin_growing", "from": 4, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "pumpkin_ripe", "from": 5, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "cabbage_young", "from": 6, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "cabbage_growing", "from": 7, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "cabbage_ripe", "from": 8, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "beans_young", "from": 9, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "beans_growing", "from": 10, "to": 11, "direction": "forward", "color": "#000000ff" },
+   { "name": "wheat_young", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "wheat_growing", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "wheat_ripe", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "pumpkin_young", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "pumpkin_growing", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "pumpkin_ripe", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "cabbage_young", "from": 6, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "cabbage_growing", "from": 7, "to": 7, "direction": "forward", "color": "#000000ff" },
+   { "name": "cabbage_ripe", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff" },
+   { "name": "beans_young", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff" },
+   { "name": "beans_growing", "from": 10, "to": 10, "direction": "forward", "color": "#000000ff" },
    { "name": "beans_ripe", "from": 11, "to": 11, "direction": "forward", "color": "#000000ff" }
   ]
  }

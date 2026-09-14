@@ -62,11 +62,11 @@
   "size": { "w": 96, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "boardwalk", "from": 0, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "rail_left", "from": 1, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "rail_right", "from": 2, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "broken_planks", "from": 3, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "stone_stair", "from": 4, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "boardwalk", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "rail_left", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "rail_right", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "broken_planks", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "stone_stair", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
    { "name": "stone_floor", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" }
   ]
  }

@@ -35,8 +35,8 @@
   "size": { "w": 24, "h": 8 },
   "scale": "1",
   "frameTags": [
-   { "name": "full", "from": 0, "to": 2, "direction": "forward", "color": "#000000ff" },
-   { "name": "half", "from": 1, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "full", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "half", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
    { "name": "empty", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" }
   ]
  }

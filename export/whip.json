@@ -44,7 +44,7 @@
   "size": { "w": 128, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "icon", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "icon", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
    { "name": "swing", "from": 1, "to": 3, "direction": "forward", "color": "#000000ff" }
   ]
  }

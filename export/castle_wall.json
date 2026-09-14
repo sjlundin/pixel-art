@@ -26,7 +26,7 @@
   "size": { "w": 32, "h": 48 },
   "scale": "1",
   "frameTags": [
-   { "name": "plain", "from": 0, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "plain", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
    { "name": "slit", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" }
   ]
  }

@@ -80,13 +80,13 @@
   "size": { "w": 128, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "cap", "from": 0, "to": 7, "direction": "forward", "color": "#000000ff" },
-   { "name": "face", "from": 1, "to": 7, "direction": "forward", "color": "#000000ff" },
-   { "name": "base", "from": 2, "to": 7, "direction": "forward", "color": "#000000ff" },
-   { "name": "left", "from": 3, "to": 7, "direction": "forward", "color": "#000000ff" },
-   { "name": "right", "from": 4, "to": 7, "direction": "forward", "color": "#000000ff" },
-   { "name": "corner_left", "from": 5, "to": 7, "direction": "forward", "color": "#000000ff" },
-   { "name": "corner_right", "from": 6, "to": 7, "direction": "forward", "color": "#000000ff" },
+   { "name": "cap", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "face", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "base", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "left", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "right", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "corner_left", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "corner_right", "from": 6, "to": 6, "direction": "forward", "color": "#000000ff" },
    { "name": "cracked", "from": 7, "to": 7, "direction": "forward", "color": "#000000ff" }
   ]
  }

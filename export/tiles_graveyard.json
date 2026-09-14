@@ -44,9 +44,9 @@
   "size": { "w": 64, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "gravestone_round", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "gravestone_cross", "from": 1, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "grave_mound", "from": 2, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "gravestone_round", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "gravestone_cross", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "grave_mound", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
    { "name": "dead_tree", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" }
   ]
  }

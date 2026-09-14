@@ -44,9 +44,9 @@
   "size": { "w": 64, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "pip", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "fern", "from": 1, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "violet", "from": 2, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "pip", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "fern", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "violet", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
    { "name": "locked", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" }
   ]
  }

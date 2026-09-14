@@ -62,11 +62,11 @@
   "size": { "w": 192, "h": 32 },
   "scale": "1",
   "frameTags": [
-   { "name": "oak", "from": 0, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "blossom", "from": 1, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "golden", "from": 2, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "pine", "from": 3, "to": 5, "direction": "forward", "color": "#000000ff" },
-   { "name": "snow_pine", "from": 4, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "oak", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "blossom", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "golden", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "pine", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "snow_pine", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
    { "name": "dead_oak", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" }
   ]
  }

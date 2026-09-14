@@ -116,8 +116,8 @@
   "size": { "w": 768, "h": 88 },
   "scale": "1",
   "frameTags": [
-   { "name": "glow", "from": 0, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "idle", "from": 4, "to": 11, "direction": "forward", "color": "#000000ff" },
+   { "name": "glow", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "idle", "from": 4, "to": 7, "direction": "forward", "color": "#000000ff" },
    { "name": "spent", "from": 8, "to": 11, "direction": "forward", "color": "#000000ff" }
   ]
  }

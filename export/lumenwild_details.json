@@ -116,13 +116,13 @@
   "size": { "w": 192, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "wildflowers", "from": 0, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "fallen_petals", "from": 1, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "water_lily", "from": 2, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "reeds", "from": 3, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "stepping_stones", "from": 5, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "stone_lantern", "from": 6, "to": 11, "direction": "forward", "color": "#000000ff" },
-   { "name": "old_runestone", "from": 8, "to": 11, "direction": "forward", "color": "#000000ff" },
+   { "name": "wildflowers", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "fallen_petals", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "water_lily", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "reeds", "from": 3, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "stepping_stones", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "stone_lantern", "from": 6, "to": 7, "direction": "forward", "color": "#000000ff" },
+   { "name": "old_runestone", "from": 8, "to": 9, "direction": "forward", "color": "#000000ff" },
    { "name": "glowcap", "from": 10, "to": 11, "direction": "forward", "color": "#000000ff" }
   ]
  }

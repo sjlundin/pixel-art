@@ -44,9 +44,9 @@
   "size": { "w": 64, "h": 16 },
   "scale": "1",
   "frameTags": [
-   { "name": "common", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "rare", "from": 1, "to": 3, "direction": "forward", "color": "#000000ff" },
-   { "name": "epic", "from": 2, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "common", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "rare", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "epic", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
    { "name": "legendary", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" }
   ]
  }
