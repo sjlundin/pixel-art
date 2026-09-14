@@ -27,5 +27,5 @@ document.getElementById('shrine').onclick=()=>{if(api){visit(2);api.menu('shrine
 document.getElementById('menus').onchange=e=>{if(api&&e.target.value){visit(selected);const [kind,shop]=e.target.value.split(':');api.menu(kind,shop);focusGame()}};
 document.getElementById('close').onclick=()=>visit(selected);
 document.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{if(api){api.inspectStep(+b.dataset.dx,+b.dataset.dy);api.G.player.anim='walk';api.G.player.at+=110;api.render();refresh()}});
-let previous=performance.now();function animate(t){const dt=Math.min(.05,(t-previous)/1000);previous=t;if(api){if(motion){api.HUB.t+=dt;api.G.time+=dt;api.G.player.at+=dt*1000}api.render()}requestAnimationFrame(animate)}requestAnimationFrame(animate);
+let previous=performance.now();function animate(t){const dt=Math.min(.05,(t-previous)/1000);previous=t;if(api){if(motion){api.HUB.t+=dt;api.G.time+=dt;api.G.player.at+=dt*1000;api.updateEnvironment(dt)}api.render()}requestAnimationFrame(animate)}requestAnimationFrame(animate);
 </script></html>

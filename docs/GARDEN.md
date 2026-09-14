@@ -4,7 +4,7 @@ The Outer Ward is now an authored Japanese garden inspired town beneath Castle L
 
 Pip, Fern and Violet use new 24 × 24 art with walk, idle and hurt animations. Seven keepers have matching role-specific art and talk animations. Feet remain aligned to the original world position; character collision radii and save IDs are unchanged. Hero selection uses the upgraded sprites. Existing 16px portrait icons remain in the small map and locked cards.
 
-Elwin the Wizard sells Thunder, Magic Orb and Holy Book. Brann sells the permanent axe and bomb blueprints alongside his existing one-run supplies. Prices, region requirements and existing unlock keys are preserved.
+Elwin the Wizard sells Thunder and Magic Orb. His lost-book quest now unlocks the Unholy Book and Codex; see [book progression](BOOK_CODEX.md). Brann sells the permanent axe and bomb blueprints alongside his existing one-run supplies.
 
 Wind bends the foliage without moving tree roots. Pink petals, maple leaves and green leaves drift from nearby trees in two drawing passes. Particle work is bounded and uses deterministic world coordinates; no particles enter the combat simulation. Device reduced-motion settings disable drifting leaves and tree sway.
 

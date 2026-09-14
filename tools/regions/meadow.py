@@ -439,18 +439,23 @@ r.prop(64,37,'anvil');r.prop(115,38,'pumpkin')
 r.blob(110,34,2,1,'~',seed=514,wobble=.1,only='G')
 r.prop(111,34,'lily');r.prop(112,35,'zen_stone')
 r.obj('home',x=88,y=35)
-# Thin the path shoulders into one continuous line of irregular stepping stones.
+r.prop(88,30,'fountain')  # Town square: Morrel and recruited companions gather here.
+# One clear garden circuit, with short branches to the service doors.
 # Grass stays walkable on both sides; there is no narrow collision corridor.
 for yy in range(23,42):
     for xx in range(59,118):
         if r.get(xx,yy)=='p':r.set(xx,yy,'G')
 for pts in (
-    [(65,38),(72,38),(76,34),(88,34),(97,32),(113,32)],
-    [(66,27),(70,27),(70,33),(76,34)],[(99,29),(99,37),(110,38)],
-    [(110,28),(113,28),(113,39)],[(65,38),(65,28),(70,28)],
-    [(94,29),(101,29),(101,32)],[(106,39),(106,40),(114,40)],
+    [(66,27),(66,33),(69,36),(72,36),(76,33),(77,33)],
+    [(65,38),(69,38),(72,36)],
+    [(72,29),(72,33),(72,36)],
+    [(85,33),(88,33),(96,33),(101,31),(113,31),(113,39)],
+    [(93,28),(96,28),(96,33)],
+    [(101,29),(101,31)],[(113,28),(113,31)],
+    [(96,33),(99,36),(99,39),(113,39)],
+    [(106,39),(106,40)],[(114,39),(113,39)],
 ):r.path(pts,1,'p',only='G')
-r.rect(77,32,77,34,'p');r.rect(85,32,85,34,'p')
+r.set(77,33,'p');r.set(85,33,'p')
 # Seven service symbols sit beside the keepers, outside their direct approaches.
 services={'hero_hall':'heroes','smithy':'forge','tavern':'tea','apothecary':'herbs',
           'library':'spells','shrine':'blessings','market_stall':'market'}
@@ -462,6 +467,103 @@ for n,sz in {'zen_foot':(1,1),'zen_torii':(6,5),'zen_bridge_deck':(7,3),'zen_bri
              'zen_pine':(4,4),'zen_cherry':(4,4),'zen_maple':(4,4),'zen_bamboo':(2,3),
              'zen_stone':(2,2),'zen_lantern':(1,2),'zen_koi':(1,1)}.items():
     BIG[n]=sz;PROP_COL[n]=(184,111,80)
+
+# ================================================================ 15. coherent meadow roads
+# Author the final road surface once all clearings and landmark yards are in place.
+# Constant-width segments avoid the round brush's bumps at every sampled tile.
+def road(points, width=3, only="G,'opRs"):
+    import math
+    radius = width / 2
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        dx, dy = bx-ax, by-ay
+        length2 = dx*dx+dy*dy
+        for y in range(math.floor(min(ay,by)-radius), math.ceil(max(ay,by)+radius)+1):
+            for x in range(math.floor(min(ax,bx)-radius), math.ceil(max(ax,bx)+radius)+1):
+                t = max(0, min(1, ((x-ax)*dx+(y-ay)*dy)/length2)) if length2 else 0
+                if (x-ax-t*dx)**2+(y-ay-t*dy)**2 <= radius*radius and r.get(x,y) in only:
+                    r.set(x,y,'p')
+
+for y in range(44,H):
+    for x in range(W):
+        if r.get(x,y)=='p':r.set(x,y,'G')
+# The weathered stones define Kingshill; the old bare-rock band read as a second road.
+for y in range(HY-13,HY+14):
+    for x in range(HX-22,HX+23):
+        if r.get(x,y)=='R':r.set(x,y,',')
+
+MEADOW_ROADS = (
+    [(88,45),(88,67)],                                      # straight King's Road
+    [(38,58),(52,58),(64,50),(88,50),(113,50),(128,55)],      # one arrival fork
+    [(38,49),(38,62),(34,70),(34,81)],                      # farm spine
+    [(25,58),(38,58)],                                     # field access
+    [(52,58),(55,62),(55,66),(49,69),(35,69)],              # mill loop
+    [(10,82),(20,82),(25,81),(35,81),(46,83),(56,80),(66,76),(76,73)],
+    [(100,73),(111,77),(127,77),(137,72),(147,72)],          # hill to stone bridge
+    [(161,72),(169,72)],
+    [(128,55),(136,59),(141,62),(144,62)],                  # orchard to footbridge
+    [(156,72),(155,78),(152,82),(148,86),(148,90)],          # vault approach, west bank
+)
+for points in MEADOW_ROADS:road(points)
+# Small, regular aprons meet the broad bridge decks without oversized dirt blobs.
+r.rect(145,70,146,74,'p');r.rect(162,70,163,74,'p')
+for y in range(44,49):
+    for x in range(80,97):
+        if r.get(x,y)=='q':r.set(x,y,'G')
+r.rect(84,44,92,46,'q')
+r.rect(86,42,90,43,'q')
+road([(88,46),(88,50)])
+# Keep minor clutter off the road itself; landmarks and their collision stay authored.
+r.props=[(x,y,n) for x,y,n in r.props if not (r.get(x,y)=='p' and y>=44 and
+         n in ('rock','bush','flowers','fern','petals','reed','pumpkin'))]
+
+# ================================================================ 15. Windmill Farm asset pass
+# Hand-placed activity clusters stay at field edges; no new farming interactions.
+r.props=[(x,y,n) for x,y,n in r.props if not (19<=x<=62 and 45<=y<=74 and
+         n in ('haystack','cart','sack','barrel','pumpkin'))]
+farm_placements=[
+    (45,49,'granary'), (29,48,'drying_shed'),
+    (52,67,'flour_bench'), (58,66,'grain_wagon'), (58,68,'hayrick'),
+    (59,63,'grindstone'), (51,63,'tool_rack'), (52,61,'yard_lantern'),
+    (25,69,'henhouse'), (24,71,'dovecote'), (27,71,'hen'),
+    (29,71,'rooster'), (32,72,'cat'), (23,70,'supplies__feed_pan'), (33,71,'cider_press'),
+    (32,68,'supplies__milk_churn'), (27,69,'supplies__egg_basket'),
+    (34,67,'tool_rack'), (34,69,'supplies__bucket'),
+    (24,54,'beehive'), (22,54,'beehive'), (23,55,'supplies__honey_pot'),
+    (34,53,'scarecrow'), (47,66,'scarecrow'),
+    (40,64,'water_pump'), (40,66,'supplies__watering_can'),
+    (46,68,'supplies__pumpkin_crate'), (47,69,'supplies__apple_crate'),
+    (49,67,'supplies__hand_tools'), (50,68,'supplies__seed_bag'),
+    (54,67,'supplies__flour_sack'), (56,68,'supplies__grain_sack'),
+    (59,65,'supplies__wagon_wheel'), (60,67,'supplies__rope_coil'),
+    (33,48,'supplies__wheat_bundle'), (42,49,'supplies__grain_sack'),
+    (41,48,'supplies__mill_sign'), (31,72,'goose'),
+]
+# A small poultry yard lets the henhouse and birds read against grass, clear of canopy.
+r.blob(27,71,6,3,'G',seed=520,wobble=.1,only='F')
+# Open the formerly enclosed wheat bed so the drying shed has a real approach.
+r.path([(29,49),(29,58)],3,'p',seed=521,wobble=0,only='fdhG')
+for x,y,name in farm_placements:r.prop(x,y,'farm_'+name)
+# Distinct kitchen-garden beds make the farm legible at map scale.
+for y in (51,53):
+    for x in (41,43,45,47,49):
+        if r.get(x,y)=='d':r.prop(x,y,'farm_crops__beans_'+('ripe' if x<46 else 'growing'))
+for y in (63,65):
+    for x in (42,44,46,48,50):
+        if r.get(x,y)=='d':r.prop(x,y,'farm_crops__pumpkin_'+('ripe' if y==65 else 'growing'))
+# Existing hedge boundaries take a short rail run, with gaps at every path.
+for x in range(26,34):
+    if r.get(x,55)=='h':r.prop(x,55,'farm_fence__'+('end_left' if x==26 else 'end_right' if x==33 else 'rail'))
+for name,w,h in [('barn',6,5),('granary',3,4),('drying_shed',4,3)]:
+    BIG['farm_'+name]=(w,h)
+for x,y,name in farm_placements:PROP_COL['farm_'+name]=(184,111,80)
+
+# Give the objective its own pale stone apron, directly off the farm crossing.
+# Keep the southern approach open through the field hedge and tools out of its silhouette.
+r.rect(42,59,44,61,'q')
+r.set(43,62,'p')
+
+from living_landscape import plant_meadow
+plant_meadow(r)
 
 if __name__ == '__main__':
     scale = 4

@@ -169,14 +169,20 @@ const ELEMENTS = {
 };
 const WEAK_MUL = 1.5, RESIST_MUL = 0.6;
 // Enemy archetypes. Flags: fly (ignores terrain, bobs), hop, wobble, charger, zigzag (crab), still (cactus),
-// hover (storm cloud: keeps above you and drops bolts), tank (knockback resist), boss. `about` = bestiary line.
+// hover (storm cloud: keeps above you and drops bolts), tank (knockback resist), boss (immune to knockback and to the
+// crowd's shoving, walks through terrain). `about` = bestiary line.
 const ETYPES = {
+  ww_briarling:{hp:9,speed:29,dmg:1,xp:2,r:6,weak:['fire'],about:'A grumpy walking tangle of leaves.'},
+  ww_acorn_hopper:{hp:8,speed:25,dmg:1,xp:2,r:6,hop:true,weak:['frost'],about:'A restless acorn that hops through the roots.'},
+  ww_briar_captain:{hp:100,speed:40,dmg:1,xp:12,r:11,hop:true,weak:['frost'],about:'The lodge raider. A broad acorn shield and amber crest mark its leader.'},
+  ww_lantern_moth:{hp:5,speed:43,dmg:1,xp:3,r:5,fly:true,wobble:true,weak:['shock'],about:'A warm light with restless wings.'},
+  ww_hollow_oak_boss:{hp:650,speed:19,dmg:3,xp:110,r:13,boss:true,title:'THE HOLLOW OAK',weak:['fire'],about:'An ancient crowned root-king. Calls briarlings to its side.'},
   shroomp: { hp: 6, speed: 26, dmg: 1, xp: 1, r: 6, weak: ['fire'], about: 'A walking mushroom. Slow, dim and very numerous.' },
   slime: { hp: 5, speed: 20, dmg: 1, xp: 1, r: 6, hop: true, weak: ['frost'], about: 'Hops in bursts. Sticks to your boots.' },
   bat: { hp: 3, speed: 52, dmg: 1, xp: 2, r: 5, fly: true, wobble: true, weak: ['shock'], about: 'Fast and wobbly. Flies over anything.' },
   ghost: { hp: 9, speed: 32, dmg: 1, xp: 3, r: 6, fly: true, alpha: 0.85, weak: ['fire', 'holy'], resist: ['steel'], about: 'Drifts through trees and graves alike.' },
   skeleton: { hp: 18, speed: 30, dmg: 2, xp: 4, r: 6, weak: ['fire', 'holy'], resist: ['frost'], about: 'Old bones that refuse to stay buried.' },
-  spiny: { hp: 12, speed: 95, dmg: 2, xp: 4, r: 6, charger: true, weak: ['frost'], about: 'Winds up, then rolls at you. Step off the red line.' },
+  spiny: { hp: 10, speed: 90, dmg: 2, xp: 4, r: 6, charger: true, weak: ['frost'], about: 'Winds up, then rolls at you. Step off the red line.' },
   crab: { hp: 10, speed: 44, dmg: 1, xp: 2, r: 6, zigzag: true, weak: ['steel'], resist: ['fire'], about: 'Sidesteps as it comes. Born in the heat.' },
   cactus: { hp: 16, speed: 0, dmg: 2, xp: 3, r: 6, still: true, weak: ['steel'], resist: ['fire'], about: 'Never moves. Do not walk into it.' },
   stormcloud: { hp: 8, speed: 46, dmg: 1, xp: 3, r: 6, fly: true, hover: true, weak: ['frost'], resist: ['shock'], about: 'Hangs above you and drops a bolt where you stood.' },
@@ -189,22 +195,24 @@ const ETYPES = {
 const ENEMY_ORDER = Object.keys(ETYPES);
 function elemMul(type, elem) { const d = ETYPES[type]; return d.weak && d.weak.includes(elem) ? WEAK_MUL : d.resist && d.resist.includes(elem) ? RESIST_MUL : 1; }
 const L = (a, b, c, d, e) => [a, b, c, d, e];
-// Weapons. `locked` ones join the pool once bought at the library; `hero` ones are that hero's exclusive
+// Weapons. `locked` ones join the pool through shops or quest rewards; `hero` ones are that hero's exclusive
 // and join the pool at mastery rank 1 (a stage cleared with that hero). `elem` defaults to steel.
 // `melee` weapons knock a beast out of a telegraphed attack when they hit (see interruptEnemy).
 const WEAPONS = {
   slash: { name: 'Star Sword', desc: 'Sweep a sword at the nearest foe', upgrades: ['Sweep a sword at the nearest foe', 'Faster cuts leave a bright silver trail', 'A wider sweep with a sharp cyan edge', 'Follow each swing with a returning cut', 'Golden sparks trace your strongest cuts'], icon: 'slash', cd: L(750, 680, 610, 540, 440), dmg: L(4, 5, 6, 8, 10), melee: true },
   fireball: { name: 'Fireball', desc: 'Shoots the nearest enemy', icon: 'fireball', cd: L(1300, 1150, 1000, 900, 700), dmg: L(4, 5, 6, 8, 10), count: L(1, 1, 2, 2, 3), elem: 'fire' },
-  boomerang: { name: 'Boomerang', desc: 'Flies out and comes back', icon: 'boomerang', cd: L(1900, 1700, 1500, 1300, 1000), dmg: L(3, 4, 5, 6, 8), count: L(1, 1, 2, 2, 3) },
+  // Keep 3 damage: a bat takes one hit and a shroomp takes both passes.
+  // Ease only the opening cadence; Lv 3+, piercing and Fern's extra rang stay intact.
+  boomerang: { name: 'Boomerang', desc: 'Pierces out and back. Move to steer the return', icon: 'boomerang', cd: L(2150, 1850, 1500, 1300, 1000), dmg: L(3, 4, 5, 6, 8), count: L(1, 1, 2, 2, 3) },
   star: { name: 'Super Star', desc: 'Stars orbit around you', icon: 'star', cd: L(0, 0, 0, 0, 0), dmg: L(2, 2, 3, 3, 4), count: L(1, 2, 3, 4, 5), elem: 'holy' },
   lightning: { name: 'Thunder', desc: 'Strikes random enemies', icon: 'lightning', cd: L(2300, 2100, 1900, 1600, 1200), dmg: L(8, 10, 12, 15, 20), count: L(1, 1, 2, 2, 3), locked: true, elem: 'shock' },
   axe: { name: 'Battle Axe', desc: 'Thrown high, hits hard', icon: 'axe', cd: L(1700, 1500, 1350, 1200, 950), dmg: L(6, 7, 9, 11, 14), count: L(1, 2, 2, 3, 4), locked: true },
   bomb: { name: 'Bob-Bomb', desc: 'Drops a bomb. Stand back!', icon: 'bomb', cd: L(2800, 2500, 2200, 2000, 1600), dmg: L(10, 12, 15, 18, 25), locked: true, elem: 'fire' },
   orb: { name: 'Magic Orb', desc: 'Homing orbs of light', icon: 'orb', cd: L(1200, 1050, 950, 800, 600), dmg: L(2, 3, 3, 4, 5), count: L(1, 1, 2, 2, 3), locked: true, elem: 'holy' },
-  holy_book: { name: 'Holy Book', desc: 'Wide orbit that shoves crowds back', icon: 'holy_book', cd: L(0, 0, 0, 0, 0), dmg: L(3, 4, 5, 6, 8), count: L(1, 1, 2, 2, 3), locked: true, elem: 'holy' },
+  holy_book: { name: 'Unholy Book', desc: 'Wide orbit that shoves crowds back', icon: 'holy_book', cd: L(0, 0, 0, 0, 0), dmg: L(3, 4, 5, 6, 8), count: L(1, 1, 2, 2, 3), locked: true, elem: 'holy' },
   hammer: { name: 'Sky Hammer', desc: 'Flies straight, hits like a wall', icon: 'hammer', cd: L(1800, 1600, 1400, 1200, 950), dmg: L(8, 10, 12, 15, 20), count: L(1, 1, 2, 2, 3), hero: 'pip' },
   whip: { name: 'Vine Whip', desc: 'A long lash out to the side', icon: 'whip', cd: L(900, 800, 720, 640, 520), dmg: L(5, 6, 8, 10, 13), hero: 'fern', melee: true },
-  ice_shard: { name: 'Ice Shard', desc: 'Pierces and slows what it hits', icon: 'ice_shard', cd: L(1100, 1000, 900, 800, 650), dmg: L(3, 4, 5, 6, 8), count: L(1, 2, 2, 3, 4), hero: 'violet', elem: 'frost' },
+  ice_shard: { name: 'Ice Bloom', desc: 'A growing snowflake bursts, slowing an area', icon: 'ice_shard', cd: L(2200, 2100, 2000, 1850, 1650), dmg: L(2, 3, 4, 9, 15), count: L(1, 1, 1, 1, 1), radius: L(32, 36, 40, 46, 54), slow: L(2, 2.3, 2.6, 2.8, 3), hero: 'violet', elem: 'frost' },
 };
 // Passives. The first four use pickup sprites as icons; the rest reuse the shrine's 8x8 stat glyphs (`stat`).
 // `max` defaults to MAX_PASSIVE_LV. A run holds at most MAX_PASSIVES different passives, so picks matter.
@@ -236,7 +244,7 @@ const EVOS = {
   holy_book: { name: 'Testament', desc: 'More books, wider, shoves harder', with: 'coin', dmg: 1.5, count: 2, radius: 1.2, kb: 1.5 },
   hammer: { name: 'Titan Hammer', desc: 'Hits like a mountain', with: 'might', dmg: 1.8, count: 1, kb: 1.5 },
   whip: { name: 'Thorn Lash', desc: 'Both sides, longer, meaner', with: 'haste', dmg: 1.5, area: 1.4, both: true },
-  ice_shard: { name: 'Blizzard', desc: 'Shards everywhere, beasts crawl', with: 'cooldown', dmg: 1.5, count: 2, slow: 3.5 },
+  ice_shard: { name: 'Blizzard', desc: 'Twin ice blooms burst into a wider, lasting chill', with: 'cooldown', dmg: 1.5, count: 1, area: 1.2, slow: 3.5 },
 };
 // Element resonance: two or more weapons of one element wake a shared bonus. Frost and shock have a single weapon
 // today, so their resonances are placeholders waiting for more weapons of that element.
@@ -266,17 +274,20 @@ const REGION_DEFS = {
   },
   // Regions beyond the two gates, designed in docs/WORLD.md but not built yet. Their gates name
   // them so the shape of what is coming is visible from the first run.
-  woods: { name: 'WHISPERING WOODS', tier: 2, future: true, hint: 'THE HOLLOW OAK WAITS UNDER THE MUSHROOM GROVE' },
+  woods: { name:'WHISPERING WOODS', quest:'Wake the Hollow Oak beneath the ancient roots', tier:2, hpMul:1.7,
+    limit:8*60, bonus:[90,35], bosses:['ww_hollow_oak_boss'],
+    pool:m=>m<1?['ww_briarling','ww_acorn_hopper']:m<3?['ww_briarling','ww_acorn_hopper','ww_lantern_moth']:['ww_briarling','ww_acorn_hopper','ww_lantern_moth','beetle'] },
+  hollow:{name:'HAUNTED HOLLOW',tier:3,future:true,hint:'THE MAUSOLEUM LIES BEYOND THE LYCH GATE'},
   marsh: { name: 'REEDMARSH', tier: 2, future: true, hint: 'THE MARSH HAG SINGS AT THE SUNKEN CHAPEL' },
 };
-const REGION_ORDER = ['meadow'];
+const REGION_ORDER = ['meadow','woods'];
 
 // ---------------------------------------------------------------- terrain
 const SOLID_CH = new Set('XMhFw#');
 const GRASSY = new Set("G,'o"), PATHY = new Set('p'), COBBLE = new Set('cq'), WATERY = new Set('w~=');
 const CANOPY = new Set('F'), HEDGE = new Set('h'), CLIFFY = new Set('XM#'), MOUNTAIN = new Set('#'), CROP = new Set('fd');
 const FACE_H = 2;            // a raised mass shows two courses of face on its south side
-const TSHEETS = ['mw_tiles', 'mw_tiles_village', 'mw_tiles_pond', 'mw_tiles_cliff', 'tiles_canopy', 'mw_tiles_farm', 'mw_tiles_stair', 'mw_tiles_desert', 'mw_water', 'mw_ground', 'zen_gravel', 'zen_path'];
+const TSHEETS = ['mw_tiles', 'mw_tiles_village', 'mw_tiles_pond', 'mw_tiles_cliff', 'tiles_canopy', 'mw_tiles_farm', 'mw_tiles_stair', 'mw_tiles_desert', 'mw_water', 'mw_ground', 'zen_gravel', 'zen_path', 'ww_ground', 'ww_stream', 'ww_construction'];
 const TS_WATER = 8;          // the animated one: its frame is looked up every draw
 function tframe(name, anim) { const s = sheets[name]; return s.anim(anim).from; }
 
@@ -404,14 +415,14 @@ const PROPS = {
   duck: { s: 'chicken', a: 'idle', anchor: 'tile', shadow: 0.6 },
   board: { s: 'tiles_village', a: 'notice_board', anchor: 'tile', shadow: 1, menu: 'bestiary', who: 'NOTICE BOARD', title: 'BESTIARY', line: 'Every beast the realm has met is pinned here. Hit them with everything you have and learn what they fear.' },
   waystone: { s: 'mw_elder_waystone', a: 'glow', anchor: 'base', shadow: 1.2 },
-  beacon: { s: 'beacon', a: 'unlit', anchor: 'tile', shadow: 1.2 },
+  beacon: { s: 'beacon', a: 'unlit', anchor: 'base', scale: 2, shadow: 1.6 },
   campfire: { s: 'beacon', a: 'lit', anchor: 'tile', shadow: 1.2 },
   vault: { s: 'chest', a: 'closed', anchor: 'tile', shadow: 1.2 },
   chest: { s: 'chest', a: 'closed', anchor: 'tile', shadow: 1.2 },
   runegate: { s: 'mw_vault_arch', a: 'closed', anchor: 'base', shadow: 0, solid: [3, 1] },
   gate: { s: 'mw_trail_gate', a: 'closed', anchor: 'base', shadow: 0, solid: [1, 1] },
   house: { s: 'tavern', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2] },
-  barn: { s: 'smithy', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2] },
+  barn: { s: 'farm_barn', a: 'open', anchor: 'base', shadow: 0, solid: [5, 2] },
   windmill: { s: 'mw_great_windmill', a: 'spin', anchor: 'base', shadow: 0, solid: [2, 2] },
   hero_hall: { s: 'hero_hall', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_greta', who: 'GRETA', menu: 'hall', title: 'HALL OF HEROES', line: 'Pick your champion. Each hero grows on their own: clear a region with one and they learn a new trick.' },
   smithy: { s: 'smithy', a: 'idle', anchor: 'base', shadow: 0, solid: [2, 2], npc: 'npc_brann', who: 'BRANN', menu: 'shop', shop: 'smithy', title: 'THE SMITHY', line: 'Tempered steel for your next run. It will not last past one, mind.' },
@@ -434,10 +445,10 @@ const PROPS = {
 const GARDEN_BUILDINGS={hero_hall:'dojo',smithy:'forge',tavern:'tea_house',apothecary:'herbs',library:'wizard_house',market_stall:'market'};
 for(const [name,art] of Object.entries(GARDEN_BUILDINGS)) Object.assign(PROPS[name],{s:'zen_'+art,a:'idle',solid:[name==='hero_hall'||name==='tavern'?5:3,2]});
 for(const d of Object.values(PROPS)) if(d.npc) d.npc=d.npc.replace('npc_','garden_');
-Object.assign(PROPS.hero_hall,{title:'THE GARDEN DOJO',who:'GRETA THE CAPTAIN'});
+Object.assign(PROPS.hero_hall,{menu:'talk',title:'THE GARDEN DOJO',who:'GRETA THE CAPTAIN',line:'Your companions gather in the town square. Talk to the hero you want to play.'});
 Object.assign(PROPS.smithy,{who:'BRANN THE SMITH',line:'Blades and supplies for your next run. My axe and bomb blueprints unlock weapons permanently.'});
 Object.assign(PROPS.tavern,{title:'MAPLE TEA HOUSE',who:'MARTA THE HOST'});
-Object.assign(PROPS.apothecary,{who:'MORREL THE ALCHEMIST'});
+Object.assign(PROPS.apothecary,{who:'MORREL'});
 for(const name of ['lantern','bridge_deck','bridge_rail','torii','pine','maple','cherry','bamboo','stone','koi']) {
   PROPS['zen_'+name]={s:'zen_'+name,a:'idle',anchor:name==='koi'?'tile':'base',shadow:0};
   if(['pine','maple','cherry','bamboo','stone'].includes(name)) PROPS['zen_'+name].solid=[1,1];
@@ -449,6 +460,21 @@ for(const [building,[symbol,label]] of Object.entries(GARDEN_SERVICES)) {
   PROPS[building].service=label;
   PROPS['zen_sign_'+symbol]={s:'zen_service_sign',a:symbol,anchor:'base',shadow:0};
 }
+// Farm art is addressable by sheet or sheet__tag, matching its portable catalog.
+// Low crops, supplies and ambient animals remain non-solid. Gate art is decorative.
+const FARM_SOLID={farm_barn:[5,2],farm_granary:[2,1],farm_drying_shed:[3,1],farm_grain_wagon:[2,1],
+  farm_hayrick:[1,1],farm_cider_press:[1,1],farm_flour_bench:[2,1],farm_tool_rack:[1,1],
+  farm_henhouse:[1,1],farm_dovecote:[1,1],farm_grindstone:[1,1],farm_water_pump:[2,1]};
+for(const m of A.manifest.filter(m=>m.name.startsWith('farm_'))) {
+  for(const a of m.anims) {
+    const d={s:m.name,a:a.name,anchor:m.kind==='tileset'?'tile':'base',shadow:0};
+    if(FARM_SOLID[m.name])d.solid=FARM_SOLID[m.name];
+    PROPS[m.name+'__'+a.name]=d;
+    if(a===m.anims[0])PROPS[m.name]=d;
+  }
+}
+for(const m of A.manifest.filter(m=>['life_plants','life_trees'].includes(m.name)))for(const a of m.anims)
+  PROPS[m.name+'__'+a.name]={s:m.name,a:a.name,anchor:'base',shadow:m.name==='life_trees'?1.2:0};
 const MINI_COL = {
   G: '#63c74d', ',': '#7bd15b', "'": '#3e8948', o: '#8ccd78', p: '#e4a672', c: '#8b9bb4',
   q: '#c0cbdc', S: '#c0cbdc', w: '#124e89', '~': '#0099db', '=': '#b86f50', X: '#5a6988',
@@ -456,6 +482,18 @@ const MINI_COL = {
   s: '#f5cba0', F: '#1a3e2e',
 };
 
+for(const m of A.manifest.filter(m=>m.name.startsWith('ww_')))for(const a of m.anims){
+  const d={s:m.name,a:a.name,anchor:m.kind==='tileset'?'tile':'base',shadow:0};
+  const solids={ww_ranger_lodge:[5,2],ww_woodcutter_lodge:[5,2],ww_hollow_oak:[7,2],ww_tall_oak:[1,1],ww_trees:[1,1],ww_mirror_spring:[3,1],ww_log_stack:[2,1],ww_axe_block:[1,1],ww_supply_cart:[2,1],ww_sawhorse:[2,1]};
+  if(solids[m.name])d.solid=solids[m.name];PROPS[m.name+'__'+a.name]=d;if(a===m.anims[0])PROPS[m.name]=d;
+}
+PROPS.ww_bridge_rail={s:'ww_construction',a:'rail_n',anchor:'base',shadow:0,solid:[1,1]};
+function woodsGround(ch,get,x,y){
+  if(ch==='w'){const mask=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]].reduce((m,[dx,dy,b])=>m|(get(x+dx,y+dy)!=='w'?b:0),0);return [13,tframe('ww_stream','shore_'+String(mask).padStart(2,'0'))];}
+  if(ch==='=')return [14,tframe('ww_construction','deck')];
+  if(ch==='M')return [14,tframe('ww_construction','stone_face')];
+  return [12,tframe('ww_ground',ch==='F'?'root_soil':ch==='p'?'path_fill':ch==='q'||ch==='M'?'old_paving':hash(x,y,321)<.025?'moss':'clearing')];
+}
 function buildWorld(key) {
   const src = (window.__REGIONS || {})[key];
   if (!src) throw new Error('region data missing: ' + key);
@@ -466,27 +504,40 @@ function buildWorld(key) {
     props: [], objects: src.objects || {}, keepers: [], beacons: [], gates: [], name: src.name };
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
     const i = y * tw + x, ch = get(x, y);
-    const [s, f] = groundTile(ch, get, x, y);
+    const [s, f] = key==='woods'?woodsGround(ch,get,x,y):groundTile(ch, get, x, y);
     gs[i] = s; gf[i] = f;
     if (SOLID_CH.has(ch)) solid[i] = 1;
     if (ch === "'") deco[i] = tframe('tiles', 'tallgrass');
   }
+  M.landscape = new Map();
+  for(const [x,y,s,a] of src.landscape||[]) {
+    const i=y*tw+x;
+    if(!M.landscape.has(i))M.landscape.set(i,[]);
+    M.landscape.get(i).push({s,f:tframe(s,a),alpha:s==='ww_ground'?.35:a.startsWith('grass_meadow_')||s==='life_edges'&&a.startsWith('grass_')?.4:1});
+    deco[i]=-1;
+  }
   // props: resolve art, block what should block, and pull the gameplay ones out into their own lists
   const placed=src.props.slice();
-  for (let py=0;py<th;py+=2) for (let px=(py/2)%2;px<tw;px+=2) if(get(px,py)==='F') placed.push([px,py,'_canopy']);
+  for (let py=0;py<th;py+=2) for (let px=(py/2)%2;px<tw;px+=2) if(get(px,py)==='F') placed.push([px,py,key==='woods'?'ww_canopy__crown_'+Math.floor(hash(px,py,32)*4):'_canopy']);
   for (let py=0;py<th;py+=2) for(let px=0;px<tw;px++) if(get(px,py)==='f') placed.push([px,py,'_wheat']);
   for (const [px, py, name0] of placed) {
     let name = name0;
     if (name === 'oak' && hash(px, py, 17) < 0.45) name = 'oak2';
     let d = PROPS[name];
-    if (!d) continue;
+    if (!d) throw new Error('Unknown prop: '+name);
+    if(key==='woods'){
+      const special={beacon:['ww_beacon','unlit'],waystone:['ww_waystone','glow'],chest:['ww_root_chest','closed'],vault:['ww_root_chest','closed'],runegate:['ww_root_barrier','closed'],gate:['ww_root_barrier','closed']};
+      if(special[name]){const [s,a]=special[name];d={...d,s,a,anchor:'base',shadow:0,scale:1};if(name==='gate'||name==='runegate')d.solid=[3,1];}
+    }
     if (['oak','oak2','blossom','_canopy'].includes(name)) d={...d,s:'mw_canopy',a:name==='blossom'?'blossom':name==='_canopy'&&hash(Math.floor(px/8),Math.floor(py/8),32)<.72?'shade':'oak'};
-    if (name==='gate' && px===src.objects?.gate_west?.x && py===src.objects?.gate_west?.y) d={...d,s:'mw_fallen_oak_gate'};
-    const homes={house:0,barn:2};
+    if (key==='meadow' && name==='gate' && px===src.objects?.gate_west?.x && py===src.objects?.gate_west?.y) d={...d,s:'mw_fallen_oak_gate'};
+    if(name==='_wheat' && px>=24 && px<=52 && py>=49 && py<=67)
+      d={...d,s:'farm_crops',a:py>=61&&px<35?'cabbage_ripe':'wheat_ripe',anchor:'base'};
+    const homes={house:0};
     if (Object.hasOwn(homes,name)) d={...d,s:'mw_houses',a:'house'+homes[name],solid:[3,2]};
     const p = { x: px * TS + 8, y: py * TS + 8, tx: px, ty: py, name, d, t: rnd(0, 1000) };
     p.sy = d.anchor === 'base' ? py * TS + 16 : py * TS + 10;
-    if(name==='stone_rail'||name==='timber_rail'||name==='zen_bridge_rail')p.sy-=8; // Sort against the railing foot, so deck-side actors stay in front.
+    if(name==='ww_bridge_rail'||name==='stone_rail'||name==='timber_rail'||name==='zen_bridge_rail')p.sy-=8; // Sort against the railing foot, so deck-side actors stay in front.
     if(name==='zen_bridge_deck')p.sy-=1000; // The walking surface is always under actors.
     if(name==='_canopy'){p.x+=Math.floor(hash(px,py,56)*11)-5;p.visualY=Math.floor(hash(px,py,57)*7)-3;}
     M.props.push(p);
@@ -502,26 +553,61 @@ function buildWorld(key) {
     if (name === 'waystone') M.stone = p;
     // a keeper stands in front of the door, two tiles below the building's anchor
     if (d.npc) {
-      const k = Object.assign({}, d, { x: p.x, y: p.y + TS * 1.5, at: rnd(0, 1000), building: p });
+      const k = Object.assign({}, d, { npc: d.shop==='apothecary'?null:d.npc, x: p.x, y: p.y + TS * 1.5, at: rnd(0, 1000), building: p });
       M.keepers.push(k);
     } else if (d.menu) {
       M.keepers.push(Object.assign({}, d, { x: p.x, y: p.y + 6, at: 0, prop: p }));
     }
   }
+  if (key === 'meadow') {
+    M.keepers.push({x:85*TS+8,y:40*TS+8,at:0,menu:'errand',role:'gateLead',npc:'npc_tam',who:'TAM',title:'MORREL IS MISSING',line:'Morrel never came back from Windmill Farm. There are creatures on the western road. Please find him.'});
+    const spring = M.objects.spring;
+    if (spring) {
+      M.keepers.push({x:spring.x*TS+8,y:spring.y*TS+8,at:0,field:true,menu:'errand',role:'spring',who:'FAIRY SPRING',title:'THE LIVING SPRING',line:'The farm beacon wakes these waters. A blessing restores your hearts once each run.'});
+      M.keepers.push({x:39*TS+8,y:60*TS+8,at:0,field:true,menu:'errand',role:'morrel',npc:'garden_morrel',who:'MORREL',title:'QUEST 1: LIGHT THE BEACONS',line:'Light the three meadow beacons, then come back for me. We can head to town together.'});
+    }
+    M.keepers.push({x:91*TS+8,y:33*TS+8,at:0,menu:'errand',role:'morrelTown',npc:'garden_morrel',who:'MORREL',title:'A CRY FROM KINGSHILL',line:'Violet held the creatures off so I could escape. She is still at Kingshill. Please bring her home.'});
+    M.keepers.push({x:85*TS+8,y:69*TS+8,at:0,field:true,menu:'errand',role:'violetRescue',npc:'garden_violet',who:'VIOLET',title:'QUEST 2: HELP VIOLET',line:'The King has trapped me here. Help me defeat him and I will join you in town!'});
+    for(const [hero,x,y] of [['pip',87,36],['violet',91,36],['fern',91,39]]) M.keepers.push({x:x*TS+8,y:y*TS+8,at:0,menu:'hall',hero,role:'townHero',npc:'garden_'+hero,who:hero.toUpperCase(),title:'TOWN SQUARE',line:'Ready for an adventure? Choose me to set out together.'});
+  }
+  if(key==='woods' && M.camp) {
+    M.campState = META.camps.lanternrest ? 'restored' : 'idle';
+    M.campKills = 0;
+    M.errands={};
+    for(const [id,data] of Object.entries(M.objects.woods_errands||{})) {
+      const saved=!!META.story['woods_'+id];
+      M.errands[id]={started:saved,found:saved?[0,1,2]:[],done:saved,blessed:false};
+      const [x,y]=data.giver;
+      M.keepers.push({x:x*TS+8,y:y*TS+8,at:0,field:true,menu:'errand',role:'woodsSide',errand:id,node:-1,who:id==='tools'?'ROWAN':'MIRROR SPRING',title:id==='tools'?'THE SCATTERED TOOLKIT':'LANTERNS ON THE WATER',line:id==='tools'?'The woodland creatures scattered my repair kit. My rope, whetstone and pruning knife are still out there. Could you keep an eye out?':'Three little lanterns once guided lost travelers around this pool. Carry their light back to the water, and the spring will remember you.'});
+      data.nodes.forEach(([nx,ny],i)=>M.keepers.push({x:nx*TS+8,y:ny*TS+8,at:0,field:true,menu:'errand',role:'woodsSide',errand:id,node:i,who:id==='tools'?['ROPE BUNDLE','WHETSTONE','PRUNING KNIFE'][i]:'SPRING LANTERN',title:id==='tools'?'A WOODCUTTER LOST THIS':'A LIGHT BESIDE THE WATER',line:id==='tools'?'A piece of Rowan\'s toolkit, left beside the trail.':'A tiny flame waits under the weathered glass.'}));
+    }
+    M.lodgeState = heroOpen('fern') ? 'secured' : 'idle';
+    M.lodgeKills = 0;
+    const lodge=M.objects.ranger_lodge;
+    if(lodge) M.keepers.push({x:lodge.x*TS+8,y:lodge.y*TS+8,at:0,field:true,menu:'errand',role:'rangerLodge',npc:'garden_fern',who:'FERN',title:'THE OLD RANGER LODGE',line:'I came back for the trail journal. Now the briars have followed me here. Help me clear the lodge and I can bring these paths home.'});
+    M.camp.d={...M.camp.d,s:'ww_waystone',a:'glow'};
+    M.keepers.push({x:M.camp.x,y:M.camp.y+TS,at:0,field:true,menu:'errand',role:'lanternrest',who:'LANTERNREST WAYSTONE',title:'A FOOTHOLD IN THE WOODS',line:'Roots smother the old waystone. Clear the briarlings, restore its light, and carry the route home.'});
+  }
+  if(key==='woods')syncWoodsErrands(M);
   M.props.sort((a, b) => a.sy - b.sy);
   M.foliage=M.props.filter(p=>['zen_maple','zen_cherry','zen_pine','zen_bamboo','blossom'].includes(p.name));
   // the way out of the ward: the two named gates carry what lies beyond them
-  for (const gkey of ['gate_west', 'gate_east']) {
+  for (const gkey of ['gate_west', 'gate_east', 'gate_south']) {
     const o = M.objects[gkey];
     if (!o) continue;
     const g = M.gates.find(g => Math.abs(g.tx - o.x) <= 1 && Math.abs(g.ty - o.y) <= 1);
     if (g) { g.to = o.to; g.label = o.name; }
   }
+  // The arrival road is also the way back; it never requires clearing the zone.
+  if(key==='woods'){
+    const s=M.objects.start;
+    M.gates.push({tx:s.x+2,ty:s.y,x:(s.x+2)*TS+8,y:s.y*TS+8,to:'meadow',label:'FALLEN OAK TRAIL',open:true,d:{}});
+  }
   // the minimap, one pixel per tile
   const mc = document.createElement('canvas'); mc.width = tw; mc.height = th;
   const g2 = mc.getContext('2d');
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
-    g2.fillStyle = MINI_COL[get(x, y)] || '#63c74d';
+    g2.fillStyle = key==='woods'?({F:'#204843',G:'#486653',p:'#8e805c',w:'#203f53','=':'#9d7655',M:'#5e7775',q:'#8ba395'}[get(x,y)]||'#35534a'):MINI_COL[get(x,y)]||'#63c74d';
     g2.fillRect(x, y, 1, 1);
   }
   for (const p of M.props) if (p.name === 'oak' || p.name === 'oak2' || p.name === 'pine' || p.name === 'willow') {
@@ -531,6 +617,7 @@ function buildWorld(key) {
   M.mini = mc;
   const w = M.objects.ward;
   M.ward = w ? { x0: w.x0 * TS, y0: w.y0 * TS, x1: (w.x1 + 1) * TS, y1: (w.y1 + 1) * TS } : null;
+  M.environment = buildEnvironment(M);
   return M;
 }
 const inWard = (x, y) => { const w = G.map.ward; return !!w && x > w.x0 && x < w.x1 && y > w.y0 && y < w.y1; };
@@ -542,6 +629,7 @@ function openGate(g) {
     if(x>=0&&y>=0&&x<M.tw&&y<M.th) M.solid[y*M.tw+x]=SOLID_CH.has(M.get(x,y))?1:0;
   }
   const gc = M.mini.getContext('2d'); gc.fillStyle = '#b86f50'; gc.fillRect(g.tx, g.ty, 1, 1);
+  markSolidDirty();
 }
 function solidAt(px, py) {
   const M = G.map, tx = Math.floor(px / TS), ty = Math.floor(py / TS);
@@ -560,13 +648,57 @@ function freeSpot(x, y) {
   }
   return { x, y };
 }
+// Which walkable tiles connect to which: every non-solid tile carries the id of its 4-connected region, rebuilt on
+// demand after solidity changes (a gate opens, the Ward seals). Spawning asks it whether a walker standing somewhere
+// could reach the hero at all, so nothing appears in a fenced pocket or on the far bank.
+function buildComps(M) {
+  const N = M.tw * M.th, comp = M.comp && M.comp.length === N ? M.comp : new Int32Array(N), stack = [];
+  comp.fill(-1);
+  let id = 0;
+  for (let i = 0; i < N; i++) {
+    if (M.solid[i] || comp[i] >= 0) continue;
+    comp[i] = id; stack.push(i);
+    while (stack.length) {
+      const j = stack.pop(), x = j % M.tw, y = (j / M.tw) | 0;
+      if (x > 0 && !M.solid[j - 1] && comp[j - 1] < 0) { comp[j - 1] = id; stack.push(j - 1); }
+      if (x < M.tw - 1 && !M.solid[j + 1] && comp[j + 1] < 0) { comp[j + 1] = id; stack.push(j + 1); }
+      if (y > 0 && !M.solid[j - M.tw] && comp[j - M.tw] < 0) { comp[j - M.tw] = id; stack.push(j - M.tw); }
+      if (y < M.th - 1 && !M.solid[j + M.tw] && comp[j + M.tw] < 0) { comp[j + M.tw] = id; stack.push(j + M.tw); }
+    }
+    id++;
+  }
+  M.comp = comp; M.compDirty = false;
+}
+function markSolidDirty() { if (G && G.map) G.map.compDirty = true; }
+function compAt(px, py) {   // region id of the tile under a point; -1 for solid or off the map
+  const M = G.map, tx = Math.floor(px / TS), ty = Math.floor(py / TS);
+  if (tx < 0 || ty < 0 || tx >= M.tw || ty >= M.th) return -1;
+  if (M.compDirty || !M.comp) buildComps(M);
+  return M.comp[ty * M.tw + tx];
+}
+function clearWalk(x0, y0, x1, y1) {   // can a straight walker get from a to b without meeting a solid tile? (sampled every 6 px)
+  const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.hypot(dx, dy) / 6);
+  for (let i = 1; i < n; i++) { const t = i / n; if (solidAt(x0 + dx * t, y0 + dy * t)) return false; }
+  return true;
+}
+function offScreen(x, y) {   // well outside anything the camera can show, so nothing the hero can see ever teleports
+  const p = G.player, M = G.map, cx = clamp(p.x - W / 2, 0, M.pw - W), cy = clamp(p.y - H / 2 + 6, 0, M.ph - H);
+  return x < cx - 24 || x > cx + W + 24 || y < cy - 80 || y > cy + H + 30;
+}
 
 // ------------------------------------------------------------ meta progression (village hub)
 // Acorns are the between-run currency. Progress is gated by regions charted (cleared at least once and carried home),
 // not by grinding: shrine levels open up one per region charted, heroes unlock through feats, and each hero's mastery
-// (regions cleared with that hero) unlocks their exclusive weapon and perks. Dying before the first clear of a run
-// keeps what you carried; dying after choosing to press on loses everything the run was worth.
-const SAVE_KEY = 'meadow_meta_v2';
+// (regions cleared with that hero) unlocks their exclusive weapon and perks. Completed objectives offer a return
+// home to bank rewards; the press-on option is disabled for now.
+// Three save files. Each file is one whole garden (META); the file select after the title picks which one is
+// played, `saveMeta` writes only that one. The single save of 1.0 / early 2.0 (`SAVE_KEY`) moves into file 1 once.
+const SAVE_KEY = 'meadow_meta_v2', SAVE_FILES = 3, fileKey = n => 'meadow_file_' + n, LAST_FILE_KEY = 'meadow_file_last';
+const store = {   // localStorage that never throws (private mode, no storage at all: play without persistence)
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* no storage */ } },
+  del: k => { try { localStorage.removeItem(k); } catch (e) { /* no storage */ } },
+};
 const STATS = {   // key = ui_stat anim (or `sheet` override); level n costs cost * n; `req` = regions charted before it can be bought
   might: { name: 'Might', desc: '+8% weapon damage', max: 5, cost: 18 },
   armor: { name: 'Armor', desc: '+1 heart at the start', max: 3, cost: 26 },
@@ -576,7 +708,7 @@ const STATS = {   // key = ui_stat anim (or `sheet` override); level n costs cos
   greed: { name: 'Greed', desc: '+15% acorns after a run', max: 5, cost: 16 },
   cooldown: { name: 'Cooldown', desc: '-5% weapon cooldown', max: 5, cost: 18 },
   area: { name: 'Area', desc: '+7% weapon size', max: 5, cost: 18 },
-  reroll: { name: 'Reroll', desc: '+1 level-up reroll per run', max: 3, cost: 22, req: 1, sheet: 'ui_stat2' },
+  reroll: { name: 'Reroll', desc: 'One free reroll per unlocked zone. Refills each run; shared by levels and chests.', max: 3, cost: 0, automatic: true, sheet: 'ui_stat2' },
   xp: { name: 'Wisdom', desc: '+7% experience', max: 5, cost: 14 },
   revive: { name: 'Revive', desc: 'Come back once per run', max: 1, cost: 90, req: 2 },
   growth: { name: 'Growth', desc: 'Start a run 1 level up', max: 2, cost: 35, req: 1 },
@@ -596,11 +728,11 @@ const HEROES = {
   violet: { name: 'Violet', sheet: 'hero_witch', portrait: 'violet', hp: 4, speed: 68, weapon: 'fireball', dmgMul: 1.2, magnet: 0, blurb: 'GLASS CANNON',
     traitName: 'SPELLFIRE', trait: '+20% DAMAGE',
     passive: 'hex', passiveName: 'HEX', passiveDesc: 'Kills have a 10% chance to explode', exclusive: 'ice_shard', perk: 'x1.35 DAMAGE', perk2: 'HEX CHANCE 18%',
-    unlock: { text: 'CLEAR THE MEADOW', test: () => regionClears('meadow') > 0 } },
+    unlock: { text: 'HELP VIOLET DEFEAT THE KING', test: () => !!META.story.violet || regionClears('meadow') > 0 } },
   fern: { name: 'Fern', sheet: 'hero_ranger', portrait: 'fern', hp: 4, speed: 86, weapon: 'boomerang', dmgMul: 1, amount: 1, magnet: 20, blurb: 'FAST. MAGNETIC',
     traitName: 'QUIVER', trait: '+1 PROJECTILE',
     passive: 'quickstep', passiveName: 'QUICKSTEP', passiveDesc: 'Getting hit makes her fast for 2s', exclusive: 'whip', perk: '+10 SPEED', perk2: 'QUICKSTEP LASTS 4S',
-    unlock: { text: 'CLEAR THE HAUNTED HOLLOW', test: () => regionClears('hollow') > 0 } },
+    unlock: { text: 'RESCUE FERN AND RETURN HOME', test: () => !!META.story.fern || regionClears('hollow') > 0 } },
 };
 const HERO_ORDER = ['pip', 'violet', 'fern'];
 for(const k of HERO_ORDER) HEROES[k].sheet='garden_'+k;
@@ -625,29 +757,91 @@ const UNLOCKS = [   // library: weapons for the shared pool. `req` = regions cha
   { key: 'axe', name: 'Battle Axe', desc: 'Permanently unlocks the Battle Axe', cost: 40, weapon: 'axe', vendor: 'smithy' },
   { key: 'bomb', name: 'Bob-Bomb', desc: 'Permanently unlocks Bombs', cost: 55, weapon: 'bomb', vendor: 'smithy' },
   { key: 'orb', name: 'Magic Orb', desc: 'Adds Orbs to the power pool', cost: 55, weapon: 'orb' },
-  { key: 'holy_book', name: 'Holy Book', desc: 'Adds the Book to the power pool', cost: 70, weapon: 'holy_book', req: 2 },
 ];
+// Stable formula IDs match weapon keys; later pages can grant the remaining formulas.
+const BOOK_FORMULAS = ['slash','fireball','boomerang','axe','bomb','orb','lightning','holy_book'];
+const codexOpen = () => !!META.story.bookHandedIn || META.book.legacy;
+const formulaKnown = k => !!EVOS[k] && (META.book.legacy || !!META.story.bookHandedIn && META.book.formulas.includes(k));
+function openCodex() {
+  if(!codexOpen())return;
+  HUB.menu={kind:'codex',t:{menu:'codex',who:'THE RECOVERED CODEX',title:'THE CODEX',line:'Some leaves are missing. Their stories lie beyond the Woods.'},sel:0,msg:null};
+  SFX.select();
+}
+function bookQuestItem() {
+  if(META.story.bookHandedIn)return null;
+  if(META.story.bookRecovered)return {key:'book',action:'book',name:'Return the lost book',desc:'The book is safe. Place it on Elwin\'s desk.',iconName:'holy_book'};
+  if(!META.story.bookLead && !regionClears('woods'))return null;
+  return {key:'book',action:'book',name:META.story.bookLead?'The book beneath the roots':'A book lost in the Woods',desc:'Find the Root Archive in the northwest Woods. Its three beacon flames guard a forgotten book. Bring it safely home.',iconName:'holy_book'};
+}
 function defaultMeta() {
   return { acorns: 0, stats: {}, unlocks: {}, boosts: {}, hero: 'pip', start: 'meadow', runs: 0, deaths: 0, earned: 0, kills: 0, lost: 0, deepest: 0,
-    best: { time: 0, kills: 0, level: 0 }, feats: { survive: 0 }, regions: {}, heroClears: {}, bestiary: {}, camps: {} };
+    best: { time: 0, kills: 0, level: 0 }, feats: { survive: 0 }, regions: {}, heroClears: {}, bestiary: {}, camps: {}, waypoints: {}, waypointTutorialSeen: false, story: {}, book: {version:1,legacy:false,formulas:[],pages:[]} };
 }
-function loadMeta() {
+function parseMeta(raw) {   // a stored file (or nothing) -> a complete META shape; unknown or mistyped keys fall back to defaults
   const d = defaultMeta(); let m = null;
-  try { m = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { m = null; }
+  try { m = JSON.parse(raw); } catch (e) { m = null; }
   if (m && typeof m === 'object') {
     if (m.stages && !m.regions) m.regions = m.stages;   // 1.0 saves called regions "stages"
     if (m.stage && !m.start) m.start = m.stage;
     for (const k in d) if (m[k] != null && typeof m[k] === typeof d[k]) d[k] = m[k];
   }
+  // Versionless saves retain the evolutions they could already use, without completing the quest.
+  const oldBook=m && typeof m==='object' && !Array.isArray(m) && !Object.hasOwn(m,'book');
+  const book=m?.book;
+  d.book={version:1,legacy:!!oldBook || book?.legacy===true,
+    formulas:Array.isArray(book?.formulas)?[...new Set(book.formulas.filter(k=>Object.hasOwn(EVOS,k)))]:[],
+    pages:Array.isArray(book?.pages)?[...new Set(book.pages.filter(k=>typeof k==='string'))]:[]};
+  if(d.story.bookHandedIn){d.unlocks.holy_book=true;d.book.formulas=[...new Set([...d.book.formulas,...BOOK_FORMULAS])];}
+  // Established gardens keep their existing shop access when upgrading.
+  if (m && !m.story && (d.runs > 0 || Object.keys(d.boosts).length || Object.keys(d.regions).length)) d.story.morrel = true;
   if (!HEROES[d.hero]) d.hero = 'pip';
+  d.waypoints=Object.fromEntries(REGION_ORDER.filter(k=>d.waypoints?.[k]===true).map(k=>[k,true]));
   if (!REGION_DEFS[d.start] || REGION_DEFS[d.start].future) d.start = 'meadow';
   return d;
 }
-function saveMeta() { if(DBG && new URLSearchParams(location.search).has('review')) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(META)); } catch (e) { /* no storage: play without persistence */ } }
-const META = loadMeta();
+function migrateSaves() {   // the old single save becomes file 1 (unless file 1 already exists), then it is gone
+  const legacy = store.get(SAVE_KEY);
+  if (legacy == null) return;
+  if (store.get(fileKey(1)) == null) { store.set(fileKey(1), legacy); store.set(LAST_FILE_KEY, '1'); }
+  store.del(SAVE_KEY);
+}
+const fileUsed = n => store.get(fileKey(n)) != null;
+function fileSummary(n) {   // what the file select shows for file n; null when the file is empty
+  const raw = store.get(fileKey(n)); if (raw == null) return null;
+  const m = parseMeta(raw), h = HEROES[m.hero];
+  return { hero: h.name, sheet: h.sheet, acorns: m.acorns, runs: m.runs, kills: m.kills, best: m.best.time,
+    charted: REGION_ORDER.filter(k => m.regions[k] && m.regions[k].clears > 0).length };
+}
+function lastFile() { const n = +store.get(LAST_FILE_KEY); return n >= 1 && n <= SAVE_FILES ? n : 0; }
+let FILE = 0;   // the file being played; 0 = none chosen yet (title screen, debug harness)
+const META = defaultMeta();   // one object for the whole game; useFile swaps its contents
+function useFile(n) {   // play file n: load it into META (an empty file starts from defaults) and write it once so it shows as used
+  const d = parseMeta(store.get(fileKey(n)));
+  for (const k of Object.keys(META)) delete META[k];
+  Object.assign(META, d);
+  FILE = n; store.set(LAST_FILE_KEY, String(n)); saveMeta();
+}
+function deleteFile(n) {
+  store.del(fileKey(n));
+  if (FILE === n) { FILE = 0; for (const k of Object.keys(META)) delete META[k]; Object.assign(META, defaultMeta()); }
+}
+function saveMeta() { if (!FILE) return; if (DBG && new URLSearchParams(location.search).has('review')) return; store.set(fileKey(FILE), JSON.stringify(META)); }
+migrateSaves();
 const statLv = k => META.stats[k] || 0;
 const regionClears = k => (META.regions[k] && META.regions[k].clears) || 0;
 const clearedRegions = () => REGION_ORDER.filter(k => regionClears(k) > 0).length;
+// Discovering a waypoint unlocks its zone permanently. Recognize older saves and the Woods quest route too.
+function rerollLimit() {
+  const zones = REGION_ORDER.filter(k => !REGION_DEFS[k].future && (k === 'meadow' || META.waypoints[k] === true || regionClears(k) > 0 ||
+    k === 'woods' && (woodsRouteOpen() || !!META.camps.lanternrest))).length;
+  const legacy = Number(META.stats.reroll);
+  return Math.min(STATS.reroll.max, Math.max(zones, Number.isFinite(legacy) ? Math.floor(legacy) : 0));
+}
+function syncRerolls() {
+  const limit = rerollLimit();
+  G.rerolls += Math.max(0, limit - G.rerollCapacity);
+  G.rerollCapacity = limit;
+}
 const statCap = k => (STATS[k].req || 0) > clearedRegions() ? 0 : Math.min(STATS[k].max, 1 + clearedRegions());
 const masteryRank = h => Object.keys(META.heroClears[h] || {}).length;
 const maxWeapons = () => BASE_WEAPON_SLOTS + statLv('arsenal');
@@ -667,11 +861,14 @@ function weaponOpen(k, hero) {   // can this weapon show up in this hero's level
 // ------------------------------------------------------------ run state
 // One sortie out of the Outer Ward. The Ward is inside the world and safe: nothing spawns there,
 // the keepers' menus are open, and the quest clock does not run. Walking out of the town gate
-// begins the run (that is when one-run boosts are spent). Killing the boss at Kingshill offers the
-// choice: go home and bank everything, or press on with the whole run at stake.
-let screen = 'title';   // title | run
+// begins the run (that is when one-run boosts are spent). Killing the boss at Kingshill offers
+// a return home to bank everything before the next expedition.
+let screen = 'title';   // title | files | run
 let G = null;
 function newGame(spawnKey) {
+  if(regionClears('woods')>0&&!META.camps.lanternrest){META.camps.lanternrest=1;saveMeta();}
+  // Older saves may already have Violet selected, with no NPC duplicate to visit.
+  if(META.hero==='violet'&&heroOpen('violet')&&!META.story.woodsLead){META.story.woodsLead=true;saveMeta();}
   const hd = HEROES[META.hero] || HEROES.pip, hk = HEROES[META.hero] ? META.hero : 'pip', rank = masteryRank(hk);
   const hp = hd.hp + statLv('armor') * 2 + (hk === 'pip' && rank >= 2 ? 2 : 0);
   G = {
@@ -679,7 +876,7 @@ function newGame(spawnKey) {
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
     reg: {}, cleared: [], risk: false, begun: false, night: false, questT: 0, bossesUp: false,
     choice: null, choiceAt: 0, questShow: 0, nearHome: false, nearGate: null, sealedNear: null,
-    ended: false, lost: null, rerolls: statLv('reroll'), res: {}, holyKills: 0, vaultRoll: false,
+    ended: false, lost: null, rerolls: rerollLimit(), rerollCapacity: rerollLimit(), res: {}, holyKills: 0, vaultRoll: false,
     player: { x: 0, y: 0, hp, maxHp: hp, speed: (hd.speed + (hk === 'fern' && rank >= 2 ? 10 : 0)) * (1 + statLv('haste') * 0.05),
       flip: false, anim: 'idle', at: 0, inv: 0, face: { x: 1, y: 0 },
       magnet: 30 + hd.magnet + statLv('magnet') * 8, xpMul: 1 + statLv('xp') * 0.07, guard: 0, haste: 0 },
@@ -687,18 +884,23 @@ function newGame(spawnKey) {
       area: (1 + statLv('area') * 0.07) * (hd.area || 1), amount: statLv('amount') + (hd.amount || 0), kb: hd.kb || 1,
       luck: statLv('luck') * 0.005, greed: 1 + statLv('greed') * 0.15, revives: statLv('revive'),
       guardCd: hk === 'pip' ? (rank >= 4 ? 14 : 20) : 0, quickstep: hk === 'fern' ? (rank >= 4 ? 4 : 2) : 0, hex: hk === 'violet' ? (rank >= 4 ? 0.18 : 0.10) : 0 },
-    pendingLevels: 0, boosts: [], earned: 0, bonus: 0, notes: [],
+    carriedBook: false, pendingLevels: 0, boosts: [], earned: 0, bonus: 0, notes: [],
     enemies: [], projectiles: [], pickups: [], fx: [], texts: [], weapons: {}, passives: {},
     cds: {}, spawnT: 1.5, choices: null, sel: 0, banner: null, shake: 0, orbitA: 0, nextId: 1,
     starPos: null, bookPos: null, freeze: 0, bolts: [],
   };
-  G.map = buildWorld('meadow');
-  for (const k of REGION_ORDER) G.reg[k] = { state: 'sleep', T: REGION_DEFS[k].limit, night: false, entered: true, enterT: 0, bossesLeft: 0, beacons: 0, clearT: 0 };
+  G.map = buildWorld('meadow'); G.maps={meadow:G.map};
+  for (const k of REGION_ORDER) G.reg[k] = { state: 'sleep', T: REGION_DEFS[k].limit, night: false, entered: k==='meadow', enterT: 0, bossesLeft: 0, beacons: 0, clearT: 0 };
+  if(['woodsTrail','lanternrest'].includes(G.spawnKey)) {
+    G.regionKey='woods';G.map=G.maps.woods=buildWorld('woods');G.reg.woods.entered=true;
+  }
   const sp = spawnPoint(G.spawnKey);
   G.player.x = sp.x; G.player.y = sp.y;
+  openStoryRoutes();
   G.weapons[hd.weapon] = rank >= 3 ? 2 : 1;
   for (const p of G.map.props) if (p.name === 'chest' || p.name === 'vault') p.taken = false;
   recomputeRes();
+  unlockWaypoint(G.regionKey);
 }
 // where a sortie can start. The Ward is always open; a camp opens the moment it is lit, and stays
 // open even if that run is lost; a waystone opens once its region has been cleared and carried home.
@@ -706,10 +908,13 @@ function spawnPoints() {
   const M = G ? G.map : null, out = [{ key: 'ward', name: 'THE MAPLE GARDEN', desc: 'Safe ground. Full quest clock.', open: true }];
   out.push({ key: 'camp', name: 'THE FORD CAMP', desc: 'East, by the river. Straight into the field.', open: !!META.camps.ford });
   out.push({ key: 'stone', name: 'KINGSHILL WAYSTONE', desc: 'The stones themselves. The boss wakes at once.', open: regionClears('meadow') > 0 });
+  out.push({key:'woodsTrail',name:'THE FALLEN OAK TRAIL',desc:'Violet\'s route to the Woods. Find Lanternrest to the west.',open:heroOpen('violet')&&!!META.story.woodsLead});
+  out.push({key:'lanternrest',name:'LANTERNREST WAYSTONE',desc:'Begin in the Woods. Seek the Hollow Oak or hunt for treasure.',open:!!META.camps.lanternrest});
   return out;
 }
 function spawnPoint(key) {
   const M = G.map, o = M.objects;
+  if (key === 'lanternrest' && M.camp) return {x:M.camp.x,y:M.camp.y+TS*2};
   if (key === 'camp' && M.camp) return { x: M.camp.x, y: M.camp.y + TS };
   if (key === 'stone' && M.stone) return { x: M.stone.x, y: M.stone.y + TS * 3 };
   const s = o.home || o.start || { x: 88, y: 31 };
@@ -733,20 +938,10 @@ function beginRun() {
   G.boosts = used;
   G.pendingLevels = statLv('growth');
   G.questShow = 6;
-  sealWard();
   META.runs++;
-  banner(REGION_DEFS[G.regionKey].quest.toUpperCase(), '#fee761');
+  banner(worldObjective(), '#fee761');
   if (used.length) saveMeta();
   recomputeRes();
-}
-// The town gate drops its portcullis when a run begins, so the Ward cannot be used as a bolt-hole.
-// The only ways home after that are a cleared waystone or giving up from the pause screen.
-function sealWard() {
-  const M = G.map, w = M.objects.ward;
-  if (!w) return;
-  for (let x = w.x0; x <= w.x1; x++) M.solid[w.y1 * M.tw + x] = 1;
-  for (const q of M.props) if (q.name === 'town_gate') q.d = Object.assign({}, q.d, { a: 'shut' });
-  banner('THE GATE SHUTS BEHIND YOU', '#8b9bb4');
 }
 const curReg = () => G.reg[G.regionKey];
 const clearedThisRun = k => G.reg[k].state === 'cleared';
@@ -761,6 +956,21 @@ function endRun(home) {
   if (G.ended) return; G.ended = true;
   if (!G.begun) return;                    // never left the Ward: nothing happened
   const before = HERO_ORDER.filter(heroOpen), stake = runStake(), clearedBefore = clearedRegions();
+  if(home && G.carriedBook && !META.story.bookRecovered && !META.story.bookHandedIn) {
+    META.story.bookRecovered=true;
+    G.notes.push('THE LOST BOOK IS SAFE. BRING IT TO ELWIN IN TOWN.');
+  }
+  if(home) for(const [id,errand] of Object.entries(G.maps.woods?.errands||{})) {
+    if(errand.done&&!META.story['woods_'+id]){META.story['woods_'+id]=true;G.notes.push(id==='tools'?'ROWAN\'S TOOLKIT RESTORED.':'MIRROR SPRING REMEMBERS YOUR LIGHT.');}
+  }
+  if(home && G.maps.woods?.lodgeState==='rescued' && !META.story.fern) {
+    META.story.fern=true;
+    G.notes.push('FERN JOINS THE TOWN SQUARE. THE RANGER JOURNAL IS SAFE.');
+  }
+  if(home && G.maps.woods?.campState==='restored' && !META.camps.lanternrest) {
+    META.camps.lanternrest=1;
+    G.notes.push('LANTERNREST SECURED. START THERE FROM THE TOWN GATE.');
+  }
   META.kills += G.kills;
   const b = META.best; b.time = Math.max(b.time, Math.floor(G.time)); b.kills = Math.max(b.kills, G.kills); b.level = Math.max(b.level, G.level);
   META.feats.survive = Math.max(META.feats.survive, Math.floor(G.time));
@@ -783,13 +993,67 @@ function endRun(home) {
 }
 function gameOver() { G.state = 'over'; endRun(false); }
 function goHome() { G.state = 'clear'; G.clearT = 0; G.choice = null; endRun(true); SFX.clear(); }
-function pressOn() {
-  G.risk = true; G.choice = null; G.state = 'play';
-  for (const g of G.map.gates) if (!g.open) openGate(g);
-  banner('THE GATES OPEN. NO WAY HOME BUT A WAYSTONE.', '#e43b44'); SFX.night(); G.shake = 0.3;
+function woodsRouteOpen() { return !!META.story.morrel && heroOpen('violet') && !!META.story.woodsLead; }
+function openStoryRoutes() {
+  syncRerolls();
+  for (const g of G.map.gates) if (REGION_DEFS[g.to] && !REGION_DEFS[g.to].future && window.__REGIONS[g.to] && !g.open) openGate(g);
 }
-function openChoice(atStone) { G.state = 'choice'; G.choice = { sel: 0, confirm: false, atStone: !!atStone }; SFX.select(); }
-function startRun(spawnKey) { newGame(spawnKey); screen = 'run'; if (spawnKey && spawnKey !== 'ward') beginRun(); SFX.levelup(); }
+const REGION_ENTITY_LISTS=['enemies','projectiles','pickups','fx','texts','bolts'];
+function unlockWaypoint(key) {
+  if(!REGION_ORDER.includes(key))return;
+  if(!META.waypointTutorialSeen)G.waypointTutorial=true;
+  if(META.waypoints[key])return;
+  META.waypoints[key]=true;
+  syncRerolls();
+  G.waypointTutorial=!META.waypointTutorialSeen;
+  saveMeta();banner('WAYPOINT UNLOCKED / '+REGION_DEFS[key].name+' / M: WORLD MAP','#2ce8f5');
+}
+function dismissWaypointTutorial() { G.waypointTutorial=false;META.waypointTutorialSeen=true;saveMeta(); }
+function waypointPosition(key) {
+  const o=G.map.objects;
+  const p=key==='meadow'?{x:88,y:48}:o.start;
+  return {x:p.x*TS+8,y:p.y*TS+8};
+}
+function enterRegion(key,arrival) {
+  const old=G.regionKey;
+  curReg().leftAt=G.time;
+  G.map.entities=Object.fromEntries(REGION_ENTITY_LISTS.map(k=>[k,G[k]]));
+  G.map.runtime={spawnT:G.spawnT,choiceAt:G.choiceAt,freeze:G.freeze};
+  G.map=G.maps[key]||(G.maps[key]=buildWorld(key));G.regionKey=key;
+  for(const k of REGION_ENTITY_LISTS)G[k]=G.map.entities?.[k]||[];
+  Object.assign(G,{spawnT:2,choiceAt:0,freeze:0},G.map.runtime||{});
+  openStoryRoutes();
+  const pos=arrival?arrival(G.map,old):waypointPosition(key);
+  G.player.x=pos.x;G.player.y=pos.y;G.player.inv=Math.max(G.player.inv,2);
+  G.starPos=G.bookPos=null;G.nearGate=null;G.nearHome=false;G.questShow=6;HUB.near=null;HUB.menu=null;
+  G.gateCooldown=1;G.state='play';touch=null;
+  const r=curReg();
+  if(!r.entered){r.entered=true;r.enterT=G.time;}
+  else if(r.leftAt!=null){
+    const away=G.time-r.leftAt;r.enterT+=away;
+    if(G.choiceAt)G.choiceAt+=away;
+  }
+  G.night=r.night;G.questT=r.T;G.bossesUp=r.state!=='sleep';
+  banner(REGION_DEFS[key].name,'#83cec5');markSolidDirty();unlockWaypoint(key);
+}
+function canFastTravel(key) {
+  return !!G && !G.ended && !G.bossIntro && inWard(G.player.x,G.player.y) && META.waypoints[key]===true && REGION_ORDER.includes(key) && !!window.__REGIONS[key];
+}
+function fastTravel(key) {
+  if(!canFastTravel(key))return false;
+  if(!G.begun)beginRun();
+  enterRegion(key);SFX.levelup();return true;
+}
+function travelGate(g){
+  if(!g||!g.open||G.bossIntro)return false;
+  const def=REGION_DEFS[g.to];if(!def||def.future||!window.__REGIONS[g.to])return false;
+  enterRegion(g.to,(M,from)=>{
+    const back=M.gates.find(q=>q.to===from);
+    return back?{x:back.x+(back.tx<M.tw/2?40:-40),y:back.y}:waypointPosition(g.to);
+  });return true;
+}
+function openChoice(atStone) { G.state = 'choice'; G.choice = { sel: 0, atStone: !!atStone }; SFX.select(); }
+function startRun(spawnKey) { if(spawnKey && !spawnPoints().some(p=>p.key===spawnKey&&p.open)) spawnKey='ward'; newGame(spawnKey); screen = 'run'; if (spawnKey && spawnKey !== 'ward') beginRun(); SFX.levelup(); }
 // back to the Outer Ward: a fresh sortie, standing in town, menus open
 function returnToWard() {
   touch = null; HUB.menu = null; HUB.near = null;
@@ -799,6 +1063,13 @@ function returnToWard() {
 // ------------------------------------------------------------ input
 const keys = {};
 let touch = null;
+let manualSwordAim = false, aimPointer = null, aimCamera = { x: 0, y: 0 };
+try { manualSwordAim = localStorage.getItem('meadow-manual-sword-aim') === 'true'; } catch (_) {}
+function toggleSwordAim() {
+  manualSwordAim = !manualSwordAim; touch = null;
+  try { localStorage.setItem('meadow-manual-sword-aim', String(manualSwordAim)); } catch (_) {}
+}
+function readAimPointer(e) { if (e.pointerType !== 'touch') aimPointer = canvasPos(e); }
 addEventListener('keydown', e => {
   if(HUB.menu && ['Enter','Escape','Backspace'].includes(e.key))e.preventDefault();
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault();
@@ -810,22 +1081,37 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 function canvasPos(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
 canvas.addEventListener('pointerdown', e => {
   audioInit(); canvas.focus(); const p = canvasPos(e);
+  readAimPointer(e);
   if (screen === 'title') { onPress('Enter'); return; }
+  if (screen === 'files') { menuClick(p); return; }
+  if(G.waypointTutorial&&G.state==='play'){dismissWaypointTutorial();openWorldMap();return;}
   if (HUB.menu) { menuClick(p); return; }
+  if (G.state === 'map') { atlasClick(p); return; }
   if (G.state === 'levelup') { const i = choiceAt(p); if (i >= 0) { G.sel = i; onPress('Enter'); } else if (inRect(p, rerollRect())) reroll(); return; }
   if (G.state === 'choice') { const i = choiceBtnAt(p); if (i >= 0) { G.choice.sel = i; onPress('Enter'); } return; }
+  if (G.state === 'pause' && p.y >= H / 2 + 52 && p.y <= H / 2 + 80) { toggleSwordAim(); return; }
   if (G.state === 'play' && p.x > W - 30 && p.y < 30) { onPress('m'); return; }
-  if (G.state === 'play' && (G.nearHome || HUB.near) && p.y > H - 40) { onPress('Enter'); return; }
+  if (G.state === 'play' && (G.nearHome || HUB.near || G.nearGate) && p.y > H - 40) { onPress('Enter'); return; }
   if (G.state !== 'play') { onPress('Enter'); return; }
+  if (manualSwordAim && e.pointerType !== 'touch') return;
   touch = { ox: p.x, oy: p.y, x: p.x, y: p.y, id: e.pointerId, t: 0 }; canvas.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener('pointermove', e => { if (touch && e.pointerId === touch.id) { const p = canvasPos(e); touch.x = p.x; touch.y = p.y; } });
+canvas.addEventListener('pointermove', e => { readAimPointer(e); if (touch && e.pointerId === touch.id) { const p = canvasPos(e); touch.x = p.x; touch.y = p.y; } });
+canvas.addEventListener('pointerleave', () => { aimPointer = null; });
 const endTouch = e => { if (!touch || e.pointerId !== touch.id) return; touch = null; };
 canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
 const inRect = (p, r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
 
 function onPress(k) {
-  if (screen === 'title') { if (k === 'Enter' || k === ' ') { SFX.select(); returnToWard(); } return; }
+  if(screen==='run'&&G?.waypointTutorial&&G.state==='play') {
+    if(['m','tab','enter','escape',' '].includes(k.toLowerCase())){
+      dismissWaypointTutorial();
+      if(k.toLowerCase()==='m'||k==='Tab')openWorldMap();
+    }
+    return;
+  }
+  if (screen === 'title') { if (k === 'Enter' || k === ' ') { SFX.select(); openFiles(); } return; }
+  if (screen === 'files') { filesPress(k); return; }
   if (HUB.menu) { hubPress(k); return; }
   if (G.state === 'over' || G.state === 'clear') { if ((k === 'Enter' || k === ' ') && (G.state === 'clear' ? G.clearT > 1 : true)) { SFX.select(); returnToWard(); } return; }
   if (G.state === 'levelup') {
@@ -837,37 +1123,35 @@ function onPress(k) {
     return;
   }
   if (G.state === 'choice') {
-    const c = G.choice;
-    if (k === 'ArrowLeft' || k === 'a' || k === 'A' || k === 'ArrowRight' || k === 'd' || k === 'D') { c.sel = 1 - c.sel; SFX.select(); }
-    else if (k === 'Enter' || k === ' ') {
-      if (!c.confirm) { if (c.sel === 0) goHome(); else { c.confirm = true; c.sel = 0; SFX.hit(); } }
-      else { if (c.sel === 0) goHome(); else pressOn(); }
-    } else if (k === 'Escape' || k === 'Backspace') {
-      if (c.confirm) { c.confirm = false; c.sel = 1; SFX.select(); }
-      else if (c.atStone) { G.state = 'play'; G.choice = null; SFX.select(); }
-    }
+    if (k === 'Enter' || k === ' ') goHome();
     return;
   }
+  if (G.state === 'map' && atlasPress(k)) return;
   const lk = k.toLowerCase();
-  if (lk === 'm' || k === 'Tab') { if (G.state === 'play') { G.state = 'map'; SFX.select(); } else if (G.state === 'map') G.state = 'play'; return; }
+  if (lk === 'c' && G.state === 'play' && !G.bossIntro) { openCodex(); return; }
+  if (lk === 'v' && (G.state === 'play' || G.state === 'pause')) { toggleSwordAim(); return; }
+  if (lk === 'm' || k === 'Tab') { if (G.state === 'play'||G.state==='pause') { openWorldMap(); SFX.select(); } else if (G.state === 'map') G.state = 'play'; return; }
   if ((lk === 'e' || k === 'Enter' || k === ' ') && G.state === 'play') {
+    if (G.bossIntro) return;
     if (HUB.near) { openKeeper(HUB.near); return; }
     if (G.nearHome) { openChoice(true); return; }
+    if (G.nearGate && travelGate(G.nearGate)) return;
   }
   if (lk === 'p' || k === 'Escape') { if (G.state === 'play') G.state = 'pause'; else if (G.state === 'pause' || G.state === 'map') G.state = 'play'; }
   else if ((G.state === 'pause' || G.state === 'map') && (k === 'Enter' || k === ' ')) G.state = 'play';
   else if (G.state === 'pause' && lk === 'q') { endRun(false); SFX.select(); returnToWard(); }
+  else if (G.state === 'pause' && lk === 't') { endRun(false); SFX.select(); toTitle(); }
   else if (DBG && lk === 'f') G.fast = !G.fast;
   else if (DBG && lk === 'b') G.bot = G.bot ? null : { goAt: 200 };
 }
 function choiceAt(p) { for (let i = 0; i < 3; i++) if (inRect(p, choiceRect(i))) return i; return -1; }
 function choiceRect(i) { return { x: 30, y: 53 + i * 58, w: 420, h: 54 }; }
 function rerollRect() { return { x: 155, y: 234, w: 170, h: 19 }; }
-function choiceBtnRect(i) { return { x: W / 2 - 200 + i * 210, y: 168, w: 190, h: 40 }; }
-function choiceBtnAt(p) { for (let i = 0; i < 2; i++) if (inRect(p, choiceBtnRect(i))) return i; return -1; }
+function choiceBtnRect() { return { x: W / 2 - 95, y: 168, w: 190, h: 40 }; }
+function choiceBtnAt(p) { return inRect(p, choiceBtnRect()) ? 0 : -1; }
 
 // ------------------------------------------------------------ level-up choices
-function evoReady(k) { return G.weapons[k] === 5 && EVOS[k] && (G.passives[EVOS[k].with] || 0) > 0; }
+function evoReady(k) { return formulaKnown(k) && G.weapons[k] === 5 && EVOS[k] && (G.passives[EVOS[k].with] || 0) > 0; }
 function rollChoices(vault) {
   const opts = [], owned = Object.keys(G.weapons), ownedP = Object.keys(G.passives), out = [];
   for (const k in G.weapons) if (evoReady(k) && !out.length) out.push({ type: 'evo', key: k, lv: 5 });
@@ -895,6 +1179,7 @@ function rollChoices(vault) {
 function applyChoice() {
   const c = G.choices[G.sel]; if (!c) return;
   const p = G.player;
+  if(c.type==='evo'&&!evoReady(c.key)){G.choices=rollChoices(G.vaultRoll);G.sel=0;return;}
   if (c.type === 'evo') { G.weapons[c.key] = 6; banner(`${EVOS[c.key].name.toUpperCase()}!`, '#f77622'); G.shake = 0.3; SFX.clear(); }
   else if (c.type === 'weapon') G.weapons[c.key] = (G.weapons[c.key] || 0) + 1;
   else {
@@ -926,57 +1211,156 @@ function openChest(vault) { G.vaultRoll = !!vault; G.choices = rollChoices(!!vau
 // ------------------------------------------------------------ spawning
 function spawnEnemy(type, x, y) {
   const d = ETYPES[type], mins = G.time / 60, S = REGION_DEFS[G.regionKey], night = curReg().night;
-  const e = { id: G.nextId++, type, x, y, hp: Math.ceil(d.hp * (1 + Math.min(mins, 14) * 0.4) * S.hpMul * (night ? 1.5 : 1)), maxHp: 0,
+  if (!d.fly && !d.boss && solidAt(x, y + 3)) ({ x, y } = freeSpot(x, y));   // a walker never starts inside a tree (the King's spores fly out of him wherever he stands)
+  const e = { id: G.nextId++, type, x, y, near: 1e9, noGain: 0, blockAgo: 99, detour: 0, blocked: false, hp: Math.ceil(d.hp * (1 + Math.min(mins, 14) * 0.4) * S.hpMul * (night ? 1.5 : 1)), maxHp: 0,
     speed: d.speed * (1 + Math.min(0.5, mins * 0.06)) * (night ? 1.2 : 1), dmg: d.dmg + (mins > 5 ? 1 : 0) + (night ? 1 : 0), r: d.r,
     region: G.regionKey, at: rnd(0, 1000), flash: 0, kx: 0, ky: 0, flip: false, wob: rnd(0, 6.28), charge: 0, vx: 0, vy: 0,
     hits: {}, slow: 0, burn: 0, burnT: 0, burnDmg: 0, cd1: rnd(2, 5), cd2: rnd(6, 10), tele: 0, side: Math.random() < 0.5 ? 1 : -1 };
   e.maxHp = e.hp; G.enemies.push(e); return e;
 }
-function spawnAround(type) {
-  const p = G.player, side = Math.random(), m = 24;
-  let x, y;
-  if (side < 0.25) { x = p.x + rnd(-W / 2, W / 2); y = p.y - H / 2 - m; }
-  else if (side < 0.5) { x = p.x + rnd(-W / 2, W / 2); y = p.y + H / 2 + m; }
-  else if (side < 0.75) { x = p.x - W / 2 - m; y = p.y + rnd(-H / 2, H / 2); }
-  else { x = p.x + W / 2 + m; y = p.y + rnd(-H / 2, H / 2); }
-  let f = freeSpot(x, y);
-  if (inWard(f.x, f.y)) f = freeSpot(2 * p.x - f.x, 2 * p.y - f.y);      // never inside the Ward
-  if (dist(f, p) < 120) { f.x = p.x + (f.x - p.x) * 3; f.y = p.y + (f.y - p.y) * 3; Object.assign(f, freeSpot(f.x, f.y)); }
-  return spawnEnemy(type, f.x, f.y);
+// Where a beast appears: just off-screen, never in the Ward, and for walkers on ground they can actually come at the
+// hero from: the same walkable region, with a straight approach that meets no tree when one can be found in twelve
+// tries (otherwise the first reachable spot). `prefer` is a first candidate to try before random sides (relocation).
+function spawnSpot(fly, prefer) {
+  const p = G.player, pc = compAt(p.x, p.y + 4), m = 24;
+  let best = null, last = null;
+  for (let t = 0; t < 12; t++) {
+    let x, y;
+    if (prefer && t === 0) { x = prefer.x; y = prefer.y; }
+    else {
+      const side = Math.random();
+      if (side < 0.25) { x = p.x + rnd(-W / 2, W / 2); y = p.y - H / 2 - m; }
+      else if (side < 0.5) { x = p.x + rnd(-W / 2, W / 2); y = p.y + H / 2 + m; }
+      else if (side < 0.75) { x = p.x - W / 2 - m; y = p.y + rnd(-H / 2, H / 2); }
+      else { x = p.x + W / 2 + m; y = p.y + rnd(-H / 2, H / 2); }
+    }
+    let f = freeSpot(x, y);
+    if (inWard(f.x, f.y)) f = freeSpot(2 * p.x - f.x, 2 * p.y - f.y);      // never inside the Ward
+    if (dist(f, p) < 120) { f.x = p.x + (f.x - p.x) * 3; f.y = p.y + (f.y - p.y) * 3; Object.assign(f, freeSpot(f.x, f.y)); }
+    last = f;
+    if (inWard(f.x, f.y)) continue;
+    if (fly) return f;
+    if (pc >= 0 && compAt(f.x, f.y + 3) !== pc) continue;      // a pocket or far bank the hero cannot be reached from
+    if (clearWalk(f.x, f.y + 3, p.x, p.y + 3)) return f;       // a clear run at the hero
+    if (!best) best = f;                                        // reachable, but it will have to work its way round something
+  }
+  return best || last;
+}
+function spawnAround(type) { const f = spawnSpot(!!ETYPES[type].fly); return spawnEnemy(type, f.x, f.y); }
+// A beast that has fallen far behind or is stuck out of sight comes back into the fight just off-screen: on its own
+// side of the hero when that side is reachable, otherwise wherever spawnSpot finds room.
+function relocate(e) {
+  const p = G.player, dx = e.x - p.x, dy = e.y - p.y, k = Math.min((W / 2 + 24) / (Math.abs(dx) || 1e-9), (H / 2 + 24) / (Math.abs(dy) || 1e-9));
+  const f = spawnSpot(!!ETYPES[e.type].fly, k < 1e6 ? { x: p.x + dx * k, y: p.y + dy * k } : null);
+  e.x = f.x; e.y = f.y; e.detour = 0; e.near = dist(f, p); e.noGain = 0; e.blockAgo = 99; e.blocked = false;
 }
 function spawnBoss(type, x, y, enraged) {
   const f = freeSpot(x, y), b = spawnEnemy(type, f.x, f.y), S = REGION_DEFS[G.regionKey], m = Math.min(G.time / 60, 20);
   b.hp = b.maxHp = Math.ceil(ETYPES[type].hp * S.hpMul * (S.bossMul || 1) * (1 + m * 0.06) * (enraged ? 1.4 : 1));
   if (enraged) { b.speed *= 1.3; b.dmg += 1; b.enraged = true; }
   b.boss = true; curReg().bossesLeft++; curReg().state = 'awake';
+  b.entering = true;
+  if (!G.bossIntro) G.bossIntro = { queue: [], t: 0, impact: false };
+  G.bossIntro.queue.push(b);
+  HUB.near = null;
   return b;
 }
+const BOSS_ENTRANCES = {
+  king_shroomp: { color: '#fee761', line: 'THE SPORE CROWN STIRS', move: 'stomp' },
+  ww_hollow_oak_boss: { color: '#63c74d', line: 'THE ROOTS REMEMBER', move: 'roots' },
+  grand_spook: { color: '#b55088', line: 'A CHILL BETWEEN WORLDS', move: 'ghost' },
+  bone_knight: { color: '#c0cbdc', line: 'THE LAST OATH IS DRAWN', move: 'salute' }
+};
+function updateBossIntro(dt) {
+  const intro = G.bossIntro;
+  intro.t += dt;
+  if (!intro.impact && intro.t >= 1.65) {
+    intro.impact = true; SFX.boss();
+  }
+  if (intro.t < 3.8) return;
+  intro.queue.shift().entering = false;
+  if (intro.queue.length) { intro.t = 0; intro.impact = false; return; }
+  G.bossIntro = null;
+  G.shake = 0;
+  G.player.inv = Math.max(G.player.inv, 1);
+  banner('FIGHT!', '#e43b44');
+}
+function drawBossEntrance(b, t) {
+  const def = BOSS_ENTRANCES[b.type] || { color: '#e43b44', move: 'stomp' };
+  const reduced = motionPreference?.matches;
+  const rise = clamp((t - .65) / 1, 0, 1), burst = clamp((t - 1.65) / .8, 0, 1);
+  const x = Math.round(b.x), y = Math.round(b.y);
+  ctx.save();
+  ctx.fillStyle = def.color;
+  // Pixel rings gather under the crown, then spread out on its signature beat.
+  for (let i = 0; i < 28; i++) {
+    const a = i * Math.PI * 2 / 28 + (reduced ? 0 : t * .35);
+    const r = t < 1.65 ? 34 - rise * 14 : 20 + burst * 48;
+    ctx.globalAlpha = t < 1.65 ? .65 : (1 - burst) * .8;
+    ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + 12 + Math.sin(a) * r * .4), 2, 2);
+  }
+  ctx.globalAlpha = 1;
+  if (def.move === 'stomp' && burst > 0 && burst < 1) {
+    ctx.globalAlpha = 1 - burst;
+    for (let i = 0; i < 18; i++) {
+      const a = i * Math.PI * 2 / 18;
+      const r = reduced ? 25 : 18 + burst * 44;
+      ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * .4 - (reduced ? 8 : Math.sin(burst * Math.PI) * 26)), 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (def.move === 'roots') for (let i = 0; i < 9; i++) {
+    const dx = (i - 4) * 9, h = Math.round((8 + (i % 3) * 6) * rise * (1 - burst * .7));
+    ctx.fillStyle = '#743f39'; ctx.fillRect(x + dx, y + 14 - h, 3, h);
+    ctx.fillStyle = def.color; ctx.fillRect(x + dx - 2, y + 14 - h, 5, 2);
+  }
+  let offset = 0, scale = 1, alpha = rise;
+  if (!reduced) {
+    if (def.move === 'stomp') { offset = -Math.sin(rise * Math.PI) * 42; scale = 1 + Math.sin(burst * Math.PI) * .18; }
+    if (def.move === 'roots') offset = (1 - rise) * 24;
+    if (def.move === 'ghost') {
+      offset = -Math.sin(rise * Math.PI) * 22;
+      for (const side of [-1, 1]) sheets[b.type].draw('walk', t * 1000, x + side * (1 - rise) * 48, y - 4 + offset, { alpha: (1 - rise) * .35 });
+    }
+    if (def.move === 'salute') offset = -Math.sin(rise * Math.PI) * 5;
+  }
+  sheets[b.type].draw('walk', t * 1000, x, Math.round(y - 4 + offset), { flip: b.flip, scale, alpha: alpha * (ETYPES[b.type].alpha || 1) });
+  if (def.move === 'salute' && t > .65 && t < 2.5) {
+    const h = Math.round(26 * rise);
+    ctx.fillStyle = '#c0cbdc'; ctx.fillRect(x + 18, y - 7 - h, 2, h);
+    ctx.fillStyle = '#fee761'; ctx.fillRect(x + 14, y - 9, 10, 2);
+  }
+  ctx.restore();
+}
 function wakeBosses(enraged) {
+  if (curReg().state !== 'sleep') return;
+  if(G.regionKey==='meadow'&&!meadowBossReady()) return;
+  if(G.regionKey==='woods'&&(G.map.campState!=='restored'||G.map.lodgeState==='fighting')) return;
   const S = REGION_DEFS[G.regionKey], p = G.player, st = G.map.stone;
   S.bosses.forEach((t, i) => {
     const a = i / S.bosses.length * Math.PI * 2 + 1;
     if (enraged) spawnBoss(t, p.x + Math.cos(a) * 260, p.y + Math.sin(a) * 200, true);
     else spawnBoss(t, st.x + Math.cos(a) * 60, st.y + 40 + Math.sin(a) * 30, false);
   });
-  banner(enraged ? 'THE KING HUNTS YOU!' : ETYPES[S.bosses[0]].title + ' AWAKENS!', '#e43b44'); SFX.boss(); G.shake = 0.5;
+  G.banner = null; G.shake = 0;
   for (let i = 0; i < 6; i++) spawnAround(pick(S.pool(99)));
 }
 function updateSpawns(dt) {
-  const m = G.time / 60, S = REGION_DEFS[G.regionKey], R = curReg(), M = G.map, p = G.player;
+  const m = (G.time-curReg().enterT) / 60, S = REGION_DEFS[G.regionKey], R = curReg(), M = G.map, p = G.player;
   if (!G.begun) return;
   G.spawnT -= dt;
   const cap = R.night ? 220 : 160;
-  if (G.spawnT <= 0 && G.enemies.length < cap) {
+  if (G.spawnT <= 0 && G.enemies.length < cap && !(G.regionKey==='woods'&&(M.campState==='fighting'||M.lodgeState==='fighting'))) {
     G.spawnT = Math.max(0.14, 1.2 - m * 0.13) / (R.night ? 2 : 1);
     const n = 1 + Math.floor(m * 0.7);
     for (let i = 0; i < n; i++) spawnAround(pick(S.pool(m)));
   }
   const dm = M.stone ? Math.hypot(p.x - M.stone.x, p.y - M.stone.y) : 9e9;
   if (R.state === 'sleep' && dm < 100) wakeBosses(false);
-  if (R.state !== 'cleared' && !R.night) {
+  if (R.state !== 'cleared' && !R.night && (G.regionKey!=='meadow'||meadowBossReady()) && (G.regionKey!=='woods'||M.campState==='restored'&&M.lodgeState!=='fighting')) {
     R.T -= dt;
     if (R.T <= 0) {
-      R.T = 0; R.night = true; banner('NIGHT FALLS. THE MEADOWS TURN ON YOU.', '#b55088'); SFX.night(); G.shake = 0.4;
+      R.T = 0; R.night = true; banner('NIGHT FALLS. '+S.name+' TURNS ON YOU.', '#b55088'); SFX.night(); G.shake = 0.4;
       if (R.state === 'sleep') wakeBosses(true);
       for (const e of G.enemies) if (!e.boss) { e.hp = e.maxHp = Math.ceil(e.hp * 1.5); e.speed *= 1.2; e.dmg++; }
     }
@@ -986,11 +1370,12 @@ function updateSpawns(dt) {
     bc.lit = true; bc.d = Object.assign({}, bc.d, { a: 'lit' }); R.beacons++;
     SFX.pickup(); addFx('levelup', 'burst', bc.x, bc.y - 4);
     if (R.beacons >= M.beacons.length && M.runegate && !M.runegate.open) {
+      if(G.regionKey==='meadow'){META.story.beacons=true;saveMeta();}
       openGate(M.runegate); banner('ALL BEACONS LIT. THE VAULT OPENS!', '#2ce8f5'); SFX.clear();
     } else banner(`BEACON ${R.beacons} / ${M.beacons.length} LIT`, '#fee761');
   }
   // the ford camp: lighting it unlocks it as a spawn point for good
-  if (M.camp && !META.camps.ford && Math.abs(p.x - M.camp.x) < 20 && Math.abs(p.y - M.camp.y) < 22) {
+  if (G.regionKey==='meadow' && M.camp && !META.camps.ford && Math.abs(p.x - M.camp.x) < 20 && Math.abs(p.y - M.camp.y) < 22) {
     META.camps.ford = 1; saveMeta(); SFX.clear();
     banner('THE FORD CAMP IS YOURS. YOU MAY SET OUT FROM HERE.', '#2ce8f5');
   }
@@ -1006,8 +1391,8 @@ function addText(str, x, y, color = '#fee761') { G.texts.push({ str, x, y, t: 0,
 // `quiet` = a burn tick or an arc: no sound, no spark, small text. Resonance (two weapons of one element) adds crits
 // (steel), burning (fire), arcs (shock) and slows (frost) here; holy heals in killEnemy.
 function damageEnemy(e, dmg, kx = 0, ky = 0, elem = 'steel', quiet = false) {
-  if (e.dead) return;
-  const d = ETYPES[e.type], res = (d.tank ? 0.3 : 1) * G.mods.kb, mul = elemMul(e.type, elem), b = beast(e.type);
+  if (e.dead || G.bossIntro || e.entering) return;
+  const d = ETYPES[e.type], res = e.boss ? 0 : (d.tank ? 0.3 : 1) * G.mods.kb, mul = elemMul(e.type, elem), b = beast(e.type);   // bosses cannot be shoved
   let crit = false;
   if (mul !== 1) { dmg = Math.max(1, Math.round(dmg * mul)); if (!b.known[elem]) { b.known[elem] = 1; addText(mul > 1 ? `WEAK TO ${ELEMENTS[elem].name}!` : `RESISTS ${ELEMENTS[elem].name}`, e.x, e.y - 20, ELEMENTS[elem].color); } }
   if (!quiet && G.res.steel && elem === 'steel' && Math.random() < 0.12) { dmg *= 2; crit = true; }
@@ -1041,7 +1426,16 @@ function interruptEnemy(e) {
   return cut;
 }
 function killEnemy(e) {
+  if(e.dead)return;
   const d = ETYPES[e.type]; G.kills++; e.dead = true; beast(e.type).kills++;
+  if(e.lodgeGuard && G.map.lodgeState==='fighting') {
+    G.map.lodgeKills++;
+    if(G.map.lodgeKills===5){G.map.lodgeState='cleared';banner('THE LODGE IS SAFE. RETURN TO FERN.','#2ce8f5');}
+  }
+  if(e.campGuard && G.map.campState==='fighting') {
+    G.map.campKills++;
+    if(G.map.campKills===6){G.map.campState='cleared';banner('ROOTS CLEARED. RESTORE THE LANTERNREST WAYSTONE.','#2ce8f5');}
+  }
   addFx('poof', 'poof', e.x, e.y); SFX.kill();
   if (G.res.holy && ++G.holyKills >= 25) { G.holyKills = 0; const p = G.player; if (p.hp < p.maxHp) { p.hp++; addText('+HP', p.x, p.y - 14, '#ffffff'); } }
   if (e.boss) {
@@ -1050,6 +1444,7 @@ function killEnemy(e) {
     for (let i = 0; i < 8; i++) G.pickups.push({ kind: 'acorn', x: e.x + rnd(-20, 20), y: e.y + rnd(-14, 14), t: 0 });
     if (R.bossesLeft <= 0) {   // region cleared: dawn breaks there, and the way home opens in a moment
       R.state = 'cleared'; R.night = false; R.clearT = G.time; if (!G.cleared.includes(e.region)) G.cleared.push(e.region);
+      if(e.region==='meadow'&&META.story.rescue&&!META.story.violet){META.story.violet=true;saveMeta();G.notes.push('VIOLET IS SAFE! MEET HER IN THE TOWN SQUARE.');}
       banner(G.risk ? 'QUEST COMPLETE! DAWN BREAKS.' : 'QUEST COMPLETE!', '#fee761'); G.choiceAt = G.time + 2.2;
     } else banner(`${ETYPES[e.type].title} FALLS! ${R.bossesLeft} LEFT`, '#fee761');
   } else {
@@ -1070,10 +1465,34 @@ function nearestEnemies(n, maxD = 260) {
   const p = G.player;
   return G.enemies.filter(e => !e.dead && dist(e, p) < maxD).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
 }
-function shoot(type, x, y, vx, vy, dmg, extra = {}) { const pr = Object.assign({ type, x, y, vx, vy, dmg, t: 0, hits: {}, life: 3, elem: (WEAPONS[type] && WEAPONS[type].elem) || 'steel' }, extra); G.projectiles.push(pr); return pr; }
+// Short, bounded world-space trails. Sample in simulation time so pausing,
+// repeated renders and different refresh rates cannot grow or animate them.
+const WEAPON_TRAILS = {
+  fireball: ['#a22633', '#f77622', '#fee761'],
+  boomerang: ['#743f39', '#feae34', '#fee761'], axe: ['#3a4466', '#8b9bb4', '#c0cbdc'],
+  hammer: ['#3a4466', '#8b9bb4', '#ffffff'], orb: ['#68386c', '#c98ee6', '#ffffff'],
+};
+function shoot(type, x, y, vx, vy, dmg, extra = {}) {
+  const pr = Object.assign({ type, x, y, vx, vy, dmg, t: 0, hits: {}, life: 3, elem: (WEAPONS[type] && WEAPONS[type].elem) || 'steel' }, extra);
+  if (WEAPON_TRAILS[type]) { pr.trail = [{ x, y }]; pr.trailT = 0; }
+  G.projectiles.push(pr); return pr;
+}
 // One pose drives both the sword and its swept collision. Lock the aim at
 // release, but keep the hand attached while walking. Times are in seconds.
 const SWORD = { windup: 0.055, end: 0.225, duration: 0.34, halfArc: 1.15, reach: 20 };
+function swordAimAngle() {
+  const p = G.player;
+  const target = manualSwordAim
+    ? (aimPointer && { x: aimPointer.x + aimCamera.x, y: aimPointer.y + aimCamera.y })
+    : nearestEnemies(1)[0];
+  if (!target || Math.hypot(target.x - p.x, target.y - p.y) < 1) return Math.atan2(p.face.y, p.face.x);
+  return Math.atan2(target.y - p.y, target.x - p.x);
+}
+function aimSword(pr) {
+  pr.rot = swordAimAngle();
+  pr.swingDir = (Math.cos(pr.rot) < 0 ? -1 : 1) * pr.cutDirection;
+  pr.follow = { dx: Math.cos(pr.rot) * 5, dy: 3 + Math.sin(pr.rot) * 4 };
+}
 function swordAngle(pr, t) {
   const u = clamp((t - SWORD.windup) / (SWORD.end - SWORD.windup), 0, 1);
   const sweep = u * u * (3 - 2 * u);
@@ -1131,14 +1550,14 @@ function updateWeapons(dt) {
     if (k === 'slash') {
       // Cut at the nearest beast; with nobody close, cut where the hero faces. The sweep always
       // falls top to bottom, so it mirrors when the target is on the left.
-      const tgt = targets[0], a = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : Math.atan2(p.face.y, p.face.x);
+      const a = swordAimAngle();
       const dir = Math.cos(a) < 0 ? -1 : 1;
       const scale = (lv >= 4 ? 1.35 : lv >= 2 ? 1.15 : 1) * area, rank = G.weapons[k];
       // Fit the entire combo inside the cooldown, even with haste upgrades.
       // The returning cut starts after the first finishes: one held sword.
       const speed = Math.max(1, SWORD.duration * (lv >= 3 ? 2 : 1) / (G.cds[k] / 1000 * 0.9));
-      swingSword(a, dmg, scale, 0, dir, rank, speed);
-      if (lv >= 3) swingSword(a, dmg, scale, SWORD.duration / speed, -dir, rank, speed);
+      swingSword(a, dmg, scale, 0, dir, rank, speed).cutDirection = 1;
+      if (lv >= 3) swingSword(a, dmg, scale, SWORD.duration / speed, -dir, rank, speed).cutDirection = -1;
       SFX.shoot();
     } else if (k === 'whip') {
       const dir = p.flip ? -1 : 1, sc = (lv >= 4 ? 1.3 : lv >= 1 ? 1.15 : 1) * area;
@@ -1149,7 +1568,13 @@ function updateWeapons(dt) {
       for (const e of targets) { const a = Math.atan2(e.y - p.y, e.x - p.x); shoot('fireball', p.x, p.y, Math.cos(a) * 170, Math.sin(a) * 170, dmg, { rot: a, pierce: lv >= 3 || !!ev, boom: ev ? ev.boom * area : 0 }); }
       SFX.shoot();
     } else if (k === 'ice_shard') {
-      for (const e of targets) { const a = Math.atan2(e.y - p.y, e.x - p.x); shoot('ice_shard', p.x, p.y, Math.cos(a) * 210, Math.sin(a) * 210, dmg, { rot: a, pierce: true, slow: ev ? ev.slow : lv >= 3 ? 2.6 : 1.8, life: 1.4 }); }
+      for (let i = 0; i < cnt; i++) {
+        const e = targets[i % targets.length], a = Math.atan2(e.y - p.y, e.x - p.x);
+        const reach = Math.min(150, dist(e, p)), flight = 0.55;
+        shoot('ice_shard', p.x, p.y, 0, 0, dmg, { startX: p.x, startY: p.y,
+          endX: p.x + Math.cos(a) * reach, endY: p.y + Math.sin(a) * reach,
+          flight, bloomAt: 0.8, life: 0.8, aoe: wd.radius[lv] * area, slow: ev ? ev.slow : wd.slow[lv] });
+      }
       SFX.shoot();
     } else if (k === 'boomerang') {
       for (let i = 0; i < cnt; i++) {
@@ -1187,8 +1612,24 @@ function updateWeapons(dt) {
 function updateProjectiles(dt) {
   const p = G.player;
   for (const pr of G.projectiles) {
+    if (pr.type === 'slash' && pr.cutDirection && pr.t < SWORD.windup) aimSword(pr);
     if (pr.delay > 0) { pr.delay -= dt; if (pr.follow) { pr.x = p.x + pr.follow.dx; pr.y = p.y + pr.follow.dy; } continue; }
     pr.t += dt * (pr.type === 'slash' ? pr.speed : 1); pr.life -= dt;
+    if (pr.type === 'ice_shard') {
+      // Land at the aim point, grow briefly, then hit once. No contact damage.
+      const u = clamp(pr.t / pr.flight, 0, 1), travel = 1 - (1 - u) * (1 - u);
+      pr.x = pr.startX + (pr.endX - pr.startX) * travel;
+      pr.y = pr.startY + (pr.endY - pr.startY) * travel;
+      if (pr.life <= 0) {
+        for (const e of G.enemies) if (!e.dead && !e.entering && dist(e, pr) < pr.aoe + e.r) {
+          e.slow = Math.max(e.slow || 0, pr.slow);
+          damageEnemy(e, pr.dmg, 0, 0, pr.elem);
+        }
+        addFx('ice_bloom', 'burst', pr.x, pr.y, { radius: pr.aoe });
+        beep(850, 0.16, 'triangle', 0.035, -550);
+      }
+      continue;
+    }
     if (pr.follow) { pr.x = p.x + pr.follow.dx; pr.y = p.y + pr.follow.dy; }
     if (pr.grav) pr.vy += pr.grav * dt;
     if (pr.home && !pr.home.dead) {
@@ -1202,10 +1643,21 @@ function updateProjectiles(dt) {
       if (pr.ret) {
         const a = Math.atan2(p.y - pr.y, p.x - pr.x); pr.vx += Math.cos(a) * 700 * dt; pr.vy += Math.sin(a) * 700 * dt;
         const sp = Math.hypot(pr.vx, pr.vy); if (sp > 230) { pr.vx *= 230 / sp; pr.vy *= 230 / sp; }
-        if (pr.t > pr.out + 0.35 && dist(pr, p) < 12) pr.life = 0;
+        if (pr.t > pr.out + 0.35 && dist(pr, p) < 12) {
+          pr.life = 0;
+          addFx('hit', 'hit', p.x, p.y - 3, { scale: 0.5, alpha: 0.65 });
+        }
       }
     }
     pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+    if (pr.trail) {
+      pr.trailT += dt;
+      if (pr.trailT >= 1 / 30) {
+        pr.trailT %= 1 / 30;
+        pr.trail.push({ x: pr.x, y: pr.y });
+        if (pr.trail.length > 6) pr.trail.shift();
+      }
+    }
     if (pr.fuse) { if (pr.life <= 0) explode(pr.x, pr.y, pr.dmg, pr.aoe, false, pr.elem, pr.cluster); continue; }
     if (pr.type === 'lightning') { if (pr.t < dt * 1.5) { for (const e of G.enemies) if (!e.dead && dist(e, { x: pr.x, y: pr.y + 10 }) < pr.aoe) damageEnemy(e, pr.dmg, 0, 0, pr.elem); } continue; }
     const rr = (pr.type === 'orb' ? 6 : 9) * G.mods.area;
@@ -1232,6 +1684,7 @@ function explode(x, y, dmg, r, quiet, elem = 'fire', cluster = 0) {
   for (let i = 0; i < cluster; i++) shoot('bomb', x + rnd(-30, 30), y + rnd(-22, 22), 0, 0, Math.max(1, Math.round(dmg * 0.5)), { life: 0.45 + i * 0.12, fuse: true, aoe: r * 0.65, elem: 'fire' });   // Cluster Bomb
 }
 function hurtPlayer(dmg, fromX, fromY) {
+  if (G.bossIntro) return;
   const p = G.player; if (p.inv > 0) return;
   if (G.mods.guardCd && p.guard <= 0) { p.guard = G.mods.guardCd; p.inv = 0.6; addText('GUARD!', p.x, p.y - 16, '#2ce8f5'); addFx('levelup', 'burst', p.x, p.y, { follow: true }); SFX.guard(); return; }
   p.hp -= dmg; p.inv = 0.8; p.anim = 'hurt'; p.at = 0; G.shake = 0.2; SFX.hurt();
@@ -1285,17 +1738,21 @@ function update(dt) {
   HUB.t += dt;
   if (G.state === 'clear') { G.clearT += dt; return; }
   if (G.state !== 'play') return;
-  G.time += dt;
+  if (G.waypointTutorial) return;
+  if (G.bossIntro) { updateBossIntro(dt); return; }
+  updateEnvironment(dt);
   const p = G.player, M = G.map;
   { const R = curReg(); G.night = R.night; G.questT = R.T; G.bossesUp = R.state !== 'sleep'; }
   G.questShow = Math.max(0, G.questShow - dt);
   // stepping out of the Ward is what begins a run
   if (!G.begun && !inWard(p.x, p.y)) beginRun();
+  // Enemy strength and wave size use this clock; safe time in town is not run time.
+  if (G.begun && !inWard(p.x,p.y)) G.time += dt;
   // the nearest keeper you could talk to, but only while the Ward is quiet
   HUB.near = null;
-  if (inWard(p.x, p.y) && !G.enemies.length) {
+  {
     let bd = 22;
-    for (const k of M.keepers) { const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < bd) { bd = d; HUB.near = k; } }
+    for (const k of M.keepers) { if (!keeperVisible(k) || (!k.field && !inWard(p.x,p.y))) continue; const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < bd) { bd = d; HUB.near = k; } }
   }
   if (G.choiceAt && G.time >= G.choiceAt) { G.choiceAt = 0; openChoice(false); return; }
   if (G.pendingLevels > 0 && G.time > 0.6) { G.pendingLevels--; levelUp(); return; }   // growth stat
@@ -1314,7 +1771,17 @@ function update(dt) {
   p.at += dt * 1000; p.inv = Math.max(0, p.inv - dt); p.haste = Math.max(0, p.haste - dt); p.guard = Math.max(0, p.guard - dt);
   if (p.anim === 'hurt' && p.inv < 0.5) { p.anim = ml > 0.01 ? 'walk' : 'idle'; }
   G.freeze = Math.max(0, G.freeze - dt);
+  G.gateCooldown=Math.max(0,(G.gateCooldown||0)-dt);
+  if(!G.gateCooldown&&ml>0.01)for(const g of M.gates){
+    if(Math.abs(p.x-g.x)<20&&Math.abs(p.y-g.y)<24&&travelGate(g))return;
+  }
+  if(inWard(p.x,p.y)){
+    G.nearGate=null;G.nearHome=false;
+    if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
+    return;
+  }
   updateSpawns(dt);
+  if (G.bossIntro) return;
   if (!inWard(p.x, p.y) || G.enemies.length) updateWeapons(dt);
   updateProjectiles(dt);
   if (G.state !== 'play') return;
@@ -1331,6 +1798,8 @@ function update(dt) {
     const spd = e.speed * (e.slow > 0 ? 0.5 : 1);
     let vx = dx / dd * spd, vy = dy / dd * spd;
     if (d.still) { vx = vy = 0; }
+    // a walker on a detour steps sideways along whatever blocked it instead of pushing into it
+    if (e.detour > 0) { e.detour -= dt; vx = -dy / dd * spd * e.side; vy = dx / dd * spd * e.side; }
     if (d.hop) { const ph = (e.at % 500) / 500; const f = ph < 0.5 ? (d.hopMul || 1.8) : 0.2; vx *= f; vy *= f; }
     if (d.wobble) { e.wob += dt * 6; vx += Math.cos(e.wob) * 30; vy += Math.sin(e.wob * 1.3) * 30; }
     if (d.zigzag) { e.wob += dt * 4; const s = Math.sin(e.wob) * spd * 1.2; vx += -dy / dd * s; vy += dx / dd * s; }
@@ -1341,7 +1810,7 @@ function update(dt) {
         if (e.aimT <= 0) { e.aim = null; e.charge = 1.3; SFX.shoot(); }
       } else {
         if (e.charge <= 0) {
-          if (dd < 220) { e.vx = dx / dd * spd * 2.4; e.vy = dy / dd * spd * 2.4; e.aim = { x: e.x + e.vx * 0.5, y: e.y + e.vy * 0.5 }; e.aimT = 0.4; e.flash = 0.4; e.flip = dx < 0; beep(240, 0.1, 'square', 0.03, 260); }
+          if (dd < 220) { e.vx = dx / dd * spd * 2.4; e.vy = dy / dd * spd * 2.4; e.aim = { x: e.x + e.vx * 0.5, y: e.y + e.vy * 0.5 }; e.aimT = 0.5; e.flash = 0.5; e.flip = dx < 0; beep(240, 0.1, 'square', 0.03, 260); }
           else e.charge = 1.3;
         }
         const f = e.charge > 0.8 ? 1 : 0.15; vx = e.vx * f; vy = e.vy * f;
@@ -1357,24 +1826,37 @@ function update(dt) {
     if (e.boss) bossBrain(e, dt, dx, dy, dd);
     if (e.rush > 0) { e.rush -= dt; vx = e.vx; vy = e.vy; }
     if (e.wind > 0) { e.wind -= dt; vx = vy = 0; }
-    // separation
+    // separation (a boss is not shoved by the crowd around it)
     const gx = (e.x / 16) | 0, gy = (e.y / 16) | 0; let sx = 0, sy = 0;
-    for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+    if (!e.boss) for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
       const cell = grid.get((gx + ox) + ',' + (gy + oy)); if (!cell) continue;
       for (const o of cell) { if (o === e) continue; const ddx = e.x - o.x, ddy = e.y - o.y, dl = Math.hypot(ddx, ddy) || 0.01, min = e.r + o.r; if (dl < min) { sx += ddx / dl * (min - dl); sy += ddy / dl * (min - dl); } }
     }
-    const nx = e.x + (vx + e.kx) * dt + sx * 0.5, ny = e.y + (vy + e.ky) * dt + sy * 0.5;
+    const ox0 = e.x, oy0 = e.y, nx = e.x + (vx + e.kx) * dt + sx * 0.5, ny = e.y + (vy + e.ky) * dt + sy * 0.5;
     if (d.fly || e.boss) { e.x = nx; e.y = ny; }
-    else {   // ground enemies walk around terrain: blocked axis -> slide, both blocked -> sidestep
+    else {   // ground enemies walk around terrain: a blocked axis slides along the free one
       const bx = solidAt(nx, e.y + 3), by = solidAt(e.x, ny + 3);
       if (!bx) e.x = nx; if (!by) e.y = ny;
-      if (bx && by) { const px2 = e.x + -dy / dd * spd * dt * e.side, py2 = e.y + dx / dd * spd * dt * e.side; if (!solidAt(px2, py2 + 3)) { e.x = px2; e.y = py2; } else e.side = -e.side; }
+      // Heading into something and getting nowhere (a lone tree dead ahead, a treeline): step sideways along it until
+      // the way ahead is open again (at most four seconds before trying head-on once more); blocked while sidestepping
+      // (a corner) means turn round.
+      const want = Math.hypot(vx, vy) * dt, got = Math.hypot(e.x - ox0, e.y - oy0);
+      e.blocked = (bx || by) && want > 0.15 && got < want * 0.3;
+      if (e.blocked) { if (e.detour > 0) e.side = -e.side; e.detour = 4; }
+      else if (e.detour > 0 && !solidAt(e.x + dx / dd * 10, e.y + dy / dd * 10 + 3)) e.detour = 0;
     }
     e.x = clamp(e.x, 20, M.pw - 20); e.y = clamp(e.y, 20, M.ph - 20);
     e.kx *= Math.pow(0.02, dt); e.ky *= Math.pow(0.02, dt);
     e.flip = vx < -1 ? true : vx > 1 ? false : e.flip;
     if (dd < e.r + 5) hurtPlayer(e.dmg, e.x, e.y);
-    if (dd > 560 && !e.boss) { const f = freeSpot(p.x - dx / dd * 300, p.y - dy / dd * 300); e.x = f.x; e.y = f.y; }
+    // Out of sight, no headway on the hero for three seconds and still running into things: it spawned behind a
+    // treeline or wandered into a pocket. Bring it back from a side it can come from rather than let it pile up there.
+    if (!d.fly && !e.boss && !d.still) {
+      if (dd < e.near - 2) { e.near = dd; e.noGain = 0; } else e.noGain += dt;
+      e.blockAgo = e.blocked ? 0 : e.blockAgo + dt;
+      if (e.noGain > 3 && e.blockAgo < 1.5 && offScreen(e.x, e.y)) relocate(e);
+    }
+    if (dd > 560 && !e.boss) relocate(e);
   }
   G.enemies = G.enemies.filter(e => !e.dead);
   // storm bolts land a moment after the flash
@@ -1403,8 +1885,13 @@ function update(dt) {
   for (const q of G.map.props) {
     if (q.taken || (q.name !== 'chest' && q.name !== 'vault')) continue;
     if (Math.abs(p.x - q.x) > 16 || Math.abs(p.y - q.y) > 18) continue;
+    if(q.name==='vault' && G.map.runegate && !G.map.runegate.open)continue;
     q.taken = true; q.d = Object.assign({}, q.d, { a: 'open' });
     const vault = q.name === 'vault';
+    if(vault && G.regionKey==='woods' && !META.story.bookRecovered && !META.story.bookHandedIn && !G.carriedBook) {
+      G.carriedBook=true;
+      banner('A LOST BOOK! CARRY IT HOME TO ELWIN.', '#2ce8f5');
+    }
     G.acorns += vault ? 10 : 3;
     addText(vault ? 'VAULT TREASURE!' : 'TREASURE!', p.x, p.y - 14, '#fee761');
     addFx('levelup', 'burst', q.x, q.y); openChest(vault);
@@ -1412,7 +1899,7 @@ function update(dt) {
   }
   // fx & texts
   for (const f of G.fx) { f.t += dt * 1000; if (f.follow) { f.x = p.x; f.y = p.y; } }
-  G.fx = G.fx.filter(f => !sheets[f.sheet].done(f.anim, f.t));
+  G.fx = G.fx.filter(f => f.sheet === 'ice_bloom' ? f.t < 450 : !sheets[f.sheet].done(f.anim, f.t));
   for (const t of G.texts) { t.t += dt; t.y -= 22 * dt; }
   G.texts = G.texts.filter(t => t.t < 0.7);
   if (G.banner) { G.banner.t -= dt; if (G.banner.t <= 0) G.banner = null; }
@@ -1422,6 +1909,7 @@ function update(dt) {
 // Knight: winds up, then charges; calls skeletons.
 function bossBrain(e, dt, dx, dy, dd) {
   e.cd1 -= dt; e.cd2 -= dt;
+  if(e.type==='ww_hollow_oak_boss' && e.cd1<=0){e.cd1=8;for(let i=0;i<3;i++){const p=freeSpot(e.x+Math.cos(i*2.094)*32,e.y+Math.sin(i*2.094)*32);spawnEnemy('ww_briarling',p.x,p.y);}addText('ROOTS AWAKEN!',e.x,e.y-24,'#c98ee6');}
   if (e.type === 'king_shroomp') {
     if (e.hp < e.maxHp * 0.5) e.speed = Math.max(e.speed, ETYPES.king_shroomp.speed * 1.6 * (e.enraged ? 1.3 : 1));
     if (e.cd1 <= 0) { e.cd1 = 7; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; const s = spawnEnemy('shroomp', e.x + Math.cos(a) * 22, e.y + Math.sin(a) * 22); s.kx = Math.cos(a) * 120; s.ky = Math.sin(a) * 120; } addFx('poof', 'poof', e.x, e.y - 8); addText('SPORES!', e.x, e.y - 22, '#b55088'); }
@@ -1449,9 +1937,14 @@ function drawMap(camx, camy) {
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
     const i = ty * M.tw + tx, px = tx * TS - camx, py = ty * TS - camy, s = M.gs[i];
     const ch=M.get(tx,ty);
-    const f=s===TS_WATER?wf:s===9&&'w~'.includes(ch)?sheets.mw_ground.frame(ch==='w'?'deep':'shallow',G.time*1000):M.gf[i];
+    const f=s===13?M.gf[i]+Math.floor(G.time*2)%2:s===TS_WATER?wf:s===9&&'w~'.includes(ch)?sheets.mw_ground.frame(ch==='w'?'deep':'shallow',G.time*1000):M.gf[i];
     ctx.drawImage(imgs[s], f * 16, 0, 16, 16, px, py, 16, 16);
     if (M.deco[i] >= 0) ctx.drawImage(imgs[0], M.deco[i] * 16, 0, 16, 16, px, py, 16, 16);
+    for(const layer of M.landscape.get(i)||[]) {
+      ctx.globalAlpha=layer.alpha;
+      ctx.drawImage(sheets[layer.s].img,layer.f*16,0,16,16,px,py,16,16);
+    }
+    ctx.globalAlpha=1;
   }
 }
 function propShadow(p) {
@@ -1460,6 +1953,150 @@ function propShadow(p) {
   sheets.shadow.draw('idle', 0, p.x, (p.ty + 1) * TS - 4, { scale: k, alpha: 0.85 });
 }
 const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+// Local life belongs to each visited map, never to combat, collision or the save file.
+function buildEnvironment(M) {
+  const creatures = new Set(['farm_hen','farm_rooster','farm_goose','farm_cat','ww_squirrel','ww_hedgehog','zen_koi']);
+  const life = { time: 0, animals: [], sources: [], water: [] };
+  for (const p of M.props) {
+    const seed = hash(p.tx,p.ty,811);
+    if (creatures.has(p.d.s)) {
+      p.life = { x:p.x, y:p.y, homeX:p.x, homeY:p.y, goalX:p.x, goalY:p.y,
+        seed, wait:seed*4, alert:0, moving:false, flip:false, fish:p.d.s==='zen_koi' };
+      life.animals.push(p);
+    }
+    let kind = '';
+    if (p.d.s==='life_plants' && /daisies|poppies|cornflowers|lavender|buttercups/.test(p.d.a) && seed<.65) kind='butterfly';
+    if (p.d.s==='ww_glowcaps' && p.d.a==='cluster' && seed<.55) kind='spores';
+    if (p.d.s==='ww_spring_lantern' || p.d.s==='ww_hanging_lantern' || p.name==='zen_lantern') kind='lantern';
+    if (p.name==='ww_hollow_oak') kind='oak';
+    if (p.name==='waterfall') kind='spray';
+    if (kind) life.sources.push({ p, kind, seed });
+  }
+  // A sparse, stable selection of real water cells; bridges and banks never shimmer.
+  for(let y=1;y<M.th-1;y++) for(let x=1;x<M.tw-1;x++)
+    if ('w~'.includes(M.get(x,y)) && hash(x,y,812)<.055)
+      life.water.push({x:x*TS+8,y:y*TS+8,seed:hash(x,y,813)});
+  return life;
+}
+function environmentWater(M,x,y) { return 'w~'.includes(M.get(Math.floor(x/TS),Math.floor(y/TS))); }
+function animalCanMove(M,a,x,y) {
+  if(Math.hypot(x-a.homeX,y-a.homeY)>40) return false;
+  const halfWidth=a.fish?6:3;
+  for(const dx of [-halfWidth,halfWidth]) for(const dy of [-3,3]) {
+    const tx=Math.floor((x+dx)/TS),ty=Math.floor((y+dy)/TS);
+    if(tx<0||ty<0||tx>=M.tw||ty>=M.th) return false;
+    if(a.fish ? !environmentWater(M,x+dx,y+dy) : M.solid[ty*M.tw+tx]) return false;
+  }
+  return true;
+}
+function updateEnvironment(dt) {
+  const M=G.map,env=M.environment;
+  if(!env || motionPreference?.matches) return;
+  dt=clamp(dt,0,.05); env.time+=dt;
+  for(const p of env.animals) {
+    const a=p.life;
+    // Distant creatures rest; cost stays independent of enemy and particle counts.
+    if(Math.abs(a.x-G.player.x)>W || Math.abs(a.y-G.player.y)>H+100) {a.moving=false;continue;}
+    const dx=a.x-G.player.x,dy=a.y-G.player.y,d=Math.hypot(dx,dy);
+    a.alert=Math.max(0,a.alert-dt); a.wait-=dt;
+    if(d<38 && a.alert===0) {
+      const angle=d>1?Math.atan2(dy,dx):a.seed*Math.PI*2;
+      a.goalX=a.homeX+Math.cos(angle)*32; a.goalY=a.homeY+Math.sin(angle)*32;
+      a.alert=2.4; a.wait=3;
+    } else if(a.wait<=0) {
+      const phase=Math.floor(env.time/4)+a.seed*30;
+      const angle=phase*2.39996, radius=a.fish?18:12;
+      // A wander is followed by a pause at home: a legible forage / rest rhythm.
+      const home=Math.floor(phase)%3===0;
+      a.goalX=a.homeX+(home?0:Math.cos(angle)*radius);
+      a.goalY=a.homeY+(home?0:Math.sin(angle)*radius);
+      a.wait=3+a.seed*2;
+    }
+    const gx=a.goalX-a.x,gy=a.goalY-a.y,len=Math.hypot(gx,gy);
+    const speed=a.alert>0?(a.fish?27:34):(a.fish?7:p.d.s==='ww_hedgehog'?5:9);
+    const step=Math.min(len,speed*dt),ox=a.x,oy=a.y;
+    if(len>.7) {
+      const nx=a.x+gx/len*step,ny=a.y+gy/len*step;
+      if(animalCanMove(M,a,nx,a.y)) a.x=nx;
+      if(animalCanMove(M,a,a.x,ny)) a.y=ny;
+    }
+    a.moving=Math.hypot(a.x-ox,a.y-oy)>.01;
+    if(Math.abs(a.x-ox)>.01) a.flip=a.x<ox;
+    if(!a.moving && len>1) {a.goalX=a.homeX;a.goalY=a.homeY;}
+  }
+}
+function environmentPixel(x,y,color,w=1,h=1) {
+  ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);
+}
+function waterRing(M,x,y,r,alpha) {
+  ctx.globalAlpha=alpha;
+  for(let i=0;i<20;i++) {
+    const a=i*Math.PI/10,px=Math.round(x+Math.cos(a)*r),py=Math.round(y+Math.sin(a)*r*.4);
+    if(environmentWater(M,px,py)) environmentPixel(px,py,'#c0cbdc',2,1);
+  }
+  ctx.globalAlpha=1;
+}
+function drawEnvironment(camx,camy,front) {
+  const M=G.map,env=M.environment;
+  if(!env || motionPreference?.matches) return;
+  const t=env.time, visible=(x,y,pad=40)=>x>camx-pad&&x<camx+W+pad&&y>camy-pad&&y<camy+H+pad;
+  ctx.save();
+  if(!front) {
+    for(const w of env.water) if(visible(w.x,w.y,12)) {
+      const age=(t*.13+w.seed)%1;
+      if(age<.55) waterRing(M,w.x,w.y,2+age*17,Math.sin(age/.55*Math.PI)*.28);
+    }
+    for(const p of env.animals) if(p.life.fish && visible(p.life.x,p.life.y)) {
+      const a=p.life,age=(t*.6+a.seed)%1;
+      if(a.moving) waterRing(M,a.x+(a.flip?7:-7),a.y,3+age*8,(1-age)*.28);
+    }
+  } else {
+    let count=0;
+    for(const source of env.sources) {
+      const {p,kind,seed}=source;
+      if(!visible(p.x,p.y,100)) continue;
+      if(kind==='lantern' && p.d.s==='ww_spring_lantern' && p.d.a!=='lit') continue;
+      const n=kind==='oak'?12:kind==='spray'?6:kind==='butterfly'?1:3;
+      for(let i=0;i<n;i++) {
+        if(++count>90) break;
+        const phase=seed*17+i*2.39996,age=(t*(kind==='spray'?.7:.12)+seed+i/n)%1;
+        let x,y;
+        if(kind==='butterfly') {
+          const perch=(t*.12+seed)%1>.72;
+          x=p.x+(perch?0:Math.sin(t*.7+phase)*16);
+          y=p.y-9+(perch?0:-6+Math.cos(t+phase)*5);
+          const near=Math.hypot(G.player.x-x,G.player.y-y)<30;
+          if(near) {x+=Math.sin(phase)*12;y-=12;}
+          const wing=perch?1:Math.floor(t*9+phase)%3+1;
+          ctx.globalAlpha=.9;
+          const color=seed>.5?'#f6757a':'#fee761';
+          environmentPixel(x-wing,y-1,color,wing,2);environmentPixel(x+1,y-1,color,wing,2);
+          environmentPixel(x,y,'#743f39',1,3);
+        } else if(kind==='lantern') {
+          const height=p.d.s==='ww_hanging_lantern'?20:p.d.s==='ww_spring_lantern'?15:10;
+          x=p.x+Math.sin(t*.8+phase)*17;y=p.y-height+Math.cos(t*1.1+phase)*7;
+          ctx.globalAlpha=.4+.35*Math.sin(t*2+phase)**2;
+          environmentPixel(x-1,y-1,'#fee761',3,3);environmentPixel(x,y,'#ffffff');
+        } else if(kind==='spores') {
+          x=p.x+Math.sin(phase+age*4)*13+age*10;y=p.y-5-age*30;
+          ctx.globalAlpha=Math.sin(age*Math.PI)*.6;
+          environmentPixel(x,y,i%2?'#c98ee6':'#c0cbdc',1,2);
+        } else if(kind==='oak') {
+          x=p.x-65+seed*20+i*10+age*28+Math.sin(age*10+phase)*5;
+          y=p.y-140+age*148;
+          ctx.globalAlpha=Math.sin(age*Math.PI)*.7;
+          environmentPixel(x,y,i%3?'#b86f50':'#feae34',Math.floor(t*3+i)%2?2:1,2);
+        } else {
+          x=p.x+Math.sin(phase+age*3)*10;y=p.y+7-age*11;
+          ctx.globalAlpha=(1-age)*.45;
+          environmentPixel(x,y,'#c0cbdc',2,1);
+        }
+      }
+      if(count>90) break;
+    }
+  }
+  ctx.restore();
+}
 function breeze(t) { return .55+.3*Math.sin(t*.7)+.15*Math.sin(t*1.9); }
 function drawGardenWind(camx,camy,front) {
   if(motionPreference?.matches) return;
@@ -1496,16 +2133,60 @@ function drawGardenWind(camx,camy,front) {
   ctx.globalAlpha=1;
 }
 function drawProp(p) {
+  if(G.map.key==='woods'&&p===G.map.camp) {
+    const restored=G.map.campState==='restored';
+    sheets.ww_waystone.draw('glow',restored?G.time*1000:0,p.x,p.y,{alpha:restored?1:.45});
+    if(!restored)sheets.ww_understory.draw('bramble',0,p.x,p.y+5);
+    return;
+  }
   if(p.d.hidden) return;
+  if(G.regionKey==='woods' && p.name==='vault' && !p.taken && !META.story.bookRecovered && !META.story.bookHandedIn) sheets.holy_book.draw('idle',HUB.t*1000,p.x,p.y-20);
   const s = sheets[p.d.s], t = p.t + HUB.t * 1000;
+  if(p.life) {
+    const a=p.life,reduced=motionPreference?.matches,x=reduced?p.x:a.x,y=reduced?p.y:a.y;
+    const moving=!reduced&&a.moving,clock=reduced?0:G.map.environment.time*1000+p.t;
+    if(!a.fish) sheets.shadow.draw('idle',0,x,y+6,{alpha:.35,scale:.65});
+    s.draw(moving&&!a.fish?'walk':'idle',clock,x,y,{flip:!reduced&&a.flip});
+    return;
+  }
+  if(p.d.s==='ww_owl') {
+    s.draw('idle',motionPreference?.matches?0:t,p.x,p.y,{flip:G.player.x<p.x-8});return;
+  }
+  if(p.d.s==='life_plants' || p.d.s==='ww_understory') {
+    const reduced=motionPreference?.matches,clock=reduced?0:t;
+    const dx=p.x-G.player.x,dy=p.y-G.player.y;
+    const bend=reduced?0:Math.round(clamp(1-Math.hypot(dx,dy)/21,0,1)*3)*(dx<0?-1:1);
+    const f=s.frame(p.d.a,clock),x=Math.round(p.x-s.w/2),y=(p.ty+1)*TS-s.h;
+    // Brush past the leaves while their last four root pixels remain planted.
+    ctx.drawImage(s.img,f*s.w,s.h-4,s.w,4,x,y+s.h-4,s.w,4);
+    ctx.drawImage(s.img,f*s.w,0,s.w,s.h-4,x+bend,y,s.w,s.h-4);return;
+  }
+  if(p.d.s==='ww_root_barrier'){
+    for(let dx=-16;dx<=16;dx+=16)s.draw(p.d.a,t,p.x+dx,(p.ty+1)*TS-8);return;
+  }
+  if(p.name==='farm_beehive'&&!motionPreference?.matches) {
+    for(let i=0;i<3;i++){const a=HUB.t*2+i*2;ctx.fillStyle='#fee761';ctx.fillRect(Math.round(p.x+Math.cos(a)*14),Math.round(p.y-15+Math.sin(a*1.7)*6),2,1);}
+  }
   if(!motionPreference?.matches && ['zen_maple','zen_cherry','zen_pine','zen_bamboo'].includes(p.name)) {
     // Shift only foliage; roots stay planted. Integer offsets keep the pixel edges sharp.
     const top=s.h-20,dx=Math.round(Math.sin(HUB.t*1.6+p.tx)*breeze(HUB.t)*1.5),x=Math.round(p.x-s.w/2),y=(p.ty+1)*TS-s.h;
     ctx.drawImage(s.img,0,top,s.w,s.h-top,x,y+top,s.w,s.h-top);
     ctx.drawImage(s.img,0,0,s.w,top,x+dx,y,s.w,top);return;
   }
-  if (p.d.anchor === 'base') s.draw(p.d.a, t, p.x, (p.ty + 1) * TS - s.h / 2+(p.visualY||0));
-  else s.draw(p.d.a, t, p.x, p.y);
+  const scale = p.d.scale || 1;
+  if (p.d.anchor === 'base') s.draw(p.d.a, t, p.x, (p.ty + 1) * TS - s.h * scale / 2+(p.visualY||0), { scale });
+  else s.draw(p.d.a, t, p.x, p.y, { scale });
+  // Tiny local pixel accents give the restored water and flames a visible pulse.
+  if(p.name==='beacon'&&p.lit || p.name==='fountain'&&p.tx===17&&p.ty===62&&farmBeaconLit()) {
+    const water=p.name==='fountain', clock=motionPreference?.matches?0:HUB.t;
+    ctx.save();ctx.globalAlpha=.7;
+    for(let i=0;i<6;i++) {const a=clock*1.4+i*Math.PI/3,r=water?22:10;ctx.fillStyle=water?'#2ce8f5':'#fee761';ctx.fillRect(Math.round(p.x+Math.cos(a)*r),Math.round(p.y-14+Math.sin(a)*6-(clock*8+i*3)%16),1,2);}
+    ctx.restore();
+  }
+  if(p.name==='apothecary') {
+    sheets.ui_bubble.draw(META.story.morrel?'coin':'dots',t,p.x,p.y-14);
+    if(META.story.morrel) {sheets.potion.draw('idle',t,p.x-18,p.y+5);sheets.farm_supplies.draw('honey_pot',t,p.x+19,p.y+5);}
+  }
   if(!motionPreference?.matches && (p.name==='smithy'||p.name==='tavern'||p.name==='library')) {
     const left=Math.round(p.x-s.w/2),top=(p.ty+1)*TS-s.h;
     // Small local details stay attached to their source and never enter gameplay state.
@@ -1528,7 +2209,9 @@ function drawServiceLabel() {
   for(const k of G.map.keepers)if(k.service){const d=dist(k,G.player);if(d<distance){distance=d;near=k;}}
   if(!near)return;
   const label=(HUB.near===near?'ENTER: ':'')+near.service,width=label.length*5+10;
-  const x=Math.round(near.x-width/2),y=Math.round(near.y-35);
+  const building=near.building,art=building&&sheets[building.d.s];
+  // Keep the prompt above the roof, clear of the hero and keeper at the doorway.
+  const x=Math.round(near.x-width/2),y=Math.round(art?(building.ty+1)*TS-art.h*(building.d.scale||1)-16:near.y-35);
   ctx.fillStyle='rgba(24,20,37,.88)';ctx.fillRect(x,y,width,12);
   ctx.fillStyle=HUB.near===near?'#fee761':'#cfb27c';ctx.fillRect(x,y+11,width,1);
   text(label,near.x,y+3,HUB.near===near?'#fee761':'#eee6d5',5,'center',false);
@@ -1565,39 +2248,145 @@ function drawSword(pr) {
   ctx.fillStyle = '#181425'; ctx.fillRect(Math.round(pr.x) - 2, Math.round(pr.y) - 2, 4, 4);
   ctx.fillStyle = '#f5cba0'; ctx.fillRect(Math.round(pr.x) - 1, Math.round(pr.y) - 1, 2, 2);
 }
+// All accents use integer world pixels and the existing sprite palette.
+// No full-screen flashes or extra combat particles: dense loadouts stay legible.
+function weaponPixel(x, y, color, size = 1) {
+  ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), size, size);
+}
+function weaponRing(x, y, radius, color, phase = 0, count = 16) {
+  for (let i = 0; i < count; i++) {
+    const a = i * Math.PI * 2 / count + phase;
+    weaponPixel(x + Math.cos(a) * radius, y + Math.sin(a) * radius, color);
+  }
+}
+function drawWeaponTrail(pr) {
+  if (!pr.trail || pr.trail.length < 2) return;
+  const colors = pr.type === 'boomerang' && pr.ret ? ['#124e89', '#0099db', '#2ce8f5'] : WEAPON_TRAILS[pr.type];
+  for (let i = 1; i < pr.trail.length; i++) {
+    const a = pr.trail[i - 1], b = pr.trail[i], dx = b.x - a.x, dy = b.y - a.y;
+    const steps = Math.ceil(Math.hypot(dx, dy));
+    if (steps > 32) continue; // Never streak across a debug warp or a long frame.
+    const color = colors[i < 2 ? 0 : i < 4 ? 1 : 2];
+    for (let j = 0; j <= steps; j++) {
+      const u = steps ? j / steps : 0;
+      if (i === 1 && j % 2) continue;
+      weaponPixel(a.x + dx * u, a.y + dy * u, color, i > 3 ? 2 : 1);
+    }
+  }
+}
+function drawWeaponAccent(pr) {
+  if (pr.type === 'boomerang') {
+    // Gold outbound, cyan return: read the catch path even in a crowd.
+    const color = pr.ret ? '#2ce8f5' : '#fee761';
+    for (let i = 0; i < 5; i++) {
+      const a = pr.t * 24 - i * 0.3;
+      weaponPixel(pr.x + Math.cos(a) * 10, pr.y + Math.sin(a) * 10, i === 0 ? '#ffffff' : color);
+    }
+  } else if (pr.type === 'bomb') {
+    // The fuse ring shows the actual blast radius, with a shrinking countdown.
+    const progress = clamp(pr.t / (pr.t + Math.max(0, pr.life)), 0, 1);
+    weaponRing(pr.x, pr.y, pr.aoe, '#b86f50', 0, 24);
+    for (let i = 0; i < Math.ceil(24 * (1 - progress)); i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 12;
+      weaponPixel(pr.x + Math.cos(a) * pr.aoe, pr.y + Math.sin(a) * pr.aoe, '#fee761');
+    }
+    const flicker = Math.floor(pr.t * 24) % 3;
+    weaponPixel(pr.x + 3 + flicker, pr.y - 10 - flicker, '#fee761');
+    weaponPixel(pr.x + 6 - flicker, pr.y - 12, '#f77622');
+  } else if (pr.type === 'lightning') {
+    const radius = pr.aoe * clamp(pr.t / 0.12, 0, 1);
+    weaponRing(pr.x, pr.y + 10, radius, pr.t < 0.09 ? '#ffffff' : '#fee761', 0, 20);
+    // Two small forked branches make a strike feel connected to its impact.
+    if (pr.t < 0.14) for (const dir of [-1, 1]) for (let i = 0; i < 9; i++)
+      weaponPixel(pr.x + dir * (4 + Math.floor(i / 2)), pr.y - 8 + i, i < 4 ? '#ffffff' : '#fee761');
+  } else if (pr.type === 'orb') {
+    for (let i = 0; i < 2; i++) {
+      const a = pr.t * 6 + i * Math.PI;
+      weaponPixel(pr.x + Math.cos(a) * 6, pr.y + Math.sin(a) * 6, '#c98ee6');
+    }
+  }
+}
+function drawOrbitWeapons(key, positions, radius, speed, anim) {
+  if (!positions) return;
+  const ev = wEvo(key), rr = radius * G.mods.area * (ev && ev.radius || 1), sp = speed * (ev && ev.spin || 1);
+  for (let i = 0; i < positions.length; i++) {
+    const a = G.orbitA * sp + i * Math.PI * 2 / positions.length;
+    for (let j = 5; j > 0; j--) {
+      const tail = a - j * 0.085;
+      weaponPixel(G.player.x + Math.cos(tail) * rr, G.player.y + Math.sin(tail) * rr,
+        j > 3 ? '#8b9bb4' : key === 'star' ? '#fee761' : '#2ce8f5', j < 3 ? 2 : 1);
+    }
+    sheets[key].draw(anim, G.orbitA * 1000 + i * 100, positions[i].x, positions[i].y);
+  }
+}
 function render() {
   if(!HUB.menu)hideKeeperMenu();
   const p = G.player, M = G.map;
   let lift = inWard(p.x, p.y) ? 46 : 0;
+  if(M.key==='woods')for(const landmark of M.props)if(landmark.name==='ww_hollow_oak'){
+    const dy=p.y-landmark.y;
+    if(dy>=16&&dy<176)lift=Math.max(lift,112*clamp(1-Math.abs(p.x-landmark.x)/144,0,1)*clamp((176-dy)/112,0,1));
+  }
   // Give tall approach landmarks headroom, fading smoothly back to the normal combat camera.
-  if(!lift) for(const landmark of M.props) if(landmark.name==='windmill'||landmark.name==='town_gate') {
+  if(!lift) for(const landmark of M.props) if(landmark.name==='windmill'||landmark.name==='town_gate'||landmark.name==='ww_ranger_lodge') {
     const dy=p.y-landmark.y;
     if(dy>=0 && dy<160) lift=Math.max(lift,52*clamp(1-Math.abs(p.x-landmark.x)/112,0,1)*clamp((160-dy)/96,0,1)*clamp(dy/24,0,1));
   }
   let camx = Math.round(clamp(p.x - W / 2, 0, M.pw - W)), camy = Math.round(clamp(p.y - H / 2 + 6 - lift, 0, M.ph - H));
+  if (G.bossIntro) {
+    const { queue, t, impact } = G.bossIntro, b = queue[0];
+    let blend = Math.min(clamp(t / .65, 0, 1), clamp((3.8 - t) / .7, 0, 1));
+    blend = blend * blend * (3 - 2 * blend);
+    if (motionPreference?.matches) blend = 1;
+    camx = Math.round(camx + (clamp(b.x - W / 2, 0, M.pw - W) - camx) * blend);
+    camy = Math.round(camy + (clamp(b.y - H / 2 + 18, 0, M.ph - H) - camy) * blend);
+    if (impact && t < 1.95 && !motionPreference?.matches) camy += Math.round(Math.sin(t * 90) * 3 * (1.95 - t) / .3);
+  }
   if (G.shake > 0) { camx += irnd(-2, 2); camy += irnd(-2, 2); }
+  aimCamera = { x: camx, y: camy };
   ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, W, H);
   drawMap(camx, camy);
   ctx.save(); ctx.translate(-camx, -camy);
+  drawEnvironment(camx,camy,false);
   drawGardenWind(camx,camy,false);
+  if(G.regionKey==='woods'&&M.errands?.tools.done) {
+    for(const [i,a] of ['rope','stone','knife'].entries())sheets.ww_lost_tools.draw(a,0,(153+i)*TS+8,49*TS+8);
+  }
   const sh = sheets.shadow;
   const vis = it => {
     const art=it.d && sheets[it.d.s], half=art ? art.w/2 : 90, tall=art ? art.h : 150;
     return it.x+half>camx && it.x-half<camx+W && it.y+24>camy && it.y-tall<camy+H;
   };
   const list = [];
-  for (const q of M.props) if (vis(q)) { propShadow(q); list.push({ sy: q.sy, prop: q }); }
-  for (const k of M.keepers) if (k.npc && vis(k)) { sh.draw('idle', 0, k.x, k.y + 7); list.push({ sy: k.y + 8, keeper: k }); }
+  for (const q of M.props) if (vis(q.life ? {...q,x:q.life.x,y:q.life.y} : q)) {
+    propShadow(q);
+    list.push({ sy: q.sy+(q.life&&!motionPreference?.matches?q.life.y-q.y:0), prop: q });
+  }
+  for (const k of M.keepers) if (k.npc && keeperVisible(k) && !(k.shop==='apothecary'&&!META.story.morrel) && vis(k)) { sh.draw('idle', 0, k.x, k.y + 7); list.push({ sy: k.y + 8, keeper: k }); }
   for (const e of G.enemies) { const d = ETYPES[e.type]; if (e.boss) sh.draw('idle', 0, e.x, e.y + 14, { scale: 2 }); else sh.draw('idle', 0, e.x, e.y + (d.fly ? 10 : 7), { alpha: d.fly ? 0.5 : 1 }); list.push({ sy: e.y, e }); }
-  if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7); list.push({ sy: p.y, player: true }); }
+  // Match the hero's planted feet to base-anchored props and keepers, even for taller hero art.
+  if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7); list.push({ sy: p.y + 8, player: true }); }
   for (const pk of G.pickups) list.push({ sy: pk.kind === 'chest' ? pk.y + 6 : pk.y - 1000, pk });
   list.sort((a, b) => a.sy - b.sy);
   for (const it of list) {
     if (it.prop) drawProp(it.prop);
-    else if (it.keeper) sheets[it.keeper.npc].draw(HUB.menu && HUB.menu.t === it.keeper ? 'talk' : 'idle', it.keeper.at + HUB.t * 1000, it.keeper.x, it.keeper.y-(sheets[it.keeper.npc].h-16)/2, { flip: p.x < it.keeper.x - 2 });
+    else if (it.keeper) {
+      const k=it.keeper;
+      if(k.role==='morrel') {sheets.farm_supplies.draw('flour_sack',0,k.x-18,k.y+3);sheets.potion.draw('idle',HUB.t*1000,k.x-18,k.y-6);}
+      sheets[k.npc].draw(HUB.menu && HUB.menu.t === k ? 'talk' : 'idle', k.at + HUB.t * 1000, k.x, k.y-(sheets[k.npc].h-16)/2, { flip: p.x < k.x - 2 });
+    }
     else if (it.e) {
       const e = it.e, d = ETYPES[e.type], s = sheets[e.type];
+      if (e.entering) {
+        if (G.bossIntro?.queue[0] === e) drawBossEntrance(e, G.bossIntro.t);
+        continue;
+      }
       const bob = d.fly ? Math.sin(e.at / 150) * 2 : 0, frozen = G.freeze > 0 && !e.boss;
+      if(e.lodgeCaptain) {
+        ctx.fillStyle='#181425';ctx.fillRect(Math.round(e.x)-13,Math.round(e.y)-17,26,5);
+        ctx.fillStyle='#feae34';ctx.fillRect(Math.round(e.x)-12,Math.round(e.y)-16,Math.ceil(24*e.hp/e.maxHp),3);
+        sheets.ui_glyph.draw('star',0,e.x,e.y-23);
+      }
       if (e.tele > 0) s.drawFrame(s.anim('walk').to, e.x, e.y + bob, { flip: e.flip, alpha: d.alpha });
       else s.draw('walk', frozen ? 0 : e.at, e.x, e.y - (e.boss ? 4 : 0) + bob, { flip: e.flip, white: e.flash > 0, alpha: frozen ? 0.7 : d.alpha });
       if (e.slow > 0 || frozen) { ctx.fillStyle = 'rgba(44,232,245,0.35)'; ctx.fillRect(Math.round(e.x) - 6, Math.round(e.y) - 6, 12, 12); }
@@ -1619,13 +2408,16 @@ function render() {
   for (const pr of G.projectiles) {
     if (pr.delay > 0 || pr.type === 'slash') continue;
     const s = sheets[pr.type];
+    drawWeaponTrail(pr);
+    drawWeaponAccent(pr);
     if (pr.type === 'whip') s.draw('swing', pr.t * 1000, pr.x, pr.y, { flip: pr.flip, scale: pr.scale });
-    else if (pr.type === 'fireball' || pr.type === 'ice_shard') s.draw('fly', pr.t * 1000, pr.x, pr.y, { rot: pr.rot });
+    else if (pr.type === 'ice_shard') drawSnowflake(pr.x, pr.y, 5 + 7 * clamp(pr.t / pr.bloomAt, 0, 1), pr.t * 2);
+    else if (pr.type === 'fireball') s.draw('fly', pr.t * 1000, pr.x, pr.y, { rot: pr.rot });
     else if (pr.type === 'lightning') s.draw('strike', pr.t * 1000, pr.x, pr.y);
-    else s.draw(s.first.name, pr.t * 1000, pr.x, pr.y);
+    else s.draw(s.first.name, pr.t * 1000, pr.x, pr.y, { white: pr.type === 'bomb' && pr.life < 0.3 && Math.floor(pr.t * 20) % 2 === 0 });
   }
-  if (G.starPos) for (let i = 0; i < G.starPos.length; i++) sheets.star.draw('fly', G.frame * 16 + i * 100, G.starPos[i].x, G.starPos[i].y);
-  if (G.bookPos) for (let i = 0; i < G.bookPos.length; i++) sheets.holy_book.draw('idle', G.frame * 16 + i * 100, G.bookPos[i].x, G.bookPos[i].y);
+  drawOrbitWeapons('star', G.starPos, 32, 3.2, 'fly');
+  drawOrbitWeapons('holy_book', G.bookPos, 54, 2.1, 'idle');
   for (const e of G.enemies) if (e.tele > 0) { ctx.strokeStyle = 'rgba(254,231,52,0.8)'; ctx.beginPath(); ctx.arc(e.bolt.x, e.bolt.y, 10 + Math.sin(G.time * 30) * 2, 0, 6.283); ctx.stroke(); }
   for (const e of G.enemies) if (e.aim) {
     const k = 1 - e.aimT / 0.4, ax = Math.round(e.aim.x), ay = Math.round(e.aim.y);
@@ -1635,25 +2427,67 @@ function render() {
     ctx.fillStyle = 'rgba(228,59,68,' + (0.3 + k * 0.5) + ')'; ctx.beginPath(); ctx.arc(ax, ay + 3, 3, 0, 6.283); ctx.fill();
   }
   // a cleared waystone glows: it is the way home
+  if(META.waypoints[G.regionKey]){
+    const wp=waypointPosition(G.regionKey);
+    sheets.waystone.draw('glow',G.frame*16,wp.x,wp.y);
+    text('WAYPOINT',wp.x,wp.y-22,'#2ce8f5',6,'center');
+  }
   if (curReg().state === 'cleared' && M.stone) {
     ctx.strokeStyle = `rgba(44,232,245,${0.4 + Math.sin(G.time * 4) * 0.3})`;
     ctx.beginPath(); ctx.arc(M.stone.x, M.stone.y + 4, 16 + Math.sin(G.time * 4) * 2, 0, 6.283); ctx.stroke();
   }
-  for (const f of G.fx) sheets[f.sheet].draw(f.anim, f.t, f.x, f.y);
+  for (const f of G.fx) {
+    if (f.sheet === 'ice_bloom') {
+      const u = clamp(f.t / 450, 0, 1), r = f.radius * (0.3 + 0.7 * Math.min(1, u * 3));
+      ctx.save(); ctx.globalAlpha = (1 - u) * 0.7;
+      ctx.fillStyle = '#2ce8f5'; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        drawSnowflake(f.x + Math.cos(a) * r * 0.75, f.y + Math.sin(a) * r * 0.75, 4 * (1 - u) + 2, a);
+      }
+      ctx.restore();
+    } else sheets[f.sheet].draw(f.anim, f.t, f.x, f.y, { scale: f.scale, alpha: f.alpha });
+  }
   drawGardenWind(camx,camy,true);
+  drawEnvironment(camx,camy,true);
   drawServiceLabel();
+  // Draw above foliage so an important conversation cannot disappear behind a tree.
+  if(!HUB.menu)for(const k of M.keepers)if(vis(k)) {
+    const marker=keeperQuestMarker(k);if(!marker)continue;
+    const x=Math.round(k.x),y=Math.round(k.y-(k.npc?Math.max(24,sheets[k.npc].h+4):28));
+    ctx.fillStyle='#181425';ctx.fillRect(x-8,y-10,16,19);
+    ctx.fillStyle=marker==='!'?'#fee761':'#a2e89a';ctx.fillRect(x-6,y-8,12,14);ctx.fillRect(x-2,y+6,4,2);
+    text(marker,x,y-6,'#181425',10,'center');
+  }
   for (const t of G.texts) text(t.str, Math.round(t.x), Math.round(t.y), t.color, 8, 'center');
   ctx.restore();
   if (curReg().night) { ctx.fillStyle = 'rgba(20,16,70,0.42)'; ctx.fillRect(0, 0, W, H); }
   else if (G.begun && curReg().state !== 'cleared' && curReg().T < 60) { ctx.fillStyle = `rgba(60,20,80,${(60 - curReg().T) / 60 * 0.3})`; ctx.fillRect(0, 0, W, H); }
-  drawHud();
+  if (G.bossIntro) {
+    const { queue, t } = G.bossIntro, b = queue[0], def = BOSS_ENTRANCES[b.type] || { color: '#e43b44', line: 'A CROWN AWAKENS' };
+    ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, W, 34); ctx.fillRect(0, H - 48, W, 48);
+    text(def.line, W / 2, 14, def.color, 6, 'center');
+    text((b.enraged ? 'ENRAGED ' : '') + ETYPES[b.type].title, W / 2, H - 36, def.color, 12, 'center');
+    text(t < 3.1 ? 'AWAKENING' : 'READY YOURSELF', W / 2, H - 16, '#c0cbdc', 6, 'center');
+  } else drawHud();
   if (HUB.menu) drawMenu(HUB.menu, 1 / 60);
   else if (G.state === 'levelup') drawLevelUp();
   else if (G.state === 'choice') drawChoice();
   else if (G.state === 'map') drawMapOverlay();
-  else if (G.state === 'pause') { dim(); text('PAUSED', W / 2, H / 2 - 12, '#fee761', 16, 'center'); text('P TO RESUME   M FOR THE MAP', W / 2, H / 2 + 14, '#c0cbdc', 8, 'center'); text(G.risk ? 'Q TO GIVE UP. EVERYTHING AT STAKE IS LOST.' : 'Q TO GIVE UP AND WALK BACK TO THE WARD', W / 2, H / 2 + 30, G.risk ? '#e43b44' : '#8b9bb4', 6, 'center'); }
+  else if (G.state === 'pause') { dim(); text('V / CLICK: SWORD AIM ' + (manualSwordAim ? 'MANUAL' : 'AUTO'), W / 2, H / 2 + 58, '#fee761', 7, 'center'); text('MANUAL: MOUSE TO AIM, WASD / ARROWS TO MOVE', W / 2, H / 2 + 72, '#c0cbdc', 6, 'center'); text('PAUSED', W / 2, H / 2 - 12, '#fee761', 16, 'center'); text('P TO RESUME   M FOR THE MAP', W / 2, H / 2 + 14, '#c0cbdc', 8, 'center'); text(G.risk ? 'Q TO GIVE UP. EVERYTHING AT STAKE IS LOST.' : 'Q TO GIVE UP AND WALK BACK TO THE WARD', W / 2, H / 2 + 30, G.risk ? '#e43b44' : '#8b9bb4', 6, 'center'); text(G.begun ? 'T TO GIVE UP AND RETURN TO THE TITLE AND YOUR FILES' : 'T FOR THE TITLE AND YOUR FILES', W / 2, H / 2 + 40, '#8b9bb4', 6, 'center'); }
   else if (G.state === 'over') drawOver();
   else if (G.state === 'clear') drawClear();
+  if(G.waypointTutorial&&G.state==='play'){
+    dim(.8);drawPanel(32,56,416,164,true);
+    text('WAYPOINT UNLOCKED',W/2,72,'#2ce8f5',14,'center');
+    text('YOUR JOURNEY IS NOW ON THE WORLD MAP.',W/2,102,'#fee761',8,'center');
+    text('ENTER A ZONE TO UNLOCK ITS WAYPOINT FOR GOOD.',W/2,122,'#c0cbdc',8,'center');
+    text('IN MAPLE GARDEN, PRESS M AND SELECT A WAYPOINT.',W/2,142,'#c0cbdc',8,'center');
+    text('CHOOSE FAST TRAVEL TO VISIT IT AGAIN.',W/2,158,'#c0cbdc',8,'center');
+    text('OUTSIDE TOWN, FOLLOW THE CONNECTING TRAILS.',W/2,174,'#c0cbdc',8,'center');
+    text('M: OPEN WORLD MAP     ENTER: CONTINUE',W/2,198,'#fee761',8,'center');
+  }
   if (touch && G.state === 'play') {
     ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(touch.ox, touch.oy, 24, 0, 6.283); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; const dx = touch.x - touch.ox, dy = touch.y - touch.oy, d = Math.hypot(dx, dy) || 1, l = Math.min(d, 24);
@@ -1661,7 +2495,25 @@ function render() {
   }
 }
 function iconFrame(name) { return name === 'lightning' ? 1 : 0; }
+function drawSnowflake(x, y, radius, rotation = 0) {
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y));
+  // Snapped pixels keep the six branching arms crisp as the flake grows.
+  for (const [color, size] of [['#124e89', 3], ['#2ce8f5', 2], ['#ffffff', 1]]) {
+    ctx.fillStyle = color;
+    const dot = (px, py) => ctx.fillRect(Math.round(px) - Math.floor(size / 2), Math.round(py) - Math.floor(size / 2), size, size);
+    for (let i = 0; i < 6; i++) {
+      const a = rotation + i * Math.PI / 3, dx = Math.cos(a), dy = Math.sin(a);
+      for (let n = 0; n <= radius; n++) dot(dx * n, dy * n);
+      for (const side of [-1, 1]) for (let n = 0; n <= radius * 0.3; n++) {
+        const b = a + side * Math.PI / 3;
+        dot(dx * radius * 0.55 + Math.cos(b) * n, dy * radius * 0.55 + Math.sin(b) * n);
+      }
+    }
+  }
+  ctx.restore();
+}
 function drawIcon(name, x, y, scale) {
+  if (name === 'ice_shard') { drawSnowflake(x, y, 7 * (scale || 1)); return; }
   const s = sheets[name], f = iconFrame(name), w = name === 'whip' ? 32 : s.w;
   s.drawFrame(f, x, y, { scale: (scale || 1) * (w >= 24 ? 0.65 : w === 8 ? 1.6 : 1) });
 }
@@ -1712,50 +2564,33 @@ function drawHud() {
   let rx = 6; for (const e in G.res) { text(RESONANCE[e].name, rx, H - 36, ELEMENTS[e].color, 5); rx += RESONANCE[e].name.length * 5 + 6; }
   const bosses = G.enemies.filter(e => e.boss);
   bosses.forEach((b, n) => { text((b.enraged ? 'ENRAGED ' : '') + ETYPES[b.type].title, W / 2, 30 + n * 14, b.enraged ? '#b55088' : '#e43b44', 6, 'center'); ctx.fillStyle = '#181425'; ctx.fillRect(W / 2 - 61, 38 + n * 14, 122, 6); ctx.fillStyle = b.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(W / 2 - 60, 39 + n * 14, Math.max(0, Math.round(120 * b.hp / b.maxHp)), 4); });
-  if (G.banner) { ctx.save(); ctx.globalAlpha = Math.min(1, G.banner.t * 2); text(G.banner.msg, W / 2, 72, G.banner.color, 10, 'center'); ctx.restore(); }
-  if (G.questShow > 0 && !bosses.length) text(`${REGION_DEFS[G.regionKey].quest.toUpperCase()}  -  M: MAP`, W / 2, 56, '#fee761', 6, 'center');
+  const objective=worldObjective(),notice=G.banner&&G.banner.msg!==objective;
+  if (notice) { ctx.save(); ctx.globalAlpha = Math.min(1, G.banner.t * 2); text(G.banner.msg, W / 2, 72, G.banner.color, Math.min(10, Math.floor((W-20)/G.banner.msg.length)), 'center'); ctx.restore(); }
+  if (!bosses.length && G.state==='play'&&!HUB.menu) text(objective, W/2, notice?88:72, G.questShow>0?'#fee761':'#c0cbdc', Math.min(6,Math.floor((W-20)/objective.length)), 'center');
   // the prompt line at the foot of the screen
   let prompt = null, pc = '#fee761';
   if (ward && !G.begun) prompt = 'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.';
-  if (HUB.near) prompt = `ENTER: ${HUB.near.who === 'NOTICE BOARD' ? 'READ THE BESTIARY' : 'TALK TO ' + HUB.near.who}`;
+  if (HUB.near) prompt = keeperInteractionPrompt(HUB.near);
   else if (G.nearHome) { prompt = 'ENTER: STEP INTO THE WAYSTONE AND GO HOME'; pc = (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff'; }
   else if (G.nearGate) {
     const g = G.nearGate, r = REGION_DEFS[g.to];
-    prompt = g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND`;
+    prompt = g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND`;
     pc = '#8b9bb4';
     if (r && r.future) text('(NOT BUILT YET: ' + r.hint + ')', W / 2, H - 40, '#5a6988', 5, 'center');
   }
-  if (prompt && G.state === 'play') text(prompt, W / 2, H - 30, pc, 6, 'center');
+  if (prompt && G.state === 'play' && !HUB.menu) text(prompt, W / 2, H - 30, pc, Math.min(6,Math.floor((W-12)/prompt.length)), 'center');
+  if(codexOpen() && G.state==='play' && !HUB.menu) text('C: CODEX',W-6,52,'#c0cbdc',6,'right');
   if (G.fast) text('FAST x4', W / 2, 250, '#f77622', 6, 'center');
+  if (manualSwordAim && aimPointer && G.state === 'play' && !HUB.menu) {
+    const x = Math.round(aimPointer.x), y = Math.round(aimPointer.y);
+    ctx.fillStyle = '#fee761';
+    ctx.fillRect(x - 5, y, 3, 1); ctx.fillRect(x + 3, y, 3, 1);
+    ctx.fillRect(x, y - 5, 1, 3); ctx.fillRect(x, y + 3, 1, 3);
+  }
   if (G.bot) text('AUTOPILOT', W / 2, 258, '#f77622', 6, 'center');
 }
-// The region map: the whole of Willow Meadows at two pixels per tile, with everything that matters.
-function drawMapOverlay() {
-  dim(0.85);
-  const M = G.map, p = G.player, R = curReg();
-  const sc = Math.max(1, Math.min(Math.floor(464 / M.tw), Math.floor(204 / M.th)));
-  const mw = M.tw * sc, mh = M.th * sc, ox = Math.round(W / 2 - mw / 2), oy = 26;
-  text(M.name || 'THE REGION', W / 2, 4, '#fee761', 10, 'center');
-  text(R.state === 'cleared' ? 'CLEARED. THE WAYSTONE LEADS HOME.' : REGION_DEFS[G.regionKey].quest.toUpperCase(), W / 2, 17, '#c0cbdc', 6, 'center');
-  ctx.fillStyle = '#181425'; ctx.fillRect(ox - 2, oy - 2, mw + 4, mh + 4);
-  ctx.drawImage(M.mini, 0, 0, M.tw, M.th, ox, oy, mw, mh);
-  const mx = t => ox + t * sc, my = t => oy + t * sc;
-  if (M.ward) { ctx.strokeStyle = '#fee761'; ctx.lineWidth = 1; ctx.strokeRect(mx(M.ward.x0 / TS) + 0.5, my(M.ward.y0 / TS) + 0.5, (M.ward.x1 - M.ward.x0) / TS * sc, (M.ward.y1 - M.ward.y0) / TS * sc); }
-  for (const bc of M.beacons) { ctx.fillStyle = bc.lit ? '#fee761' : '#5a6988'; ctx.fillRect(mx(bc.tx) - 1, my(bc.ty) - 1, sc + 2, sc + 2); }
-  for (const g of M.gates) { ctx.fillStyle = g.open ? '#63c74d' : '#e43b44'; ctx.fillRect(mx(g.tx) - 1, my(g.ty) - 1, sc + 2, sc + 2); }
-  if (M.camp) { ctx.fillStyle = META.camps.ford ? '#feae34' : '#5a6988'; ctx.fillRect(mx(M.camp.tx) - 1, my(M.camp.ty) - 1, sc + 2, sc + 2); }
-  for (const q of M.props) if ((q.name === 'chest' || q.name === 'vault') && !q.taken) sheets.chest.draw('closed', 0, mx(q.tx), my(q.ty), { scale: 0.75 });
-  if (M.runegate && !M.runegate.open) sheets.rune_gate.draw('closed', 0, mx(M.runegate.tx), my(M.runegate.ty), { scale: 0.75 });
-  if (M.stone) sheets.waystone.draw('glow', G.frame * 16, mx(M.stone.tx), my(M.stone.ty));
-  if (M.objects.great_gate) { const o = M.objects.great_gate; sheets.ui_lock.draw('locked', 0, mx(o.x), my(o.y)); }
-  for (const e of G.enemies) if (e.boss) sheets.ui_glyph.draw('cross', 0, mx(e.x / TS), my(e.y / TS));
-  if ((G.frame / 12 | 0) % 2 === 0) sheets.portrait.draw(G.hero.portrait, 0, mx(p.x / TS), my(p.y / TS));
-  const y2 = oy + mh + 8;
-  text(!G.begun ? 'THE WARD IS SAFE. THE CLOCK STARTS WHEN YOU LEAVE IT.' : R.state === 'cleared' ? 'DAWN. THIS REGION IS YOURS.' : R.night ? 'NIGHT HAS FALLEN' : `${fmtTime(R.T)} UNTIL NIGHTFALL`,
-    W / 2, y2, !G.begun ? '#8b9bb4' : R.state === 'cleared' ? '#63c74d' : R.night ? '#b55088' : '#fee761', 8, 'center');
-  text(`BEACONS ${R.beacons}/${M.beacons.length} OPEN THE VAULT      GOLD RING = THE WARD      LOCK = THE GREAT GATE`, W / 2, y2 + 14, '#8b9bb4', 6, 'center');
-  text('M / ESC: BACK', W / 2, H - 12, '#8b9bb4', 6, 'center');
-}
+// The full-resolution field atlas is isolated from combat and balance code.
+function drawMapOverlay() { renderPixelMap(); }
 function drawLevelUp() { renderPixelLevelUp(); }
 function drawChoice() {
   dim(0.8);
@@ -1765,6 +2600,9 @@ function drawChoice() {
   text('WHAT THIS RUN IS WORTH RIGHT NOW', W / 2, 52, '#fee761', 8, 'center');
   sheets.acorn.draw('idle', G.frame * 16, W / 2 - 96, 70); text(`${st.total} ACORNS  (QUEST BONUS ${st.bonus}, GREED x${G.mods.greed.toFixed(2)})`, W / 2 - 86, 66, '#ffffff', 6);
   const lines = [];
+  if(G.carriedBook&&!META.story.bookRecovered)lines.push('LOST BOOK: BRING IT SAFELY HOME TO ELWIN');
+  if(G.maps.woods?.campState==='restored'&&!META.camps.lanternrest)lines.push('LANTERNREST: NEW STARTING POINT IF YOU GO HOME');
+  if(G.maps.woods?.lodgeState==='rescued'&&!META.story.fern)lines.push('GO HOME TO RECRUIT FERN');
   for (const k of G.cleared) lines.push(`${REGION_DEFS[k].name} CLEARED${regionClears(k) ? '' : ' (FIRST TIME: CHARTED)'}`);
   const newLands = REGION_ORDER.filter(k => !regionClears(k) && G.cleared.includes(k)).length;
   if (newLands) lines.push(`SHRINE BLESSINGS WOULD REACH LV ${Math.min(5, 1 + before + newLands)}`);
@@ -1773,27 +2611,15 @@ function drawChoice() {
   if (gain) lines.push(`${G.hero.name.toUpperCase()} MASTERY +${gain}`);
   if (G.cleared.includes('meadow') && !heroOpen('violet')) lines.push('VIOLET WOULD JOIN THE HALL OF HEROES');
   lines.slice(0, 5).forEach((l, i) => text(l, W / 2 - 96, 80 + i * 10, '#63c74d', 6));
-  if (!c.confirm) {
-    text('GO HOME: BANK ALL OF IT IN THE WARD.   PRESS ON: THE GATES OPEN AND ALL OF IT IS AT STAKE.', W / 2, 152, '#c0cbdc', 5, 'center');
-    const b0 = choiceBtnRect(0), b1 = choiceBtnRect(1);
-    drawPanel(b0.x, b0.y, b0.w, b0.h, c.sel === 0); text('GO HOME', b0.x + b0.w / 2, b0.y + 8, c.sel === 0 ? '#fee761' : '#ffffff', 10, 'center'); text('KEEP EVERYTHING', b0.x + b0.w / 2, b0.y + 26, '#63c74d', 6, 'center');
-    drawPanel(b1.x, b1.y, b1.w, b1.h, c.sel === 1); text('PRESS ON', b1.x + b1.w / 2, b1.y + 8, c.sel === 1 ? '#fee761' : '#ffffff', 10, 'center'); text('RISK EVERYTHING', b1.x + b1.w / 2, b1.y + 26, '#e43b44', 6, 'center');
-    if (c.sel === 1) text('IF YOU DIE OUT THERE YOU LOSE EVERYTHING ABOVE. NO ACORNS. NO CLEARS. NOTHING.', W / 2, 216, (G.frame / 15 | 0) % 2 ? '#e43b44' : '#ffffff', 6, 'center');
-    else text('NIGHT KEEPS COMING AND THE BEASTS KEEP GROWING. ONLY THE WAYSTONE LEADS HOME.', W / 2, 216, '#8b9bb4', 6, 'center');
-    sheets.ui_cursor.draw('bounce', G.frame * 16, (c.sel === 0 ? b0.x : b1.x) - 8, b0.y + 20);
-    text(`LEFT / RIGHT   ENTER: CHOOSE${c.atStone ? '   ESC: NOT YET' : ''}`, W / 2, H - 14, '#8b9bb4', 6, 'center');
-  } else {
-    ctx.fillStyle = 'rgba(228,59,68,0.2)'; ctx.fillRect(0, 148, W, 92);
-    text('ARE YOU SURE?', W / 2, 150, '#e43b44', 14, 'center');
-    text('DIE OUT THERE AND YOU WALK HOME WITH NOTHING.', W / 2, 168, '#ffffff', 6, 'center');
-    text(`NOT THE ${st.total} ACORNS. NOT THE CLEARS. NOT THE MASTERY.`, W / 2, 178, (G.frame / 15 | 0) % 2 ? '#e43b44' : '#ffffff', 6, 'center');
-    const b0 = { x: W / 2 - 200, y: 192, w: 190, h: 34 }, b1 = { x: W / 2 + 10, y: 192, w: 190, h: 34 };
-    drawPanel(b0.x, b0.y, b0.w, b0.h, c.sel === 0); text('NO, TAKE ME HOME', b0.x + b0.w / 2, b0.y + 8, c.sel === 0 ? '#fee761' : '#ffffff', 8, 'center'); text('BANK IT ALL', b0.x + b0.w / 2, b0.y + 22, '#63c74d', 6, 'center');
-    drawPanel(b1.x, b1.y, b1.w, b1.h, c.sel === 1); text('YES, RISK IT ALL', b1.x + b1.w / 2, b1.y + 8, c.sel === 1 ? '#e43b44' : '#ffffff', 8, 'center'); text('I KNOW WHAT I AM DOING', b1.x + b1.w / 2, b1.y + 22, '#e43b44', 6, 'center');
-    sheets.ui_cursor.draw('bounce', G.frame * 16, (c.sel === 0 ? b0.x : b1.x) - 8, b0.y + 17);
-    text('LEFT / RIGHT   ENTER: CHOOSE   ESC: BACK', W / 2, H - 14, '#8b9bb4', 6, 'center');
-  }
+  text('RETURN TO THE WARD TO SECURE YOUR REWARDS AND DISCOVERIES.', W / 2, 152, '#c0cbdc', 6, 'center');
+  const b = choiceBtnRect();
+  drawPanel(b.x, b.y, b.w, b.h, true);
+  text('GO HOME', b.x + b.w / 2, b.y + 8, '#fee761', 10, 'center');
+  text('KEEP EVERYTHING', b.x + b.w / 2, b.y + 26, '#63c74d', 6, 'center');
+  sheets.ui_cursor.draw('bounce', G.frame * 16, b.x - 8, b.y + 20);
+  text('ENTER: GO HOME', W / 2, H - 14, '#8b9bb4', 6, 'center');
 }
+
 function drawOver() {
   dim();
   const lost = G.lost;
@@ -1806,7 +2632,7 @@ function drawOver() {
     text('WHAT YOU LEARNED STAYS: THE BESTIARY, THE CAMPS YOU LIT, THE RECORDS.', W / 2, 176, '#8b9bb4', 6, 'center');
   } else {
     sheets.acorn.draw('idle', G.time * 1000, W / 2 - 60, 168); text(`+${G.earned} ACORNS CARRIED HOME`, W / 2 - 50, 164, '#b86f50');
-    const tips = ['THE SHRINE MAKES EVERY RUN A LITTLE STRONGER.', 'FARM THE MEADOWS, THEN GO FOR KINGSHILL.', 'PRESS M FOR THE MAP. PLAN THE ROUTE BEFORE NIGHT.', 'LIGHT THE THREE BEACONS AND THE VAULT OPENS.', 'LIGHT THE FORD CAMP AND YOU CAN SET OUT FROM IT.', 'BEASTS FEAR DIFFERENT THINGS. THE NOTICE BOARD REMEMBERS.', 'A LV 5 WEAPON AND ITS PARTNER ITEM EVOLVE INTO SOMETHING FEARSOME.'];
+    const tips = ['THE SHRINE MAKES EVERY RUN A LITTLE STRONGER.', 'FARM THE MEADOWS, THEN GO FOR KINGSHILL.', 'PRESS M FOR THE MAP. PLAN THE ROUTE BEFORE NIGHT.', 'LIGHT THE THREE BEACONS AND THE VAULT OPENS.', 'LIGHT THE FORD CAMP AND YOU CAN SET OUT FROM IT.', 'BEASTS FEAR DIFFERENT THINGS. THE NOTICE BOARD REMEMBERS.'];
     text(tips[META.runs % tips.length], W / 2, 186, '#8b9bb4', 6, 'center');
   }
   G.notes.forEach((n, i) => text(n, W / 2, 200 + i * 10, '#63c74d', 6, 'center'));
@@ -1823,6 +2649,31 @@ function drawClear() {
   G.notes.forEach((n, i) => text(n, W / 2, 176 + i * 10, '#63c74d', 6, 'center'));
   if (G.clearT > 1 && (G.frame / 30 | 0) % 2 === 0) text('PRESS ENTER TO RETURN TO THE WARD', W / 2, 240, '#c0cbdc', 8, 'center');
 }
+// back to the title (and from there the file select). Leaving a run this way is giving up, like Q on the pause screen.
+function toTitle() { touch = null; HUB.menu = null; HUB.near = null; hideKeeperMenu(); G = null; screen = 'title'; }
+// file select: three files, pick one to enter the garden; X deletes one after a second question
+const FILES = { sel: 0, confirm: -1, yes: false };
+function openFiles() {
+  let n = lastFile(); for (let i = 1; !n && i <= SAVE_FILES; i++) if (fileUsed(i)) n = i;
+  FILES.sel = Math.max(0, n - 1); FILES.confirm = -1; FILES.yes = false; screen = 'files';
+}
+function pickFile(n) { useFile(n); hideKeeperMenu(); SFX.levelup(); returnToWard(); }
+function askDelete(i) { if (!fileUsed(i + 1)) return; FILES.sel = i; FILES.confirm = i; FILES.yes = false; SFX.select(); }
+function answerDelete(yes) { if (yes) { deleteFile(FILES.confirm + 1); SFX.hit(); } else SFX.select(); FILES.confirm = -1; }
+function filesPress(k) {
+  if (FILES.confirm >= 0) {
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D', 'ArrowUp', 'ArrowDown', 'w', 's', 'W', 'S', 'Tab'].includes(k)) { FILES.yes = !FILES.yes; SFX.select(); }
+    else if (k === 'Enter' || k === ' ') answerDelete(FILES.yes);
+    else if (k === 'Escape' || k === 'Backspace') answerDelete(false);
+    return;
+  }
+  if (k === 'ArrowUp' || k === 'w' || k === 'W') { FILES.sel = (FILES.sel + SAVE_FILES - 1) % SAVE_FILES; SFX.select(); }
+  else if (k === 'ArrowDown' || k === 's' || k === 'S') { FILES.sel = (FILES.sel + 1) % SAVE_FILES; SFX.select(); }
+  else if (k === 'Enter' || k === ' ') pickFile(FILES.sel + 1);
+  else if (k === 'Delete' || k === 'x' || k === 'X') askDelete(FILES.sel);
+  else if (k === 'Escape' || k === 'Backspace') { hideKeeperMenu(); screen = 'title'; SFX.select(); }
+}
+function renderFiles(dt) { title.t += dt; drawTitleWorld(Math.round(title.t * 20), 0); dim(0.5); renderFileSelect(dt); }
 // title screen
 const title = { t: 0, parade: [] };
 function renderTitle(dt) {
@@ -1842,7 +2693,7 @@ function renderTitle(dt) {
   sheets.star.draw('fly', title.t * 1000, W / 2 - 160, 62); sheets.star.draw('fly', title.t * 1000 + 100, W / 2 + 160, 62);
   text('2.0 THE REALM', W / 2 + 128, 92, '#c0cbdc', 8, 'center');
   if ((title.t * 2 | 0) % 2 === 0) text('PRESS ENTER OR TAP TO ENTER THE MAPLE GARDEN', W / 2, 126, '#c0cbdc', 8, 'center');
-  text('WASD / ARROWS TO MOVE  -  WEAPONS FIRE ON THEIR OWN  -  M FOR THE MAP', W / 2, 148, '#8b9bb4', 6, 'center');
+  text('WASD / ARROWS TO MOVE  -  AUTO ATTACK  -  V: SWORD AIM  -  M: MAP', W / 2, 148, '#8b9bb4', 6, 'center');
   text('CASTLE LUMEN STANDS SEALED. CLEAR THE MEADOWS, THEN GO HOME RICH OR RISK IT ALL.', W / 2, 160, '#8b9bb4', 6, 'center');
 }
 
@@ -1852,26 +2703,166 @@ function renderTitle(dt) {
 // in front of their doors; walking up and pressing Enter opens the same menus the old hub had,
 // drawn over a paused game.
 const HUB = { menu: null, near: null, t: 0 };
+function keeperVisible(k) {
+  if(k.role==='woodsSide'&&k.node>=0) return !!G.map.errands?.[k.errand]?.started&&!G.map.errands[k.errand].found.includes(k.node);
+  if(k.role==='rangerLodge') return G.map.campState==='restored' && G.map.lodgeState!=='secured';
+  if(k.role==='gateLead') return !META.story.morrel;
+  if(k.role==='morrel') return !META.story.morrel;
+  if(k.role==='morrelTown') return !!META.story.morrel;
+  if(k.role==='violetRescue') return !!META.story.morrel&&!!META.story.bossLead&&!heroOpen('violet');
+  if(k.role==='townHero') return (k.hero!=='violet'||!!META.story.morrel)&&heroOpen(k.hero)&&META.hero!==k.hero;
+  return true;
+}
+function syncWoodsErrands(M) {
+  const errands=M.errands;if(!errands)return;
+  const data=M.objects.woods_errands;
+  M.props=M.props.filter(p=>!p.name.startsWith('ww_lost_tools')||!data.tools.nodes.some(([x,y],i)=>p.tx===x&&p.ty===y&&errands.tools.found.includes(i)));
+  for(const p of M.props)if(p.name==='ww_spring_lantern') {
+    const i=data.lanterns.nodes.findIndex(([x,y])=>p.tx===x&&p.ty===y);
+    p.d={...p.d,a:errands.lanterns.found.includes(i)?'lit':'unlit'};
+  }
+  if(typeof atlas!=='undefined')atlas.map=null;
+}
+function meadowBossReady() { return !!META.story.morrel && ((!!META.story.bossLead && !!META.story.rescue) || heroOpen('violet')); }
+function hallHeroes(m) { return m.t.hero ? [m.t.hero] : [...HERO_ORDER,null]; }
+function farmBeaconLit() { return !!G.maps.meadow?.beacons.find(b=>b.tx===43&&b.ty===60)?.lit; }
+function worldObjective() {
+  if(G.carriedBook&&!META.story.bookRecovered)return 'LOST BOOK RECOVERED - RETURN HOME AT LANTERNREST';
+  if(G.regionKey==='meadow'&&!G.begun&&META.story.bookRecovered&&!META.story.bookHandedIn)return 'BRING THE LOST BOOK TO ELWIN AT THE SPELL PAVILION';
+  if(HUB.near?.role==='woodsSide') {
+    const k=HUB.near,e=G.map.errands[k.errand];
+    if(!e.done)return `OPTIONAL: ${k.errand==='tools'?'ROWAN\'S TOOLKIT':'SPRING LANTERNS'} ${e.found.length}/3 - ENTER`;
+  }
+  if(G.regionKey==='woods') {
+    const state=G.map.campState;
+    if(state==='idle')return HUB.near?.role==='lanternrest'?'EXAMINE THE OVERGROWN WAYSTONE':'FIND LANTERNREST - WEST OF THE FALLEN OAK - M: MAP';
+    if(state==='fighting')return `CLEAR LANTERNREST: ${G.map.campKills}/6 BRIARLINGS`;
+    if(state==='cleared')return 'RETURN TO LANTERNREST AND RESTORE THE WAYSTONE';
+    if(!META.camps.lanternrest)return 'LANTERNREST RESTORED - RETURN HOME TO SECURE THE ROUTE';
+    if(G.map.lodgeState==='idle')return 'FIND FERN - CROSS THE WEST BRIDGE TO THE RANGER LODGE';
+    if(G.map.lodgeState==='fighting')return `DEFEND THE LODGE: ${G.map.lodgeKills}/5 - DEFEAT THE BRIAR CAPTAIN`;
+    if(G.map.lodgeState==='cleared')return 'THE LODGE IS SAFE - TALK TO FERN';
+    if(G.map.lodgeState==='rescued')return 'BRING FERN HOME - RETURN TO LANTERNREST';
+    if(META.story.bookLead&&!META.story.bookRecovered&&!META.story.bookHandedIn)return G.map.runegate?.open?'THE ROOT ARCHIVE IS OPEN - FIND THE LOST BOOK - M: MAP':'FIND THE LOST BOOK - LIGHT THE THREE WOODS BEACONS - M: MAP';
+    if(curReg().state==='cleared')return 'WOODS CLEARED - RETURN HOME AT EITHER WAYSTONE';
+    return 'SEEK THE HOLLOW OAK - OPTIONAL: BEACONS AND SPORE GARDEN';
+  }
+  if(G.regionKey==='meadow') {
+    const s=META.story;
+    if(!s.morrel&&!s.errand&&!s.beacons)return !G.begun&&!s.gateLead?'TALK TO TAM BESIDE THE SOUTH GATE':'FIND MORREL AT WINDMILL FARM - M: MAP';
+    if(!s.morrel) return s.beacons?'QUEST 1: RETURN TO MORREL AT WINDMILL FARM':`QUEST 1: LIGHT THE BEACONS ${curReg().beacons}/${G.map.beacons.length} - M: MAP`;
+    if(!heroOpen('violet')) return !s.bossLead?'TALK TO MORREL BY THE TOWN FOUNTAIN':!s.rescue?'QUEST 2: FIND VIOLET AT KINGSHILL - M: MAP':'QUEST 2: HELP VIOLET DEFEAT THE KING';
+  }
+  if(G.regionKey==='meadow'&&!G.begun&&regionClears('woods')&&!META.story.bookLead&&!META.story.bookHandedIn)return 'ELWIN HAS NEWS OF A LOST BOOK - VISIT THE SPELL PAVILION';
+  if(G.regionKey==='meadow'&&heroOpen('violet'))return !META.story.woodsLead?'TALK TO VIOLET IN THE TOWN SQUARE':!G.begun?'FOLLOW THE WESTERN TRAIL TO THE WOODS - M: WORLD MAP':'TAKE THE WESTERN GATE TO THE WOODS - M: MAP';
+  const M=G.map, vault=M.props.find(p=>p.name==='vault');
+  return vault?.taken?'VAULT CLAIMED - SEEK THE GUARDIAN - M: MAP':M.runegate?.open?'VAULT OPEN - CLAIM YOUR TREASURE - M: MAP':`BEACONS ${curReg().beacons}/${M.beacons.length} - LIGHT ALL TO OPEN THE VAULT`;
+}
 function openKeeper(t) {
+  if(!keeperVisible(t)) return;
+  if(t.menu==='setout'){HUB.menu=null;openWorldMap();return;}
+  if(t.role==='morrelTown'&&heroOpen('violet'))t={...t,title:'OUR GROWING TOWN',line:'Violet is home! Our friends are gathering in the town square.'};
+  if(t.menu==='unlocks')t={...t,line:META.story.bookHandedIn?'The book is yours now. Keep it close on your travels.':META.story.bookRecovered?'You found it! Set it here, where the roots cannot reach.':bookQuestItem()?'A book vanished into the roots long ago. If you find it, bring it home.':'Thunder and enchanted orbs. There is old magic in these woods.'};
+  if(t.role==='woodsSide'&&t.node<0) {
+    const e=G.map.errands[t.errand];
+    t={...t,npc:t.errand==='tools'?'ww_woodcutter':undefined,line:e.done?(t.errand==='tools'?'There they are! Now I can mend our camp. Thank you for looking in the quiet corners of the Woods.':'The water remembers every little light. Rest here whenever the trail has been hard on you.'):t.line};
+  }
+  if(t.role==='rangerLodge') {
+    const state=G.map.lodgeState;
+    t={...t,line:state==='fighting'?'The Briar Captain is guarding the journal. Keep moving in the clearing; the moths can cross the trees.':state==='cleared'?'You came back for me. The journal names an old sanctuary beyond the Root Archive. Let us get it safely to town first.':state==='rescued'?'I can follow the trail from here. Return to the Lanternrest waystone and choose home. I will meet you in the town square.':t.line};
+  }
+  if(t.role==='lanternrest'&&G.map.campState==='restored')t={...t,line:META.camps.lanternrest?'Lanternrest shines again. Its path is known to the town. Rest here before choosing your next expedition.':'The light has returned. Carry this discovery home to secure the route, or explore deeper with it at stake.'};
+  if(t.hero==='violet'&&!META.story.woodsLead)t={...t,menu:'errand',role:'woodsLead',title:'BEYOND THE FALLEN OAK',line:'Those creatures came from the Woods. I know an old trail to Lanternrest. Restore its waystone and we can explore from there.'};
+  if(t.shop==='apothecary'&&!META.story.morrel) t={...t,npc:null,menu:'note',who:'MORREL\'S NOTE',line:'Gone to Windmill Farm to tend the beacons. Find me beside the farm beacon, southwest of town. - Morrel'};
   HUB.menu = { kind: t.menu, t, sel: 0, msg: null };
-  if (t.menu === 'hall') HUB.menu.sel = Math.max(0, HERO_ORDER.indexOf(META.hero));
+  if (t.menu === 'hall') HUB.menu.sel = Math.max(0, hallHeroes(HUB.menu).indexOf(META.hero));
   if (t.menu === 'bestiary') HUB.menu.sel = Math.max(0, ENEMY_ORDER.findIndex(k => beast(k).met));
   t.at = 0; SFX.select();
 }
 function closeMenu() { if (HUB.menu) { HUB.menu.t.at = 0; HUB.menu = null; hideKeeperMenu(); SFX.select(); } }
+// One source of truth for dialogue actions and important world markers.
+// Opening a conversation never accepts it; existing story/run flags own its state.
+function questDialogueState(m, it) {
+  const s=META.story, k=m.t;
+  const state=(status,label,mode,marker=null)=>({allowed:true,status,action:'ENTER: '+label,mode,marker,
+    hint:mode==='accept'?'Accept to start. ESC: Later leaves this available.':mode==='close'?status==='ACTIVE'?'Already active. Follow the objective; ENTER or ESC closes.':'Nothing more to accept. ENTER or ESC closes.':mode==='turnin'?'Ready to finish. Confirm to continue your journey.':'Confirm this action, or ESC to leave.'});
+  const offer=(label='ACCEPT QUEST')=>state('NEW',label,'accept','!');
+  const active=()=>state('ACTIVE','CLOSE','close');
+  const ready=label=>state('READY',label,'turnin','?');
+  const done=()=>state('DONE','CLOSE','close');
+  if(it?.action==='book')return s.bookRecovered?ready('RETURN BOOK'):s.bookLead?active():offer();
+  if(m.kind!=='errand')return null;
+  if(k.role==='gateLead')return s.errand||s.beacons?done():s.gateLead?active():offer('ACCEPT LEAD');
+  if(k.role==='woodsLead')return s.woodsLead?done():offer('ACCEPT & CHOOSE');
+  if(k.role==='morrelTown')return heroOpen('violet')?done():s.bossLead?active():offer();
+  if(k.role==='violetRescue')return s.rescue?active():offer('HELP VIOLET');
+  if(k.role==='morrel')return s.beacons?ready('BRING MORREL HOME'):s.errand?active():offer();
+  if(k.role==='woodsSide') {
+    const e=G.map.errands[k.errand];
+    if(k.node>=0)return state('OBJECTIVE',k.errand==='tools'?'COLLECT TOOL':'LIGHT LANTERN','action');
+    if(!e.started)return offer();
+    if(!e.done)return e.found.length===3?ready(k.errand==='tools'?'RETURN TOOLKIT':'RESTORE SPRING'):active();
+    return k.errand==='tools'?done():state('SERVICE','USE SPRING','action');
+  }
+  if(k.role==='lanternrest')return G.map.campState==='idle'?offer('CLEAR THE ROOTS'):G.map.campState==='fighting'?active():G.map.campState==='cleared'?ready('RESTORE WAYSTONE'):state('WAYSTONE','HOME OR EXPLORE','action');
+  if(k.role==='rangerLodge')return G.map.lodgeState==='idle'?offer('DEFEND THE LODGE'):G.map.lodgeState==='fighting'||G.map.lodgeState==='rescued'?active():ready('RECOVER JOURNAL');
+  if(k.role==='spring')return state('SERVICE','USE SPRING','action');
+  return null;
+}
+function keeperQuestMarker(k) {
+  if(!keeperVisible(k))return null;
+  const t=k.hero==='violet'&&!META.story.woodsLead?{...k,menu:'errand',role:'woodsLead'}:k;
+  return questDialogueState({kind:t.menu,t},t.menu==='unlocks'?bookQuestItem():null)?.marker||null;
+}
+function keeperInteractionPrompt(k) {
+  const marker=keeperQuestMarker(k);
+  if(marker)return `ENTER: ${marker==='!'?'! NEW QUEST':'? READY TO FINISH'} - ${k.who}`;
+  return `ENTER: ${k.role==='lanternrest'?'EXAMINE LANTERNREST WAYSTONE':k.role==='spring'?'VISIT THE FAIRY SPRING':k.shop==='apothecary'&&!META.story.morrel?'READ MORREL\'S NOTE':k.who==='NOTICE BOARD'?'READ THE BESTIARY':'TALK TO '+k.who}`;
+}
+function finishDialogue(msg, bad=false) {
+  closeMenu();
+  if(msg)banner(msg,bad?'#ffb4a3':'#a2e89a');
+}
 function say(msg, bad) { HUB.menu.msg = { text: msg, bad: !!bad, t: 6 }; if (bad) SFX.hit(); else SFX.pickup(); }
 function spend(cost) { if (META.acorns < cost) { say('NOT ENOUGH ACORNS. THE MEADOWS ARE FULL OF THEM.', true); return false; } META.acorns -= cost; return true; }
 function menuItems(m) {
   const items = [];
+  if(m.kind==='codex')return codexOpen()?Object.keys(EVOS).filter(formulaKnown).map(k=>({key:k,name:EVOS[k].name,weapon:k})):[];
+  if(m.kind==='errand') {
+    const role=m.t.role, s=META.story;
+    if(role==='woodsSide') {
+      const e=G.map.errands[m.t.errand],tools=m.t.errand==='tools';
+      const name=m.t.node>=0?(tools?'Collect the tool':'Light the lantern'):e.done?(tools?'The toolkit is restored':'Receive a spring blessing'):!e.started?(tools?'Look for the toolkit':'Restore the three lights'):e.found.length===3?(tools?'Return the toolkit':'Wake Mirror Spring'):`${e.found.length}/3 ${tools?'tools found':'lanterns lit'}`;
+      const desc=m.t.node>=0?(tools?'Carry this back to Rowan at Lanternrest.':'Kindle this light, then find the others around Mirror Spring.'):e.done?(tools?'Rowan can repair the camp again. Thank you for bringing his tools home.':'The spring restores all hearts once each expedition. Its blessing waits until you need it.'):!e.started?(tools?'Search beside the ranger lodge, south of the Root Archive and on the eastern side of the Spore Garden. Return all three for 12 carried acorns.':'Find the three lanterns around the spring. Return here for a full heal and 8 carried acorns.'):e.found.length===3?'All three are ready. Finish the errand here, then return home to preserve the discovery.':(tools?'The field atlas marks the missing tools. Return to Rowan when you have all three.':'The field atlas marks the unlit lanterns. Each waits on the walkable shore.');
+      return [{key:'errand',name,desc,icon:tools?'hammer':'potion',cost:0}];
+    }
+    if(role==='gateLead')return [{key:'errand',name:'Find Morrel',desc:'Follow the western road to Windmill Farm. Speak to Morrel beside the beacon to learn how to bring him home.',icon:'potion',cost:0}];
+    if(role==='woodsLead')return [{key:'errand',name:'Find Lanternrest',desc:'Follow the western Fallen Oak trail into the Woods. Entering unlocks its waypoint; from town, press M to travel there again. Clear Lanternrest to open a way home.',icon:'fireball',cost:0}];
+    if(role==='lanternrest') {
+      const state=G.map.campState;
+      if(state==='restored')return [{key:'errand',name:'Return home or explore',desc:META.camps.lanternrest?'The route is secured. Bank your rewards here, or seek the Hollow Oak. Three beacons open the Root Archive; the Spore Garden holds another chest.':'Return home to secure Lanternrest as a starting point. Continuing puts this discovery and your carried rewards at risk.',icon:'waystone',cost:0}];
+      return [{key:'errand',name:state==='idle'?'Clear the roots':state==='fighting'?`Briarlings defeated: ${G.map.campKills}/6`:'Restore the waystone',desc:state==='idle'?'Disturb the roots to draw out six briarlings. Defeat them, then return to this stone.':state==='fighting'?'Defeat the remaining briarlings. Your weapons attack automatically; keep moving through the clearing.':'The roots have loosened. Restore the light to open a way home. The Woods guardian remains undefeated.',icon:'waystone',cost:0}];
+    }
+    if(role==='rangerLodge') {
+      const state=G.map.lodgeState;
+      return [{key:'errand',name:state==='idle'?'Defend the lodge':state==='fighting'?`Lodge defenders: ${G.map.lodgeKills}/5`:state==='cleared'?'Recover the trail journal':'Return to Lanternrest',desc:state==='idle'?'Face the Briar Captain and four woodland creatures. Use the open clearing south of the lodge to dodge.':state==='fighting'?'Defeat all five attackers, then speak to Fern. The captain has an amber health bar.':state==='cleared'?'Bring Fern and her journal safely home to unlock her as a playable companion. Defeat loses this discovery.':'Take the road east across the bridge. Use the Lanternrest waystone and choose home to secure the rescue.',icon:'boomerang',cost:0}];
+    }
+    if(role==='spring') return [{key:'errand',name:'Receive a blessing',desc:'Light the farm beacon for an optional full heal, once per run.',icon:'potion',cost:0}];
+    if(role==='morrelTown') return [{key:'errand',name:heroOpen('violet')?'Our growing town':'Someone needs help',desc:heroOpen('violet')?'Violet is safe! Talk to your companions in the square to play as them.':'Violet held the creatures back while I escaped. Find her at Kingshill and help her defeat the King.',icon:'potion',cost:0}];
+    if(role==='violetRescue') return [{key:'errand',name:s.rescue?'Defeat the King':'Help Violet',desc:'Help me defeat the King. Then I will move to the town square and you can play as me.',icon:'fireball',cost:0}];
+    return [{key:'errand',name:s.beacons?'Return to town together':'Light the meadow beacons',desc:s.beacons?'The beacons are lit! Bring Morrel home. A free tonic awaits, and he has news to share by the fountain.':(s.errand?`Beacons lit: ${curReg().beacons}/${G.map.beacons.length}. `:'')+'Light all three meadow beacons, then return to Morrel at Windmill Farm.',icon:'potion',cost:0}];
+  }
   const unlockItem=u=>Object.assign({permanent:true,owned:!!META.unlocks[u.key],gated:(u.req||0)>clearedRegions(),icon:(x,y)=>{const s=sheets[u.weapon];s.drawFrame(iconFrame(u.weapon),x,y,{alpha:META.unlocks[u.key]?1:.5});}},u);
   if (m.kind === 'shrine') for (const k of STAT_ORDER) {
-    const d = STATS[k], lv = statLv(k), cap = statCap(k), maxed = lv >= d.max, capped = lv >= cap;
-    items.push({ key: k, name: d.name, desc: d.desc, lv, max: d.max, cap, maxed, capped, req: d.req || 0, cost: maxed ? 0 : d.cost * (lv + 1), icon: (x, y) => sheets[d.sheet || 'ui_stat'].draw(k, 0, x, y, { scale: 2 }) });
+    const d = STATS[k], lv = d.automatic ? rerollLimit() : statLv(k), cap = d.automatic ? rerollLimit() : statCap(k), maxed = lv >= d.max, capped = lv >= cap;
+    items.push({ key: k, name: d.name, desc: d.desc, automatic: !!d.automatic, lv, max: d.max, cap, maxed, capped, req: d.req || 0, cost: maxed ? 0 : d.cost * (lv + 1), icon: (x, y) => sheets[d.sheet || 'ui_stat'].draw(k, 0, x, y, { scale: 2 }) });
   } else if (m.kind === 'shop') {
     for (const it of SHOPS[m.t.shop]) items.push(Object.assign({}, it, { owned: META.boosts[it.key] || 0, icon: (x, y) => drawIcon(it.icon, x, y) }));
     for(const u of UNLOCKS.filter(u=>u.vendor===m.t.shop)) items.push(unlockItem(u));
-  } else if (m.kind === 'unlocks') for (const u of UNLOCKS.filter(u=>!u.vendor)) {
-    items.push(unlockItem(u));
+  } else if (m.kind === 'unlocks') {
+    const quest=bookQuestItem();if(quest)items.push(quest);
+    if(codexOpen())items.push({key:'codex',action:'codex',name:'Open the Codex',desc:'Read the formulas preserved in your book.',iconName:'holy_book'});
+    for (const u of UNLOCKS.filter(u=>!u.vendor))items.push(unlockItem(u));
   } else if (m.kind === 'setout') for (const s of spawnPoints()) {
     items.push({ key: s.key, name: s.name, desc: s.desc, open: s.open, cost: 0,
       icon: (x, y) => (s.key === 'ward' ? sheets.town_gate.drawFrame(0, x, y, { scale: 0.35 }) : s.key === 'camp' ? sheets.beacon.draw('lit', HUB.t * 1000, x, y) : sheets.waystone.draw('glow', HUB.t * 1000, x, y)) });
@@ -1880,12 +2871,86 @@ function menuItems(m) {
 }
 function menuConfirm() {
   const m = HUB.menu, items = menuItems(m), it = items[m.sel];
+  if(!keeperVisible(m.t)){closeMenu();HUB.near=null;return;}
+  if(questDialogueState(m,it)?.mode==='close')return closeMenu();
+  if(m.kind==='codex'){if(!codexOpen())closeMenu();return;}
+  if(it?.action==='codex'){openCodex();return;}
+  if(it?.action==='book') {
+    if(META.story.bookRecovered&&!META.story.bookHandedIn){
+      META.story.bookHandedIn=true;META.unlocks.holy_book=true;
+      META.book.formulas=[...new Set([...META.book.formulas,...BOOK_FORMULAS])];
+      saveMeta();closeMenu();
+      banner('UNHOLY BOOK AND CODEX DISCOVERED! C: CODEX','#2ce8f5');return;
+    }
+    if(!META.story.bookLead){META.story.bookLead=true;saveMeta();}
+    return finishDialogue('QUEST ACCEPTED: FIND THE LOST BOOK IN THE ROOT ARCHIVE.');
+  }
+  if(m.kind==='errand') {
+    const s=META.story;
+    if(m.t.role==='woodsSide') {
+      const id=m.t.errand,e=G.map.errands[id];
+      if(m.t.node>=0){
+        if(!e.started||e.done||e.found.includes(m.t.node))return;
+        e.found.push(m.t.node);syncWoodsErrands(G.map);addFx('levelup','burst',m.t.x,m.t.y);closeMenu();
+        return banner(`${e.found.length}/3 ${id==='tools'?'TOOLS FOUND':'LANTERNS LIT'}`,'#fee761');
+      }
+      if(!e.started){e.started=true;return finishDialogue(id==='tools'?'QUEST ACCEPTED: THREE LOST TOOLS MARKED ON YOUR MAP.':'QUEST ACCEPTED: THREE SHORE LANTERNS MARKED ON YOUR MAP.');}
+      if(!e.done&&e.found.length<3)return closeMenu();
+      if(!e.done){e.done=true;G.acorns+=id==='tools'?12:8;syncWoodsErrands(G.map);}
+      if(id==='lanterns'&&!e.blessed&&G.player.hp<G.player.maxHp){e.blessed=true;G.player.hp=G.player.maxHp;addFx('levelup','burst',G.player.x,G.player.y);}
+      return finishDialogue(id==='tools'?'TOOLKIT RESTORED! RETURN HOME TO KEEP THIS DISCOVERY.':e.blessed?'THE SPRING RESTORES YOUR HEARTS. RETURN HOME TO KEEP ITS LIGHT.':'YOUR HEARTS ARE FULL. THE SPRING WILL WAIT.');
+    }
+    if(m.t.role==='rangerLodge') {
+      const M=G.map;
+      if(M.lodgeState==='idle') {
+        M.lodgeState='fighting';M.lodgeKills=0;closeMenu();
+        for(const [type,x,y,captain] of [['ww_briar_captain',112,52,true],['ww_briarling',105,48],['ww_briarling',119,48],['ww_lantern_moth',106,52],['ww_lantern_moth',118,52]]) {
+          const e=spawnEnemy(type,x*TS+8,y*TS+8);e.lodgeGuard=true;
+          if(captain){e.lodgeCaptain=true;e.hp=e.maxHp=100;e.speed=40;e.dmg=1;}
+        }
+        banner('THE BRIAR CAPTAIN - DEFEND THE LODGE','#feae34');return;
+      }
+      if(M.lodgeState==='fighting')return say('THE CLEARING IS NOT SAFE YET. DEFEAT ALL FIVE ATTACKERS.',true);
+      if(M.lodgeState==='cleared'){M.lodgeState='rescued';addFx('levelup','burst',m.t.x,m.t.y);}
+      closeMenu();return banner('JOURNAL RECOVERED. BRING FERN HOME FROM LANTERNREST.','#2ce8f5');
+    }
+    if(m.t.role==='gateLead'){s.gateLead=true;saveMeta();return finishDialogue('LEAD ACCEPTED: FIND MORREL AT WINDMILL FARM.');}
+    if(m.t.role==='woodsLead'){s.woodsLead=true;saveMeta();openStoryRoutes();openKeeper({...m.t,menu:'hall',role:'townHero',title:'CHOOSE YOUR COMPANION',line:'Follow the western Fallen Oak trail into the Woods. My fire works well against the woodland roots.'});return;}
+    if(m.t.role==='lanternrest') {
+      const M=G.map;
+      if(M.campState==='idle') {
+        M.campState='fighting';M.campKills=0;closeMenu();
+        for(let i=0;i<6;i++) {const e=spawnAround('ww_briarling');e.campGuard=true;}
+        banner('CLEAR THE ROOTS - DEFEAT SIX BRIARLINGS','#fee761');return;
+      }
+      if(M.campState==='fighting')return say('THE ROOTS STILL HOLD. DEFEAT THE REMAINING BRIARLINGS.',true);
+      if(M.campState==='cleared'){M.campState='restored';addFx('levelup','burst',M.camp.x,M.camp.y);}
+      closeMenu();openChoice(true);G.choice.atCamp=true;return;
+    }
+    if(m.t.role==='spring') {
+      if(!farmBeaconLit()) return finishDialogue('LIGHT THE WINDMILL FARM BEACON TO WAKE THE SPRING.',true);
+      let healed=false;
+      if(!G.map.springUsed&&G.player.hp<G.player.maxHp){G.player.hp=G.player.maxHp;G.map.springUsed=true;healed=true;addFx('levelup','burst',G.player.x,G.player.y);}
+      return finishDialogue(healed?'HEARTS RESTORED. THE SPRING WILL BLESS YOU AGAIN NEXT RUN.':G.map.springUsed?'YOU HAVE RECEIVED THIS RUN\'S BLESSING.':'YOUR HEARTS ARE FULL. THE BLESSING WILL WAIT.');
+    }
+    if(m.t.role==='morrelTown') {
+      if(heroOpen('violet')) return closeMenu();
+      s.bossLead=true;saveMeta();return finishDialogue('QUEST ACCEPTED: FIND VIOLET AT KINGSHILL. M: MAP');
+    }
+    if(m.t.role==='violetRescue') {
+      s.rescue=true;saveMeta();closeMenu();
+      if(curReg().state==='sleep') wakeBosses(false);
+      return;
+    }
+    if(s.beacons&&!s.morrel){s.morrel=true;META.boosts.tonic=(META.boosts.tonic||0)+1;saveMeta();closeMenu();HUB.near=null;G.notes.push('MORREL JOINS TOWN. TALK TO HIM BY THE FOUNTAIN.');goHome();return;}
+    s.errand=true;saveMeta();return finishDialogue('QUEST ACCEPTED: LIGHT THREE BEACONS, THEN RETURN TO MORREL.');
+  }
   if (m.kind === 'shrine') {
+    if (it.automatic) return say(`REROLLS ARE GRANTED BY UNLOCKED ZONES: ${rerollLimit()} PER RUN, UP TO ${STATS.reroll.max}.`);
     if (it.maxed) return say(`${it.name.toUpperCase()} IS ALREADY AT ITS PEAK.`, true);
     if (it.capped) return say(it.cap === 0 ? `CHART ${it.req} REGION${it.req > 1 ? 'S' : ''} BEFORE THE MEADOW GRANTS ${it.name.toUpperCase()}.` : `CHART ANOTHER REGION TO DEEPEN ${it.name.toUpperCase()}.`, true);
     if (!spend(it.cost)) return;
     META.stats[it.key] = it.lv + 1; saveMeta(); say(`THE MEADOW ANSWERS. ${it.name.toUpperCase()} IS NOW LV ${it.lv + 1}.`);
-    if (it.key === 'reroll') G.rerolls = statLv('reroll');
     if (it.key === 'armor') { G.player.maxHp += 2; G.player.hp += 2; }
   } else if (m.kind === 'shop' && !it.permanent) {
     if (it.owned >= 3) return say('YOU CAN ONLY CARRY THREE OF THOSE.', true);
@@ -1897,14 +2962,15 @@ function menuConfirm() {
     if (!spend(it.cost)) return;
     META.unlocks[it.key] = true; saveMeta(); say(`${it.name.toUpperCase()} JOINS THE POWER POOL.`);
   } else if (m.kind === 'setout') {
-    if (!it.open) return say(it.key === 'camp' ? 'LIGHT THE FORD CAMP OUT IN THE FIELD FIRST.' : 'CLEAR KINGSHILL AND CARRY IT HOME FIRST.', true);
+    if (!it.open) return say(it.key==='lanternrest'?'RESTORE LANTERNREST AND RETURN HOME SAFELY.':it.key==='woodsTrail'?'RESCUE VIOLET AND ASK HER ABOUT THE WOODS.':it.key === 'camp' ? 'LIGHT THE FORD CAMP OUT IN THE FIELD FIRST.' : 'CLEAR KINGSHILL AND CARRY IT HOME FIRST.', true);
     HUB.menu = null; startRun(it.key);
   } else if (m.kind === 'hall') {
-    const k = HERO_ORDER[m.sel];
+    const k = hallHeroes(m)[m.sel];
     if (!k) return say(`${FUTURE_HERO.blurb}. ${FUTURE_HERO.hint}.`, true);
     if (!heroOpen(k)) return say(`${HEROES[k].name.toUpperCase()} WILL COME WHEN YOU ${HEROES[k].unlock.text}.`, true);
     META.hero = k; saveMeta(); say(`${HEROES[k].name.toUpperCase()} STEPS FORWARD. GOOD CHOICE.`);
     const keep = { x: G.player.x, y: G.player.y };
+    if(G.begun)endRun(true);
     newGame('ward'); G.player.x = keep.x; G.player.y = keep.y;
     HUB.menu = null;
   }
@@ -1934,13 +3000,14 @@ function acornTag(x, y, n, color = '#fee761', align = 'left') {
   sheets.acorn.draw('idle', HUB.t * 1000, x0 + 4, y + 4); text(str, x0 + 12, y, color);
 }
 function canAffordAt(t) {
-  if (t.menu === 'shrine') return STAT_ORDER.some(k => statLv(k) < statCap(k) && META.acorns >= STATS[k].cost * (statLv(k) + 1));
+  if (t.menu === 'shrine') return STAT_ORDER.some(k => !STATS[k].automatic && statLv(k) < statCap(k) && META.acorns >= STATS[k].cost * (statLv(k) + 1));
   if (t.menu === 'shop') return SHOPS[t.shop].some(it => (META.boosts[it.key] || 0) < 3 && META.acorns >= it.cost) || UNLOCKS.some(u=>u.vendor===t.shop&&!META.unlocks[u.key]&&(u.req||0)<=clearedRegions()&&META.acorns>=u.cost);
   if (t.menu === 'unlocks') return UNLOCKS.some(u => !u.vendor && !META.unlocks[u.key] && (u.req || 0) <= clearedRegions() && META.acorns >= u.cost);
   return false;
 }
 function drawMenu(m, dt) { renderKeeperMenu(m, dt); }
 /* MENU_UI */
+/* MAP_UI */
 
 // ------------------------------------------------------------ main loop
 let last = 0;
@@ -1948,7 +3015,8 @@ function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
   ctx.imageSmoothingEnabled = false;
   if (screen === 'title') renderTitle(dt);
-  else { if (G.fast) { for (let i = 0; i < 4 && G && screen === 'run'; i++) update(dt); } else update(dt); if (G && screen === 'run') render(); }
+  else if (screen === 'files') renderFiles(dt);
+  else { if (G.fast && !G.bossIntro) { for (let i = 0; i < 4 && G && screen === 'run'; i++) { update(dt); if (G.bossIntro) break; } } else update(dt); if (G && screen === 'run') render(); }
   present();
   requestAnimationFrame(loop);
 }
@@ -1967,7 +3035,7 @@ function fit() {
 }
 function present() {
   cctx.imageSmoothingEnabled = false; cctx.drawImage(back, 0, 0, W * scaleK, H * scaleK);
-  if (menuReady && (HUB.menu || G?.state === 'levelup')) cctx.drawImage(menuCanvas, 0, 0, W * scaleK, H * scaleK);
+  if (menuReady && (screen === 'files' || HUB.menu || G?.state === 'levelup' || G?.state === 'map')) cctx.drawImage(menuCanvas, 0, 0, W * scaleK, H * scaleK);
 }
 addEventListener("resize", fit); fit();
 // fullscreen: [ ] button (top right, hides when the mouse is idle) or the F key; ESC / F leaves again
@@ -1994,7 +3062,7 @@ function tick(n, dt = 1 / 60) {
     begun: G.begun, ward: inWard(G.player.x, G.player.y), cleared: G.cleared, risk: G.risk, rerolls: G.rerolls,
     res: Object.keys(G.res), beacons: curReg().beacons, gates: G.map.gates.filter(g => g.open).length, near: HUB.near && HUB.near.who } : null;
 }
-function dbgRender() { if (screen === 'run' && G) render(); else renderTitle(0.016); present(); }
+function dbgRender() { if (screen === 'run' && G) render(); else if (screen === 'files') renderFiles(0.016); else renderTitle(0.016); present(); }
 function dbgMenu(kind, shop) {
   if (!G) returnToWard();
   if(kind==='levelup'){HUB.menu=null;openChest(false);dbgRender();return;}
@@ -2003,10 +3071,14 @@ function dbgMenu(kind, shop) {
   dbgRender();
 }
 if (DBG) window.__MS = {
-  tick, render: dbgRender, menu: dbgMenu, menuItems, menuItemState, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,
-  start: k => startRun(k || 'ward'), ward: () => returnToWard(), save: saveMeta,
-  reset: () => { localStorage.removeItem(SAVE_KEY); location.reload(); },
-  choose: c => { if (G && G.state === 'choice') { if (c === 'home') goHome(); else pressOn(); } },
+  questDialogueState, keeperQuestMarker, keeperInteractionPrompt,
+  updateEnvironment, animalCanMove,
+  codexOpen, formulaKnown, evoReady, rollChoices, parseMeta, worldObjective, spawnPoints, buildWorld, travelGate, openGate, fastTravel, canFastTravel, waypointPosition, worldAtlas, tick, render: dbgRender, menu: dbgMenu, menuItems, menuItemState, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,
+  start: k => { if (!FILE) useFile(lastFile() || 1); startRun(k || 'ward'); }, ward: () => { if (!FILE) useFile(lastFile() || 1); returnToWard(); }, save: saveMeta,
+  reset: () => { store.del(fileKey(FILE || lastFile() || 1)); location.reload(); },
+  title: () => toTitle(), files: () => { openFiles(); dbgRender(); }, useFile, deleteFile, fileSummary, fileUsed, get file() { return FILE; }, FILES,
+  spawnSpot, relocate, compAt, clearWalk, offScreen, spawnEnemy, spawnBoss, damageEnemy, hurtPlayer, markSolidDirty,
+  choose: c => { if (G && G.state === 'choice' && c === 'home') goHome(); },
   warp: (x, y) => { G.player.x = x * TS + 8; G.player.y = y * TS + 8; if (!G.begun && !inWard(G.player.x, G.player.y)) beginRun(); },
   toStone: () => { const st = G.map.stone; G.player.x = st.x; G.player.y = st.y + TS * 3; if (!G.begun) beginRun(); },
   inspect: (x,y) => { if(!G) returnToWard(); HUB.menu=null; G.state='review'; G.player.x=x*TS+8; G.player.y=y*TS+8; G.enemies=[]; },

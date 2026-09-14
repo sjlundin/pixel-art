@@ -135,7 +135,8 @@ Sheets are available as `sheets[<sprite name>]` with
   one-run boost is one `SHOPS` entry plus a `boost('<key>')` in `newGame()`; a new unlock is one `UNLOCKS` entry with
   `weapon:` (weapons need `locked: true` in `WEAPONS`); heroes unlock through feats (`HEROES[k].unlock.test`) and
   earn mastery stars per region cleared and carried home (`META.heroClears`). Everything
-  persists through `META` / `saveMeta()`; bump `SAVE_KEY` if the shape changes incompatibly. Preview over http
+  persists through `META` / `saveMeta()` into the save file being played (`fileKey(n)`, three files); if the shape
+  changes incompatibly, migrate it in `parseMeta()` rather than renaming keys. Preview over http
   (`.claude/launch.json` -> `demo`), not `file://`.
 
 After code changes run a syntax check and rebuild the bundle:

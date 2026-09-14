@@ -45,7 +45,10 @@ function itemSprite(m,it,x,y,box=38){
   uiSprite(name,iconFrame(name),x,y,box);
 }
 function menuItemState(m,it){
+  const quest=questDialogueState(m,it);if(quest)return quest;
+  if(it?.action)return {allowed:true,status:'READ',action:'ENTER: OPEN CODEX'};
   if(m.kind==='shrine'){
+    if(it.automatic)return {allowed:false,status:'GRANTED',reason:it.maxed?'All three rerolls refill each run.':'Unlock a new zone for +1 reroll.'};
     if(it.maxed)return {allowed:false,status:'MAX',reason:'This blessing is fully upgraded.'};
     if(it.capped)return {allowed:false,status:'LOCKED',reason:it.cap===0?`Chart ${it.req} region${it.req===1?'':'s'} to unlock.`:'Chart another region to raise this cap.'};
   }else if(m.kind==='setout')return it.open?{allowed:true,status:'OPEN',action:'ENTER: SET OUT'}:{allowed:false,status:'LOCKED',reason:it.key==='camp'?'Light the Ford Camp first.':'Clear Kingshill and return home first.'};
@@ -56,7 +59,7 @@ function menuItemState(m,it){
   if(META.acorns<it.cost)return {allowed:false,status:String(it.cost),action:'NOT ENOUGH ACORNS',reason:`You need ${it.cost-META.acorns} more acorns.`};
   return {allowed:true,status:String(it.cost),action:`ENTER: ${m.kind==='shrine'?'UPGRADE':it.permanent?'LEARN':'BUY'} (${it.cost})`};
 }
-function keeperCount(m){return m.kind==='hall'?4:m.kind==='bestiary'?ENEMY_ORDER.length:m.kind==='records'?keeperRecords().length:menuItems(m).length;}
+function keeperCount(m){return m.kind==='hall'?hallHeroes(m).length:m.kind==='bestiary'?ENEMY_ORDER.length:m.kind==='records'?keeperRecords().length:menuItems(m).length;}
 function keeperPage(m){return Math.floor(m.sel/MENU_PAGE_SIZE);}
 function keeperRow(i){return {x:48,y:88+(i%MENU_PAGE_SIZE)*58,w:420,h:54};}
 function keeperPageMove(d){const m=HUB.menu,n=keeperCount(m);if(n<=MENU_PAGE_SIZE)return;const pages=Math.ceil(n/MENU_PAGE_SIZE);m.sel=Math.min(n-1,((keeperPage(m)+d+pages)%pages)*MENU_PAGE_SIZE+m.sel%MENU_PAGE_SIZE);m.msg=null;SFX.select();}
@@ -68,27 +71,37 @@ function keeperRecords(){
   return entries;
 }
 function keeperRows(m){
-  if(m.kind==='hall')return [...HERO_ORDER,null].map(k=>({key:k,name:k&&heroOpen(k)?HEROES[k].name:'Unknown hero',sub:k&&heroOpen(k)?(META.hero===k?'CHOSEN':'AVAILABLE'):'LOCKED',sprite:k&&heroOpen(k)?HEROES[k].sheet:'portrait',anim:k&&heroOpen(k)?'idle':'locked'}));
+  if(m.kind==='codex')return menuItems(m).map(it=>({...it,sub:'RECOVERED FORMULA',sprite:it.weapon,anim:iconFrame(it.weapon)}));
+  if(m.kind==='hall')return hallHeroes(m).map(k=>({key:k,name:k&&heroOpen(k)?HEROES[k].name:'Unknown hero',sub:k&&heroOpen(k)?(META.hero===k?'CHOSEN':'AVAILABLE'):'LOCKED',sprite:k&&heroOpen(k)?HEROES[k].sheet:'portrait',anim:k&&heroOpen(k)?'idle':'locked'}));
   if(m.kind==='bestiary')return ENEMY_ORDER.map(k=>({key:k,name:beast(k).met?(ETYPES[k].title||k).replaceAll('_',' '):'Unknown creature',sub:beast(k).met?(ETYPES[k].boss?'BOSS':'CREATURE'):'NOT ENCOUNTERED',sprite:beast(k).met?k:'portrait',anim:beast(k).met?'walk':'locked'}));
   if(m.kind==='records')return keeperRecords().map((r,i)=>({key:i,name:r[0],sub:String(r[1]),sprite:'acorn',anim:'idle'}));
-  return menuItems(m).map(it=>({...it,sub:m.kind==='shrine'?`LEVEL ${it.lv}/${it.max}`:m.kind==='setout'?'STARTING POINT':it.permanent?'PERMANENT':`ONE RUN - ${it.owned||0} PACKED`,state:menuItemState(m,it)}));
+  return menuItems(m).map(it=>({...it,sub:it.action==='book'?'A LOST BOOK':it.action==='codex'?'RECOVERED KNOWLEDGE':m.kind==='errand'?'JOURNEY':m.kind==='shrine'?`LEVEL ${it.lv}/${it.max}`:m.kind==='setout'?'STARTING POINT':it.permanent?'PERMANENT':`ONE RUN - ${it.owned||0} PACKED`,state:menuItemState(m,it)}));
 }
 function drawKeeperList(m,rows){
   const start=keeperPage(m)*MENU_PAGE_SIZE;
   for(let i=start;i<Math.min(rows.length,start+MENU_PAGE_SIZE);i++){
     const it=rows[i],r=keeperRow(i),sel=i===m.sel;uiPanel(r.x,r.y,r.w,r.h,sel);
     if(it.sprite)uiSprite(it.sprite,it.anim,r.x+28,r.y+27,36);else itemSprite(m,it,r.x+28,r.y+27);
-    uiText(it.name.toUpperCase(),r.x+58,r.y+10,sel?MENU_INK.gold:MENU_INK.white,16);
+    uiText(it.name.toUpperCase(),r.x+58,r.y+10,sel?MENU_INK.gold:MENU_INK.white,Math.min(16,Math.floor(348/it.name.length)));
     uiText(it.sub,r.x+58,r.y+33,MENU_INK.body,12);
-    if(it.state){const state=it.state;uiText(state.status,r.x+r.w-14,r.y+32,state.allowed?MENU_INK.gold:MENU_INK.bad,14,'right');if(/^\d+$/.test(state.status))uiSprite('acorn','idle',r.x+r.w-28-state.status.length*14,r.y+39,16);}
+    if(it.state){const state=it.state;uiText(state.status,r.x+r.w-14,r.y+32,it.automatic?MENU_INK.good:state.allowed?MENU_INK.gold:MENU_INK.bad,14,'right');if(/^\d+$/.test(state.status))uiSprite('acorn','idle',r.x+r.w-28-state.status.length*14,r.y+39,16);}
     if(sel)uiSprite('ui_cursor','bounce',r.x-8,r.y+26,20);
-    menuHitRegions.push({...r,fn:()=>{if(m.sel===i&&!['records','bestiary'].includes(m.kind))menuConfirm();else{m.sel=i;m.msg=null;SFX.select();}}});
+    menuHitRegions.push({...r,fn:()=>{if(m.sel===i&&!['records','bestiary','codex'].includes(m.kind))menuConfirm();else{m.sel=i;m.msg=null;SFX.select();}}});
   }
   const pages=Math.ceil(rows.length/MENU_PAGE_SIZE);
   if(pages>1){uiButton('<',48,382,44,28,()=>keeperPageMove(-1));uiText(`${keeperPage(m)+1} / ${pages}`,258,390,MENU_INK.body,14,'center');uiButton('>',424,382,44,28,()=>keeperPageMove(1));}
 }
 function drawKeeperDetail(m,it){
   const x=510,width=376;let y=104,footer=null;
+  if(m.kind==='codex'){
+    const ev=EVOS[it.key],w=WEAPONS[it.key];
+    uiText('RECOVERED FORMULA',x,y,MENU_INK.muted,12);
+    y=uiParagraph(ev.name.toUpperCase(),x,132,width,MENU_INK.gold,18,24)+20;
+    y=uiParagraph(w.name+' / LEVEL 5',x,y,width,MENU_INK.white,14,20)+10;
+    y=uiParagraph('+ '+PASSIVES[ev.with].name+' / ANY LEVEL',x,y,width,MENU_INK.good,14,20)+16;
+    uiParagraph(ev.desc,x,y,width,MENU_INK.body,14,20);
+    return 'With both in your pack, seek a level or chest. More pages lie beyond the Woods.';
+  }
   if(m.kind==='hall'){
     const h=HEROES[it.key],open=h&&heroOpen(it.key);
     uiText(open?'CHOOSE YOUR HERO':'NOT RECRUITED',x,y,MENU_INK.muted,12);
@@ -113,30 +126,46 @@ function drawKeeperDetail(m,it){
     uiText('YOUR ADVENTURES',x,y,MENU_INK.muted,12);y=uiParagraph(it.name.toUpperCase(),x,132,width,MENU_INK.gold,20,26)+20;
     y=uiParagraph(it.sub,x,y,width,MENU_INK.white,24,30)+24;uiParagraph(keeperRecords()[it.key][2],x,y,width);
   }else{
-    const state=it.state;uiText(m.kind==='shrine'?'PERMANENT BLESSING':m.kind==='setout'?'DEPARTURE POINT':it.permanent?'PERMANENT UNLOCK':'ONE-RUN SUPPLY',x,y,MENU_INK.muted,12);
+    const state=it.state;uiText(it.action==='book'?'QUEST / '+state.status:it.action?'DISCOVERY':m.kind==='shrine'?'PERMANENT BLESSING':m.kind==='setout'?'DEPARTURE POINT':it.permanent?'PERMANENT UNLOCK':'ONE-RUN SUPPLY',x,y,MENU_INK.muted,12);
     y=uiParagraph(it.name.toUpperCase(),x,130,width,MENU_INK.gold,20,26)+14;
     y=uiParagraph(it.desc,x,y,width,MENU_INK.white,16,22)+16;
-    if(m.kind==='shrine'){uiText(`LEVEL ${it.lv} / ${it.max}`,x,y,MENU_INK.body,14);y+=24;uiText(`CURRENT CAP: ${it.cap}`,x,y,MENU_INK.body,14);y+=28;}
+    if(m.kind==='shrine'){uiText(it.automatic?`PER RUN: ${it.lv} / ${it.max}`:`LEVEL ${it.lv} / ${it.max}`,x,y,MENU_INK.body,14);y+=24;if(!it.automatic){uiText(`CURRENT CAP: ${it.cap}`,x,y,MENU_INK.body,14);y+=28;}}
     else if(m.kind==='shop'&&!it.permanent){uiText(`PACKED: ${it.owned||0} / 3`,x,y,MENU_INK.body,14);y+=28;}
-    if(state.reason)uiParagraph(state.reason,x,y,width,MENU_INK.bad,16,22);
+    if(state.reason)uiParagraph(state.reason,x,y,width,it.automatic?MENU_INK.good:MENU_INK.bad,16,22);
     uiButton(state.action||state.status,510,356,376,40,()=>menuConfirm(),state.allowed);
+    if(it.action==='book')footer=state.hint;
   }
   return footer;
+}
+function drawQuestDialogue(m,it){
+  const state=menuItemState(m,it),head={NEW:'QUEST AVAILABLE',ACTIVE:'QUEST ACTIVE',READY:'READY TO FINISH',DONE:'COMPLETE',SERVICE:'BLESSING',WAYSTONE:'WAYSTONE',OBJECTIVE:'QUEST OBJECTIVE'}[state.status];
+  uiPanel(56,88,848,252);
+  uiText((state.marker?state.marker+'  ':'')+head,80,106,state.status==='READY'?MENU_INK.good:MENU_INK.gold,16);
+  uiText(m.t.role==='woodsSide'?'OPTIONAL':'',878,108,MENU_INK.muted,12,'right');
+  const y=uiParagraph(it.name.toUpperCase(),80,140,800,MENU_INK.white,20,26)+18;
+  uiParagraph(it.desc,80,y,800,MENU_INK.body,16,22);
+  uiParagraph(state.hint,80,298,800,MENU_INK.muted,12,16);
+  uiButton(state.action,56,352,408,44,()=>menuConfirm());
+  uiChoice(state.mode==='accept'?'ESC: LATER':'ESC: CLOSE',496,352,408,44,false,()=>closeMenu());
+  return null;
 }
 function renderKeeperMenu(m,dt){
   menuReady=true;menuHitRegions=[];menuCtx.clearRect(0,0,MENU_W,MENU_H);menuCtx.imageSmoothingEnabled=false;
   menuCtx.fillStyle='rgba(24,20,37,.65)';menuCtx.fillRect(0,0,MENU_W,MENU_H);
   uiPanel(32,20,896,398);uiText(m.t.title,54,42,MENU_INK.gold,20);
-  uiSprite('acorn','idle',786,52,24);uiText(META.acorns,856,43,MENU_INK.gold,18,'right');uiButton('X',878,34,34,34,()=>closeMenu());
+  if(m.kind==='codex')uiText(`${menuItems(m).length} FORMULAS`,856,43,MENU_INK.good,12,'right');
+  else if(m.kind!=='errand'){uiSprite('acorn','idle',786,52,24);uiText(META.acorns,856,43,MENU_INK.gold,18,'right');}
+  uiButton('X',878,34,34,34,()=>closeMenu());
   const rows=keeperRows(m);let footer=null;
-  if(rows.length){drawKeeperList(m,rows);uiPanel(490,88,414,316);footer=drawKeeperDetail(m,rows[m.sel]);}
-  else{if(m.t.npc)uiSprite(m.t.npc,'idle',166,224,144);uiParagraph(m.t.line,284,134,590,MENU_INK.body,18,28);uiButton('ENTER: BACK TO THE GARDEN',284,344,590,46,()=>closeMenu());}
+  if(m.kind==='errand')footer=drawQuestDialogue(m,rows[m.sel]);
+  else if(rows.length){drawKeeperList(m,rows);uiPanel(490,88,414,316);footer=drawKeeperDetail(m,rows[m.sel]);}
+  else{if(m.t.npc)uiSprite(m.t.npc,'idle',166,224,144);uiParagraph(m.t.line,284,134,590,MENU_INK.body,18,28);uiButton('ENTER: CLOSE',284,344,590,46,()=>closeMenu());}
   uiPanel(32,426,896,96,false,true);if(m.t.npc)uiSprite(m.t.npc,'talk',82,474,64);
   uiText(m.t.who,128,438,MENU_INK.gold,16);
   if(m.msg){m.msg.t-=dt;if(m.msg.t<=0)m.msg=null;}
   const line=m.msg?m.msg.text:footer||m.t.line;
   uiParagraph(line,128,462,766,m.msg?(m.msg.bad?MENU_INK.bad:MENU_INK.good):MENU_INK.body,14,18);
-  uiText(rows.length>MENU_PAGE_SIZE?'UP/DOWN: SELECT   LEFT/RIGHT: PAGE   ENTER: CONFIRM   ESC: LEAVE':'ARROWS: SELECT   ENTER: CONFIRM   ESC: LEAVE',480,526,MENU_INK.body,12,'center');
+  uiText(m.kind==='errand'?'! NEW QUEST   ? READY TO FINISH   ESC: LEAVE':rows.length>MENU_PAGE_SIZE?'UP/DOWN: SELECT   LEFT/RIGHT: PAGE   ENTER: CONFIRM   ESC: LEAVE':'ARROWS: SELECT   ENTER: CONFIRM   ESC: LEAVE',480,526,MENU_INK.body,12,'center');
 }
 function hideKeeperMenu(){menuReady=false;menuHitRegions=[];}
 
@@ -156,21 +185,57 @@ function renderPixelLevelUp(){
     const x=r.x+108,width=r.w-132,tag=c.type==='evo'?(c.key==='slash'?'MASTER!':'EVOLVE!'):c.type==='weapon'?(c.lv===0?'NEW!':c.lv===4?'MAX':'LV '+(c.lv+1)):(def.once?'HEAL':'LV '+(c.lv+1));
     uiText(def.name.toUpperCase(),x,r.y+12,sel?MENU_INK.gold:MENU_INK.white,18);
     uiText(tag,r.x+r.w-22,r.y+14,MENU_INK.good,14,'right');
-    uiParagraph(c.type==='weapon'&&def.upgrades?def.upgrades[c.lv]:def.desc,x,r.y+40,width,MENU_INK.white,16,22);
+    const description=c.type==='weapon'&&def.upgrades?def.upgrades[c.lv]:def.desc;
+    uiParagraph(description,x,r.y+40,width,MENU_INK.white,Math.min(16,Math.floor(width/description.length)),22);
     const hints=[];
     if(c.type!=='passive'){
       const w=WEAPONS[c.key],el=ELEMENTS[w.elem||'steel'];hints.push(el.name);
-      const ev=EVOS[c.key];
-      if(c.type==='weapon'&&ev)hints.push(`LV 5 + ${PASSIVES[ev.with].name.toUpperCase()}${G.passives[ev.with]?' (OWNED)':PASSIVES[ev.with].vault?' (VAULT)':''}: ${c.key==='slash'?'MASTER':'EVOLVE'}`);
       if(c.type==='weapon'&&c.lv===0&&Object.keys(G.weapons).some(k=>k!==c.key&&(WEAPONS[k].elem||'steel')===(w.elem||'steel')))hints.push('RESONANCE');
     }else{
       if(def.vault)hints.push('VAULT TREASURE');
-      const partners=Object.keys(EVOS).filter(k=>EVOS[k].with===c.key&&G.weapons[k]&&G.weapons[k]<6);
-      if(partners.length)hints.push('UPGRADES '+partners.map(k=>WEAPONS[k].name.toUpperCase()).join(', '));
     }
     if(hints.length)uiParagraph(hints.join(' / '),x,r.y+64,width,MENU_INK.body,14,18);
     if(sel)uiSprite('ui_cursor','bounce',r.x-10,r.y+52,20);
   });
-  const rr=rerollRect();uiButton(G.rerolls>0?`R: REROLL (${G.rerolls})`:'NO REROLLS',rr.x*2,rr.y*2,rr.w*2,rr.h*2,()=>reroll(),G.rerolls>0);
+  const rr=rerollRect();uiButton(G.rerolls>0?`R: REROLL (${G.rerolls}/${G.rerollCapacity})`:'NO REROLLS THIS RUN',rr.x*2,rr.y*2,rr.w*2,rr.h*2,()=>reroll(),G.rerolls>0);
   uiText('1 / 2 / 3: PICK   ARROWS + ENTER: CHOOSE   TAP A CARD',480,522,MENU_INK.body,12,'center');
+}
+
+// The file select after the title: three files, each its own garden. Enter plays the highlighted one (an empty file
+// starts fresh), X asks a second time before deleting one. Drawn on the 2x menu layer over the scrolling title world.
+function uiChoice(label,x,y,w,h,focused,fn){uiPanel(x,y,w,h,focused);uiText(label,x+w/2,y+(h-14)/2,focused?MENU_INK.gold:MENU_INK.white,14,'center');menuHitRegions.push({x,y,w,h,fn});}
+function renderFileSelect(dt){
+  HUB.t+=dt;menuReady=true;menuHitRegions=[];menuCtx.clearRect(0,0,MENU_W,MENU_H);menuCtx.imageSmoothingEnabled=false;
+  if(FILES.confirm>=0)return renderDeleteQuestion();
+  uiText('CHOOSE A FILE',480,36,MENU_INK.gold,24,'center');
+  uiText('EACH FILE IS ITS OWN GARDEN: HERO, BLESSINGS, ACORNS AND RECORDS',480,74,MENU_INK.muted,12,'center');
+  for(let i=0;i<SAVE_FILES;i++){
+    const r={x:120,y:110+i*120,w:720,h:104},sel=i===FILES.sel,s=fileSummary(i+1);
+    uiPanel(r.x,r.y,r.w,r.h,sel);
+    if(s)uiSprite(s.sheet,'idle',r.x+52,r.y+52,48);else uiSprite('portrait','locked',r.x+52,r.y+52,32);
+    uiText(`FILE ${i+1}`,r.x+104,r.y+16,sel?MENU_INK.gold:MENU_INK.white,20);
+    if(s){
+      uiText(`${s.hero.toUpperCase()}   ${s.runs} RUN${s.runs===1?'':'S'}   ${s.charted} LAND${s.charted===1?'':'S'} CHARTED`,r.x+104,r.y+50,MENU_INK.body,14);
+      uiText(`LONGEST RUN ${fmtTime(s.best)}   ${s.kills} KILLS`,r.x+104,r.y+76,MENU_INK.muted,12);
+      const n=String(s.acorns);uiText(n,r.x+r.w-26,r.y+18,MENU_INK.gold,16,'right');uiSprite('acorn','idle',r.x+r.w-40-n.length*16,r.y+26,20);
+      uiButton('X: DELETE',r.x+r.w-170,r.y+62,146,32,()=>askDelete(i));
+    }else{
+      uiText('EMPTY',r.x+104,r.y+50,MENU_INK.body,14);
+      uiText('A NEW GARDEN. PIP WAITS AT THE GATE.',r.x+104,r.y+76,MENU_INK.muted,12);
+    }
+    if(sel)uiSprite('ui_cursor','bounce',r.x-10,r.y+52,20);
+    menuHitRegions.push({...r,fn:()=>{if(FILES.sel===i)pickFile(i+1);else{FILES.sel=i;SFX.select();}}});
+  }
+  uiText(fileUsed(FILES.sel+1)?'UP/DOWN: SELECT   ENTER: PLAY   X: DELETE   ESC: BACK':'UP/DOWN: SELECT   ENTER: START A NEW GARDEN   ESC: BACK',480,506,MENU_INK.body,12,'center');
+}
+function renderDeleteQuestion(){   // the second question takes the list's place; only its two answers are clickable
+  const s=fileSummary(FILES.confirm+1);
+  menuCtx.fillStyle='rgba(24,20,37,.5)';menuCtx.fillRect(0,0,MENU_W,MENU_H);
+  uiPanel(190,140,580,250,false,true);
+  uiText(`DELETE FILE ${FILES.confirm+1}?`,480,166,MENU_INK.gold,22,'center');
+  if(s)uiText(`${s.hero.toUpperCase()}   ${s.acorns} ACORNS   ${s.runs} RUN${s.runs===1?'':'S'}   ${s.charted} LAND${s.charted===1?'':'S'} CHARTED`,480,210,MENU_INK.body,12,'center');
+  uiText('EVERYTHING IN THIS FILE IS LOST FOR GOOD.',480,244,MENU_INK.bad,14,'center');
+  uiChoice('NO, KEEP IT',226,290,240,44,!FILES.yes,()=>answerDelete(false));
+  uiChoice('YES, DELETE',494,290,240,44,FILES.yes,()=>answerDelete(true));
+  uiText('LEFT/RIGHT: CHOOSE   ENTER: CONFIRM   ESC: KEEP',480,352,MENU_INK.body,12,'center');
 }

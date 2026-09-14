@@ -249,6 +249,7 @@ class Region:
             'terrain': [''.join(r) for r in self.t],
             'props': [[x, y, n] for x, y, n in self.props],
             'objects': self.objects,
+            'landscape': getattr(self, 'landscape', []),
         }
 
     def save(self, root):

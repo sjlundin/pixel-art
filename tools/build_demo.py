@@ -1,4 +1,6 @@
 import base64, json, os
+from sync_living_assets import sync
+sync()
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 man = json.load(open(os.path.join(root, 'export', 'manifest.json')))
 images = {}
@@ -16,7 +18,9 @@ assets = ('<script>window.__ASSETS=' + json.dumps({'manifest': man, 'images': im
 game_source = open(os.path.join(root, 'demo', 'game.js'), encoding='utf-8').read()
 menu_source = open(os.path.join(root, 'demo', 'pixel-menu.js'), encoding='utf-8').read()
 assert game_source.count('/* MENU_UI */') == 1, 'Missing menu module inclusion point'
-game = '<script>\n' + game_source.replace('/* MENU_UI */', menu_source) + '\n</script>'
+map_source = open(os.path.join(root, 'demo', 'pixel-map.js'), encoding='utf-8').read()
+assert game_source.count('/* MAP_UI */') == 1, 'Missing map module inclusion point'
+game = '<script>\n' + game_source.replace('/* MENU_UI */', menu_source).replace('/* MAP_UI */', map_source) + '\n</script>'
 page = open(os.path.join(root, 'demo', 'page.html'), encoding='utf-8').read()
 page = page.replace('<!--ASSETS-->', assets).replace('<!--GAME-->', game)
 out = os.path.join(root, 'demo', 'index.html')

@@ -16,7 +16,7 @@ const sandbox={menuDraws:[],console,Math,Uint8Array,Uint16Array,Int16Array,Set,M
 };sandbox.window=sandbox;
 const gameSource=fs.readFileSync(path.join(root,'demo/game.js'),'utf8').replace('/* MENU_UI */',fs.readFileSync(path.join(root,'demo/pixel-menu.js'),'utf8'));
 vm.createContext(sandbox);vm.runInContext(gameSource
- .replace('tick, render: dbgRender,','SWORD, swingSword, swordAngle, swordHits, updateWeapons, updateProjectiles, interruptEnemy, spawnEnemy, shoot, openGate, keeperCount, keeperPage, keeperRows, menuClick, PASSIVES, tick, render: dbgRender,')
+ .replace('tick, render: dbgRender,','toggleSwordAim, onPress, setAimCamera: (x,y) => { aimCamera = {x,y}; }, SWORD, swingSword, swordAngle, swordHits, updateWeapons, updateProjectiles, interruptEnemy, spawnEnemy, shoot, openGate, keeperCount, keeperPage, keeperRows, menuClick, PASSIVES, tick, render: dbgRender,')
  .replace('  menuCtx.font=', '  menuDraws.push({str:String(str),x,y,size,align}); menuCtx.font='),sandbox);
 
 
@@ -83,7 +83,7 @@ setImmediate(() => {
   // with nobody within auto-target range it goes where the hero faces.
   const swingAt = spots => {
     g.projectiles = []; g.enemies = []; g.weapons = { slash: 4 }; g.cds = {}; g.player.face = { x: 1, y: 0 };
-    for (const [dx, dy] of spots) ms.spawnEnemy('shroomp', g.player.x + dx, g.player.y + dy);
+    for (const [dx, dy] of spots) { const e = ms.spawnEnemy('shroomp', g.player.x + dx, g.player.y + dy); e.x = g.player.x + dx; e.y = g.player.y + dy; }   // exactly there, even inside a tree: the spawner would move a walker off solid ground
     ms.updateWeapons(0.016); return g.projectiles;
   };
   const near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-9;
@@ -92,6 +92,29 @@ setImmediate(() => {
   assert(near(sw[1].rot, Math.PI) && sw[1].swingDir === 1, 'returning cut shares the aim');
   sw = swingAt([[80, 0], [0, -30]]); assert(near(sw[0].rot, -Math.PI / 2), 'nearest of two wins'); assert.equal(sw[0].swingDir, 1, 'straight up counts as a right-hand cut');
   sw = swingAt([[-400, 0]]); assert.equal(sw[0].rot, 0, 'a beast 400 px away does not pull the aim');
+  sw = swingAt([[30, 0]]);
+  const movingTarget = g.enemies[0];
+  movingTarget.x = g.player.x - 30;
+  ms.updateProjectiles(0.06);
+  assert(near(sw[0].rot, Math.PI), 'windup follows a target crossing behind');
+  movingTarget.x = g.player.x + 30;
+  ms.updateProjectiles(0.02);
+  assert(near(sw[0].rot, Math.PI), 'active strike keeps its collision and visual direction locked');
+  assert(near(sw[1].rot, 0), 'queued return cut updates its stale aim');
+  movingTarget.dead = true;
+  ms.updateProjectiles(0.02);
+  assert(near(sw[1].rot, 0), 'dead targets fall back to facing');
+  ms.toggleSwordAim(); ms.setAimCamera(70, 50);
+  // Canvas is displayed at 2x: pointer coordinates must be scaled, then camera offset added.
+  els.game.listeners.pointermove({pointerType:'mouse', clientX:(g.player.x - 70)*2, clientY:(g.player.y - 50 - 30)*2});
+  sw = swingAt([[-20, 0]]);
+  assert(near(sw[0].rot, -Math.PI/2), 'manual mouse aim overrides a nearer enemy with camera offset');
+  els.game.listeners.pointerleave();
+  sw = swingAt([[-20, 0]]);
+  assert(near(sw[0].rot, 0), 'manual aim without a pointer uses movement facing');
+  ms.onPress("v");
+  sw = swingAt([[-20, 0]]);
+  assert(near(sw[0].rot, Math.PI), 'V restores automatic targeting');
   // Stagger: a sword hit cuts a spiny's wind-up or roll short and leaves it stunned; a creeping
   // spiny, a thrown fireball and the Bone Knight are all left alone; storm clouds lose their bolt.
   const hitWith = (type, e) => {

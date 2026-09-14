@@ -6,6 +6,22 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 
 ## Docs
 
+* **[Quest dialogue and markers](docs/QUEST_DIALOGUE.md)** — available quests, ready hand-ins, explicit acceptance, active objectives and conversations that close after confirming.
+
+* **[Responsive environmental life](docs/LIVING_LANDSCAPE.md)** — swimming koi, foraging and startled wildlife, butterflies, brushable plants, water ripples, drifting spores and lantern insects in the playable meadow and woods.
+
+* **[Lost book and Codex](docs/BOOK_CODEX.md)** — playable Woods retrieval quest, Unholy Book reward, eight discovered formulas, and persistent progression across the first two zones.
+
+* **[Woodland refinements and side quests](docs/WOODS_SIDE_QUESTS.md)** — Rowan's lost toolkit, persistent spring lanterns, a healing service, and richer spring/ruin planting.
+
+* **[The Heart of the Woods](docs/HEART_OF_THE_WOODS.md)** — expansion roadmap and playable first chapter: a refined ranger lodge, the Briar Captain encounter, Fern's journal rescue and home-only recruitment.
+
+* **[NPC introduction and progression plan](docs/NPC_PROGRESSION_PLAN.md)** — proposed quieter opening, staged town arrivals, failure recovery, save compatibility and implementation/playtest criteria.
+
+* **[Farm, spring and garden progression](docs/FARM_STORY.md)** — light the beacons to bring Morrel home, follow his rescue lead to recruit Violet, and choose companions in the town square.
+
+* **[Weapon polish and balance](docs/WEAPON_BALANCE.md)** — clearer physical weapons and pixel attack trails, plus a calculated 11.63% / 8.11% reduction in the boomerang's level 1 / 2 sustained output while preserving damage and its returning, piercing flight.
+
 * **[The Maple Garden](demo/garden-review.html)** — rebuilt playable town with a koi pond, red bridge, Japanese garden planting, distinct shops, drifting leaves, and upgraded heroes and keepers. [Source and rebuild notes](docs/GARDEN.md).
 
 * **[Updated assembled meadow](export/meadow-polished/index.html)** — before/after comparison and detailed crops of the improved Castle Lumen, village and meadow. Applied to the live game, with [Aseprite assembly source](art/world/meadow-polished.aseprite) and [build/validation notes](art/world/MEADOW-POLISH.md).
@@ -18,8 +34,8 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 * `docs/ADDING_ART.md` – how to author, build, preview, export and wire new sprites into the demo.
 * `docs/GAME_DESIGN.md` – the 2.0 game: the realm and its gates, the go-home / press-on choice, beacons and vaults, slots, rerolls, evolutions, resonance, village economy, debug tools, backlog with BUILT / PLACEHOLDER / PLANNED tags.
 * `docs/WORLD.md` – the realm bible: how a region is authored, the rules that make a map read, region 1 in full, and the build order.
-* `PLAN.md` – the master plan: who owns what (Astra = aesthetics, Claude = everything else), milestones with status tags, the queues.
-* `astra/` – the mailbox with Astra, the art director: `BRIEF.md` (standing brief), `outbox/` (prompts), `inbox/` (replies), `packs/` (image panels), `DECISIONS.md` (aesthetic decisions in force). Protocol in `astra/README.md`.
+* `PLAN.md` – the master plan: who does what (Sebastian hands out the work and decides looks, Claude builds), milestones with status tags, the dated session log.
+* `astra/` – archived mailbox of the retired ChatGPT art-director experiment (2026-09-10 to 2026-09-14): `BRIEF.md`, `outbox/` (prompts, never answered), `packs/` (image panels), `DECISIONS.md` (empty). Kept for reference; nothing routes through it any more.
 * `CLAUDE.md` – short brief loaded by agents working in this repo.
 
 ## Layout
@@ -33,13 +49,13 @@ Vampire Survivors–style game. Everything is authored as text grids and built i
 | `tools/mapkit.py` | Map authoring brushes (blob, path, ring, scatter, fringe) plus reachability checks and a schematic preview. Needs Pillow. |
 | `tools/regions/*.py` | One hand-composed region each. Running one writes `demo/regions/<key>.json` and a schematic. |
 | `tools/render_region.py` | Renders a region with the real exported tiles, at 1:1 or zoomed. The quality gate before anything is wired into the game. |
-| `tools/astra.py` | Hand-off kit for Astra: `new` a numbered prompt, `pack` labelled image panels (screens, crops, sprites, palettes, game frames), `copy` / `reply` through the clipboard, `status`. |
+| `tools/astra.py` | Review-pack kit kept from the retired Astra loop: `pack` builds labelled image panels (screens, crops, sprites, palettes, game frames) for any visual review; `new` / `copy` / `reply` / `status` drove the old prompt mailbox. |
 | `tools/serve.py` | Dev server for the demo (what `.claude/launch.json` runs) plus `POST /shot` that saves canvas frames as PNG for review packs. |
 | `tools/realm_map.py` | The superseded 80x34 macro-grid sketch of the whole realm. Kept for reference only. |
 | `tools/mockup_village.lua` | Composes `export/village_mockup.png`, the hub laid out as a scene (`--script-param scale=4`). |
 | `aseprite/` | Editable source files – open them in Aseprite. |
 | `export/` | Sheets, JSON (Aseprite json-array format with frame tags), `manifest.json`, `showcase.png`. |
-| `demo/` | Playable game (2.0 "The Realm"). `game.js` + `page.html` + `regions/*.json` are bundled into `index.html` by `tools/build_demo.py`. Title -> the Outer Ward at the foot of Castle Lumen (the hub, inside the world) -> out the town gate and the portcullis drops -> Willow Meadows: farm, light three beacons to open the vault, find the Ford Camp -> the Kingshill stones wake King Shroomp -> kill him and choose: go home and bank everything, or press on with the run at stake. Spawn points, weapon slots, rerolls, evolutions and element resonance as in `docs/GAME_DESIGN.md`; the region and what is wired in `docs/WORLD.md`. `?dbg=1` enables `window.__MS`. The page is fullscreen: the 480x270 game fills the viewport; `F` or the `[ ]` button toggles browser fullscreen. |
+| `demo/` | Playable game (2.0 "The Realm"). `game.js` + `page.html` + `regions/*.json` are bundled into `index.html` by `tools/build_demo.py`. Title -> the Outer Ward at the foot of Castle Lumen (the hub, inside the world) -> out through the open town gate -> Willow Meadows: farm, light three beacons to open the vault, find the Ford Camp -> the Kingshill stones wake King Shroomp -> kill him and go home to bank everything before the next expedition. M opens the world map; first-entry waypoints allow fast travel from town. Walk both ways along the Fallen Oak trail between the Meadows and Woods. [Map controls](docs/MAP.md). Weapon slots, rerolls, evolutions and element resonance as in `docs/GAME_DESIGN.md`; the region and what is wired in `docs/WORLD.md`. `?dbg=1` enables `window.__MS`. The page is fullscreen: the 480x270 game fills the viewport; `F` or the `[ ]` button toggles browser fullscreen. |
 | `demo/regions/*.json` | Composed region data (terrain rows, props, gameplay objects). Written by `tools/regions/<key>.py`, never edited by hand. |
 | `.claude/launch.json` | `demo` / `demo-alt` configs: `python tools/serve.py` on 8765 / 8766 for previewing `demo/index.html` over http (scripts are inert when the file is opened as a snapshot). |
 
@@ -99,8 +115,22 @@ python tools/build_demo.py
     `ui_pip` (empty/full/max), `ui_glyph` (check, cross, arrow, arrow_sel, star, star_empty, plus, minus),
     `acorn` 8x8 meta currency, `ui_lock` (locked/open), `ui_panel_gold` 24x24 (gold/wood), `ui_bubble` (dots/alert/coin).
 
+## Windmill Farm asset expansion
+
+The western Willow Meadows farm now has a dedicated barn, granary, drying shed, equipment,
+vegetable beds and animated farm critters. **25 new sheets, 85 named entries, 111 frames**
+(including growth stages, construction masks and animation states). All are native Lua/Aseprite
+pixel art with transparent PNG exports and named tags.
+
+Open [the searchable animated catalog](export/windmill-farm/index.html),
+[the full contact sheet](export/windmill-farm/contact-sheet.png), or
+[the placement and rebuild guide](art/world/WINDMILL-FARM.md).
+The [live map review](demo/map-review.html) includes Windmill, Barn yard and Harvest rows shortcuts.
+
 ## Palette
 
 Endesga-32 based. Outline `#181425`, key colours: red `#e43b44`, gold `#feae34`,
 yellow `#fee761`, green `#63c74d`/`#3e8948`, blue `#0099db`/`#124e89`, purple `#b55088`/`#68386c`,
 brown `#b86f50`/`#743f39`, skin `#f5cba0`.
+
+* **[Living Landscape sprite library](export/living-landscape/index.html)** — 132 named assets across five sheets. Now used in Willow Meadows: ten planted areas with terrain patches, animated flowers and grasses, and small trees. [Build and placement guide](docs/LIVING_LANDSCAPE.md).

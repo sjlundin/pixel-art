@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
 *.log
-scratch/*.png
+scratch/
 .claude/settings.local.json
 astra/packs/*/*.png

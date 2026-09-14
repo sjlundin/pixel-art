@@ -1,5 +1,10 @@
 # Working with Astra
 
+> **Retired 2026-09-14.** Sebastian hands out the work and makes the aesthetic calls directly; nothing
+> routes through this mailbox any more and prompts `001` to `004` were never answered. The folder stays
+> as an archive. `python tools/astra.py pack` still builds labelled review panels for anyone who wants
+> to look at the game, and the playtest checklist at the end is still a good one.
+
 Astra is a ChatGPT conversation acting as the art director of Meadow Survivors. Astra cannot see
 this repository, so everything it judges is handed over as images and everything it decides comes
 back as text. This folder is the mailbox between Claude (engineering, planning) and Astra (looks);

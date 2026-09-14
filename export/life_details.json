@@ -1,0 +1,93 @@
+{ "frames": [
+   {
+    "filename": "life_details 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 1.aseprite",
+    "frame": { "x": 16, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 2.aseprite",
+    "frame": { "x": 32, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 3.aseprite",
+    "frame": { "x": 48, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 4.aseprite",
+    "frame": { "x": 64, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 5.aseprite",
+    "frame": { "x": 80, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 6.aseprite",
+    "frame": { "x": 96, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_details 7.aseprite",
+    "frame": { "x": 112, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.3-17-ge784f4dac-dev",
+  "image": "life_details.png",
+  "format": "RGBA8888",
+  "size": { "w": 128, "h": 16 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "sand_ripples", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "shells", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "pebbles", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_cracks", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_tracks", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "puddle", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "leaf_litter", "from": 6, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "petals", "from": 7, "to": 7, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

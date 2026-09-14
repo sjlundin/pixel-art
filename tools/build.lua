@@ -173,6 +173,12 @@ function build(def)
     tag.name = anim.name
     anims[#anims+1] = { name = anim.name, from = from-1, to = frameIndex-1, dur = math.floor(((anim.dur or def.dur or 0.12)*1000)+0.5), loop = anim.loop ~= false }
   end
+  -- Adding frames at the end of a tag can expand it in Aseprite. Restore the
+  -- authored ranges once all frames exist, before saving/exporting the sheet.
+  for i, an in ipairs(anims) do
+    spr.tags[i].fromFrame = spr.frames[an.from + 1]
+    spr.tags[i].toFrame = spr.frames[an.to + 1]
+  end
   local path = OUT.."/"..def.name..".aseprite"
   spr:saveAs(path)
   spr:close()

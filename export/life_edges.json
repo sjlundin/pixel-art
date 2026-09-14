@@ -1,0 +1,653 @@
+{ "frames": [
+   {
+    "filename": "life_edges 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 1.aseprite",
+    "frame": { "x": 16, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 2.aseprite",
+    "frame": { "x": 32, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 3.aseprite",
+    "frame": { "x": 48, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 4.aseprite",
+    "frame": { "x": 64, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 5.aseprite",
+    "frame": { "x": 80, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 6.aseprite",
+    "frame": { "x": 96, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 7.aseprite",
+    "frame": { "x": 112, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 8.aseprite",
+    "frame": { "x": 128, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 9.aseprite",
+    "frame": { "x": 144, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 10.aseprite",
+    "frame": { "x": 160, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 11.aseprite",
+    "frame": { "x": 176, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 12.aseprite",
+    "frame": { "x": 192, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 13.aseprite",
+    "frame": { "x": 208, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 14.aseprite",
+    "frame": { "x": 224, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 15.aseprite",
+    "frame": { "x": 240, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 16.aseprite",
+    "frame": { "x": 256, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 17.aseprite",
+    "frame": { "x": 272, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 18.aseprite",
+    "frame": { "x": 288, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 19.aseprite",
+    "frame": { "x": 304, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 20.aseprite",
+    "frame": { "x": 320, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 21.aseprite",
+    "frame": { "x": 336, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 22.aseprite",
+    "frame": { "x": 352, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 23.aseprite",
+    "frame": { "x": 368, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 24.aseprite",
+    "frame": { "x": 384, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 25.aseprite",
+    "frame": { "x": 400, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 26.aseprite",
+    "frame": { "x": 416, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 27.aseprite",
+    "frame": { "x": 432, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 28.aseprite",
+    "frame": { "x": 448, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 29.aseprite",
+    "frame": { "x": 464, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 30.aseprite",
+    "frame": { "x": 480, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 31.aseprite",
+    "frame": { "x": 496, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 32.aseprite",
+    "frame": { "x": 512, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 33.aseprite",
+    "frame": { "x": 528, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 34.aseprite",
+    "frame": { "x": 544, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 35.aseprite",
+    "frame": { "x": 560, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 36.aseprite",
+    "frame": { "x": 576, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 37.aseprite",
+    "frame": { "x": 592, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 38.aseprite",
+    "frame": { "x": 608, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 39.aseprite",
+    "frame": { "x": 624, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 40.aseprite",
+    "frame": { "x": 640, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 41.aseprite",
+    "frame": { "x": 656, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 42.aseprite",
+    "frame": { "x": 672, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 43.aseprite",
+    "frame": { "x": 688, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 44.aseprite",
+    "frame": { "x": 704, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 45.aseprite",
+    "frame": { "x": 720, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 46.aseprite",
+    "frame": { "x": 736, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 47.aseprite",
+    "frame": { "x": 752, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 48.aseprite",
+    "frame": { "x": 768, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 49.aseprite",
+    "frame": { "x": 784, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 50.aseprite",
+    "frame": { "x": 800, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 51.aseprite",
+    "frame": { "x": 816, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 52.aseprite",
+    "frame": { "x": 832, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 53.aseprite",
+    "frame": { "x": 848, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 54.aseprite",
+    "frame": { "x": 864, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 55.aseprite",
+    "frame": { "x": 880, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 56.aseprite",
+    "frame": { "x": 896, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 57.aseprite",
+    "frame": { "x": 912, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 58.aseprite",
+    "frame": { "x": 928, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 59.aseprite",
+    "frame": { "x": 944, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 60.aseprite",
+    "frame": { "x": 960, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 61.aseprite",
+    "frame": { "x": 976, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 62.aseprite",
+    "frame": { "x": 992, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   },
+   {
+    "filename": "life_edges 63.aseprite",
+    "frame": { "x": 1008, "y": 0, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 600
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.3-17-ge784f4dac-dev",
+  "image": "life_edges.png",
+  "format": "RGBA8888",
+  "size": { "w": 1024, "h": 16 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "sand_0", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_1", "from": 1, "to": 1, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_2", "from": 2, "to": 2, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_3", "from": 3, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_4", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_5", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_6", "from": 6, "to": 6, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_7", "from": 7, "to": 7, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_8", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_9", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_10", "from": 10, "to": 10, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_11", "from": 11, "to": 11, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_12", "from": 12, "to": 12, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_13", "from": 13, "to": 13, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_14", "from": 14, "to": 14, "direction": "forward", "color": "#000000ff" },
+   { "name": "sand_15", "from": 15, "to": 15, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_0", "from": 16, "to": 16, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_1", "from": 17, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_2", "from": 18, "to": 18, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_3", "from": 19, "to": 19, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_4", "from": 20, "to": 20, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_5", "from": 21, "to": 21, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_6", "from": 22, "to": 22, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_7", "from": 23, "to": 23, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_8", "from": 24, "to": 24, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_9", "from": 25, "to": 25, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_10", "from": 26, "to": 26, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_11", "from": 27, "to": 27, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_12", "from": 28, "to": 28, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_13", "from": 29, "to": 29, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_14", "from": 30, "to": 30, "direction": "forward", "color": "#000000ff" },
+   { "name": "mud_15", "from": 31, "to": 31, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_0", "from": 32, "to": 32, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_1", "from": 33, "to": 33, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_2", "from": 34, "to": 34, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_3", "from": 35, "to": 35, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_4", "from": 36, "to": 36, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_5", "from": 37, "to": 37, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_6", "from": 38, "to": 38, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_7", "from": 39, "to": 39, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_8", "from": 40, "to": 40, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_9", "from": 41, "to": 41, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_10", "from": 42, "to": 42, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_11", "from": 43, "to": 43, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_12", "from": 44, "to": 44, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_13", "from": 45, "to": 45, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_14", "from": 46, "to": 46, "direction": "forward", "color": "#000000ff" },
+   { "name": "grass_15", "from": 47, "to": 47, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_0", "from": 48, "to": 48, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_1", "from": 49, "to": 49, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_2", "from": 50, "to": 50, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_3", "from": 51, "to": 51, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_4", "from": 52, "to": 52, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_5", "from": 53, "to": 53, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_6", "from": 54, "to": 54, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_7", "from": 55, "to": 55, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_8", "from": 56, "to": 56, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_9", "from": 57, "to": 57, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_10", "from": 58, "to": 58, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_11", "from": 59, "to": 59, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_12", "from": 60, "to": 60, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_13", "from": 61, "to": 61, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_14", "from": 62, "to": 62, "direction": "forward", "color": "#000000ff" },
+   { "name": "moss_15", "from": 63, "to": 63, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

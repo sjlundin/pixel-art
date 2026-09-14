@@ -1,0 +1,2518 @@
+{
+  "title": "Living Landscape",
+  "sheets": 5,
+  "entries": 132,
+  "frames": 143,
+  "tile_size": 16,
+  "connectivity": "N=1 E=2 S=4 W=8; bit set means same material neighbour",
+  "entries_data": [
+    {
+      "id": "life_ground__sand_pale_0",
+      "sheet": "life_ground",
+      "tag": "sand_pale_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_pale_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 0,
+      "frame_to": 0
+    },
+    {
+      "id": "life_ground__sand_pale_1",
+      "sheet": "life_ground",
+      "tag": "sand_pale_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_pale_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 1,
+      "frame_to": 1
+    },
+    {
+      "id": "life_ground__sand_pale_2",
+      "sheet": "life_ground",
+      "tag": "sand_pale_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_pale_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 2,
+      "frame_to": 2
+    },
+    {
+      "id": "life_ground__sand_gold_0",
+      "sheet": "life_ground",
+      "tag": "sand_gold_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_gold_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 3,
+      "frame_to": 3
+    },
+    {
+      "id": "life_ground__sand_gold_1",
+      "sheet": "life_ground",
+      "tag": "sand_gold_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_gold_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 4,
+      "frame_to": 4
+    },
+    {
+      "id": "life_ground__sand_gold_2",
+      "sheet": "life_ground",
+      "tag": "sand_gold_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_gold_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 5,
+      "frame_to": 5
+    },
+    {
+      "id": "life_ground__sand_rose_0",
+      "sheet": "life_ground",
+      "tag": "sand_rose_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_rose_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 6,
+      "frame_to": 6
+    },
+    {
+      "id": "life_ground__sand_rose_1",
+      "sheet": "life_ground",
+      "tag": "sand_rose_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_rose_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 7,
+      "frame_to": 7
+    },
+    {
+      "id": "life_ground__sand_rose_2",
+      "sheet": "life_ground",
+      "tag": "sand_rose_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_rose_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 8,
+      "frame_to": 8
+    },
+    {
+      "id": "life_ground__sand_volcanic_0",
+      "sheet": "life_ground",
+      "tag": "sand_volcanic_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_volcanic_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 9,
+      "frame_to": 9
+    },
+    {
+      "id": "life_ground__sand_volcanic_1",
+      "sheet": "life_ground",
+      "tag": "sand_volcanic_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_volcanic_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 10,
+      "frame_to": 10
+    },
+    {
+      "id": "life_ground__sand_volcanic_2",
+      "sheet": "life_ground",
+      "tag": "sand_volcanic_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__sand_volcanic_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 11,
+      "frame_to": 11
+    },
+    {
+      "id": "life_ground__mud_dry_0",
+      "sheet": "life_ground",
+      "tag": "mud_dry_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_dry_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 12,
+      "frame_to": 12
+    },
+    {
+      "id": "life_ground__mud_dry_1",
+      "sheet": "life_ground",
+      "tag": "mud_dry_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_dry_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 13,
+      "frame_to": 13
+    },
+    {
+      "id": "life_ground__mud_dry_2",
+      "sheet": "life_ground",
+      "tag": "mud_dry_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_dry_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 14,
+      "frame_to": 14
+    },
+    {
+      "id": "life_ground__mud_wet_0",
+      "sheet": "life_ground",
+      "tag": "mud_wet_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_wet_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 15,
+      "frame_to": 15
+    },
+    {
+      "id": "life_ground__mud_wet_1",
+      "sheet": "life_ground",
+      "tag": "mud_wet_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_wet_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 16,
+      "frame_to": 16
+    },
+    {
+      "id": "life_ground__mud_wet_2",
+      "sheet": "life_ground",
+      "tag": "mud_wet_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_wet_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 17,
+      "frame_to": 17
+    },
+    {
+      "id": "life_ground__mud_clay_0",
+      "sheet": "life_ground",
+      "tag": "mud_clay_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_clay_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 18,
+      "frame_to": 18
+    },
+    {
+      "id": "life_ground__mud_clay_1",
+      "sheet": "life_ground",
+      "tag": "mud_clay_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_clay_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 19,
+      "frame_to": 19
+    },
+    {
+      "id": "life_ground__mud_clay_2",
+      "sheet": "life_ground",
+      "tag": "mud_clay_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_clay_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 20,
+      "frame_to": 20
+    },
+    {
+      "id": "life_ground__mud_peat_0",
+      "sheet": "life_ground",
+      "tag": "mud_peat_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_peat_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 21,
+      "frame_to": 21
+    },
+    {
+      "id": "life_ground__mud_peat_1",
+      "sheet": "life_ground",
+      "tag": "mud_peat_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_peat_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 22,
+      "frame_to": 22
+    },
+    {
+      "id": "life_ground__mud_peat_2",
+      "sheet": "life_ground",
+      "tag": "mud_peat_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__mud_peat_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 23,
+      "frame_to": 23
+    },
+    {
+      "id": "life_ground__grass_meadow_0",
+      "sheet": "life_ground",
+      "tag": "grass_meadow_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_meadow_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 24,
+      "frame_to": 24
+    },
+    {
+      "id": "life_ground__grass_meadow_1",
+      "sheet": "life_ground",
+      "tag": "grass_meadow_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_meadow_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 25,
+      "frame_to": 25
+    },
+    {
+      "id": "life_ground__grass_meadow_2",
+      "sheet": "life_ground",
+      "tag": "grass_meadow_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_meadow_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 26,
+      "frame_to": 26
+    },
+    {
+      "id": "life_ground__grass_shade_0",
+      "sheet": "life_ground",
+      "tag": "grass_shade_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_shade_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 27,
+      "frame_to": 27
+    },
+    {
+      "id": "life_ground__grass_shade_1",
+      "sheet": "life_ground",
+      "tag": "grass_shade_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_shade_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 28,
+      "frame_to": 28
+    },
+    {
+      "id": "life_ground__grass_shade_2",
+      "sheet": "life_ground",
+      "tag": "grass_shade_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_shade_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 29,
+      "frame_to": 29
+    },
+    {
+      "id": "life_ground__grass_dry_0",
+      "sheet": "life_ground",
+      "tag": "grass_dry_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_dry_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 30,
+      "frame_to": 30
+    },
+    {
+      "id": "life_ground__grass_dry_1",
+      "sheet": "life_ground",
+      "tag": "grass_dry_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_dry_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 31,
+      "frame_to": 31
+    },
+    {
+      "id": "life_ground__grass_dry_2",
+      "sheet": "life_ground",
+      "tag": "grass_dry_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_dry_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 32,
+      "frame_to": 32
+    },
+    {
+      "id": "life_ground__grass_moss_0",
+      "sheet": "life_ground",
+      "tag": "grass_moss_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_moss_0.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 33,
+      "frame_to": 33
+    },
+    {
+      "id": "life_ground__grass_moss_1",
+      "sheet": "life_ground",
+      "tag": "grass_moss_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_moss_1.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 34,
+      "frame_to": 34
+    },
+    {
+      "id": "life_ground__grass_moss_2",
+      "sheet": "life_ground",
+      "tag": "grass_moss_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "ground",
+      "collision": false,
+      "png": "sprites/life_ground__grass_moss_2.png",
+      "source": "../../aseprite/life_ground.aseprite",
+      "frame_from": 35,
+      "frame_to": 35
+    },
+    {
+      "id": "life_edges__sand_0",
+      "sheet": "life_edges",
+      "tag": "sand_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_0.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 0,
+      "frame_to": 0
+    },
+    {
+      "id": "life_edges__sand_1",
+      "sheet": "life_edges",
+      "tag": "sand_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_1.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 1,
+      "frame_to": 1
+    },
+    {
+      "id": "life_edges__sand_2",
+      "sheet": "life_edges",
+      "tag": "sand_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_2.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 2,
+      "frame_to": 2
+    },
+    {
+      "id": "life_edges__sand_3",
+      "sheet": "life_edges",
+      "tag": "sand_3",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_3.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 3,
+      "frame_to": 3
+    },
+    {
+      "id": "life_edges__sand_4",
+      "sheet": "life_edges",
+      "tag": "sand_4",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_4.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 4,
+      "frame_to": 4
+    },
+    {
+      "id": "life_edges__sand_5",
+      "sheet": "life_edges",
+      "tag": "sand_5",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_5.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 5,
+      "frame_to": 5
+    },
+    {
+      "id": "life_edges__sand_6",
+      "sheet": "life_edges",
+      "tag": "sand_6",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_6.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 6,
+      "frame_to": 6
+    },
+    {
+      "id": "life_edges__sand_7",
+      "sheet": "life_edges",
+      "tag": "sand_7",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_7.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 7,
+      "frame_to": 7
+    },
+    {
+      "id": "life_edges__sand_8",
+      "sheet": "life_edges",
+      "tag": "sand_8",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_8.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 8,
+      "frame_to": 8
+    },
+    {
+      "id": "life_edges__sand_9",
+      "sheet": "life_edges",
+      "tag": "sand_9",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_9.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 9,
+      "frame_to": 9
+    },
+    {
+      "id": "life_edges__sand_10",
+      "sheet": "life_edges",
+      "tag": "sand_10",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_10.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 10,
+      "frame_to": 10
+    },
+    {
+      "id": "life_edges__sand_11",
+      "sheet": "life_edges",
+      "tag": "sand_11",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_11.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 11,
+      "frame_to": 11
+    },
+    {
+      "id": "life_edges__sand_12",
+      "sheet": "life_edges",
+      "tag": "sand_12",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_12.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 12,
+      "frame_to": 12
+    },
+    {
+      "id": "life_edges__sand_13",
+      "sheet": "life_edges",
+      "tag": "sand_13",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_13.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 13,
+      "frame_to": 13
+    },
+    {
+      "id": "life_edges__sand_14",
+      "sheet": "life_edges",
+      "tag": "sand_14",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_14.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 14,
+      "frame_to": 14
+    },
+    {
+      "id": "life_edges__sand_15",
+      "sheet": "life_edges",
+      "tag": "sand_15",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__sand_15.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 15,
+      "frame_to": 15
+    },
+    {
+      "id": "life_edges__mud_0",
+      "sheet": "life_edges",
+      "tag": "mud_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_0.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 16,
+      "frame_to": 16
+    },
+    {
+      "id": "life_edges__mud_1",
+      "sheet": "life_edges",
+      "tag": "mud_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_1.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 17,
+      "frame_to": 17
+    },
+    {
+      "id": "life_edges__mud_2",
+      "sheet": "life_edges",
+      "tag": "mud_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_2.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 18,
+      "frame_to": 18
+    },
+    {
+      "id": "life_edges__mud_3",
+      "sheet": "life_edges",
+      "tag": "mud_3",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_3.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 19,
+      "frame_to": 19
+    },
+    {
+      "id": "life_edges__mud_4",
+      "sheet": "life_edges",
+      "tag": "mud_4",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_4.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 20,
+      "frame_to": 20
+    },
+    {
+      "id": "life_edges__mud_5",
+      "sheet": "life_edges",
+      "tag": "mud_5",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_5.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 21,
+      "frame_to": 21
+    },
+    {
+      "id": "life_edges__mud_6",
+      "sheet": "life_edges",
+      "tag": "mud_6",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_6.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 22,
+      "frame_to": 22
+    },
+    {
+      "id": "life_edges__mud_7",
+      "sheet": "life_edges",
+      "tag": "mud_7",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_7.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 23,
+      "frame_to": 23
+    },
+    {
+      "id": "life_edges__mud_8",
+      "sheet": "life_edges",
+      "tag": "mud_8",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_8.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 24,
+      "frame_to": 24
+    },
+    {
+      "id": "life_edges__mud_9",
+      "sheet": "life_edges",
+      "tag": "mud_9",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_9.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 25,
+      "frame_to": 25
+    },
+    {
+      "id": "life_edges__mud_10",
+      "sheet": "life_edges",
+      "tag": "mud_10",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_10.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 26,
+      "frame_to": 26
+    },
+    {
+      "id": "life_edges__mud_11",
+      "sheet": "life_edges",
+      "tag": "mud_11",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_11.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 27,
+      "frame_to": 27
+    },
+    {
+      "id": "life_edges__mud_12",
+      "sheet": "life_edges",
+      "tag": "mud_12",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_12.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 28,
+      "frame_to": 28
+    },
+    {
+      "id": "life_edges__mud_13",
+      "sheet": "life_edges",
+      "tag": "mud_13",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_13.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 29,
+      "frame_to": 29
+    },
+    {
+      "id": "life_edges__mud_14",
+      "sheet": "life_edges",
+      "tag": "mud_14",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_14.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 30,
+      "frame_to": 30
+    },
+    {
+      "id": "life_edges__mud_15",
+      "sheet": "life_edges",
+      "tag": "mud_15",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__mud_15.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 31,
+      "frame_to": 31
+    },
+    {
+      "id": "life_edges__grass_0",
+      "sheet": "life_edges",
+      "tag": "grass_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_0.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 32,
+      "frame_to": 32
+    },
+    {
+      "id": "life_edges__grass_1",
+      "sheet": "life_edges",
+      "tag": "grass_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_1.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 33,
+      "frame_to": 33
+    },
+    {
+      "id": "life_edges__grass_2",
+      "sheet": "life_edges",
+      "tag": "grass_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_2.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 34,
+      "frame_to": 34
+    },
+    {
+      "id": "life_edges__grass_3",
+      "sheet": "life_edges",
+      "tag": "grass_3",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_3.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 35,
+      "frame_to": 35
+    },
+    {
+      "id": "life_edges__grass_4",
+      "sheet": "life_edges",
+      "tag": "grass_4",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_4.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 36,
+      "frame_to": 36
+    },
+    {
+      "id": "life_edges__grass_5",
+      "sheet": "life_edges",
+      "tag": "grass_5",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_5.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 37,
+      "frame_to": 37
+    },
+    {
+      "id": "life_edges__grass_6",
+      "sheet": "life_edges",
+      "tag": "grass_6",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_6.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 38,
+      "frame_to": 38
+    },
+    {
+      "id": "life_edges__grass_7",
+      "sheet": "life_edges",
+      "tag": "grass_7",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_7.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 39,
+      "frame_to": 39
+    },
+    {
+      "id": "life_edges__grass_8",
+      "sheet": "life_edges",
+      "tag": "grass_8",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_8.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 40,
+      "frame_to": 40
+    },
+    {
+      "id": "life_edges__grass_9",
+      "sheet": "life_edges",
+      "tag": "grass_9",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_9.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 41,
+      "frame_to": 41
+    },
+    {
+      "id": "life_edges__grass_10",
+      "sheet": "life_edges",
+      "tag": "grass_10",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_10.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 42,
+      "frame_to": 42
+    },
+    {
+      "id": "life_edges__grass_11",
+      "sheet": "life_edges",
+      "tag": "grass_11",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_11.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 43,
+      "frame_to": 43
+    },
+    {
+      "id": "life_edges__grass_12",
+      "sheet": "life_edges",
+      "tag": "grass_12",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_12.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 44,
+      "frame_to": 44
+    },
+    {
+      "id": "life_edges__grass_13",
+      "sheet": "life_edges",
+      "tag": "grass_13",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_13.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 45,
+      "frame_to": 45
+    },
+    {
+      "id": "life_edges__grass_14",
+      "sheet": "life_edges",
+      "tag": "grass_14",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_14.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 46,
+      "frame_to": 46
+    },
+    {
+      "id": "life_edges__grass_15",
+      "sheet": "life_edges",
+      "tag": "grass_15",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__grass_15.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 47,
+      "frame_to": 47
+    },
+    {
+      "id": "life_edges__moss_0",
+      "sheet": "life_edges",
+      "tag": "moss_0",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_0.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 48,
+      "frame_to": 48
+    },
+    {
+      "id": "life_edges__moss_1",
+      "sheet": "life_edges",
+      "tag": "moss_1",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_1.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 49,
+      "frame_to": 49
+    },
+    {
+      "id": "life_edges__moss_2",
+      "sheet": "life_edges",
+      "tag": "moss_2",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_2.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 50,
+      "frame_to": 50
+    },
+    {
+      "id": "life_edges__moss_3",
+      "sheet": "life_edges",
+      "tag": "moss_3",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_3.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 51,
+      "frame_to": 51
+    },
+    {
+      "id": "life_edges__moss_4",
+      "sheet": "life_edges",
+      "tag": "moss_4",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_4.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 52,
+      "frame_to": 52
+    },
+    {
+      "id": "life_edges__moss_5",
+      "sheet": "life_edges",
+      "tag": "moss_5",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_5.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 53,
+      "frame_to": 53
+    },
+    {
+      "id": "life_edges__moss_6",
+      "sheet": "life_edges",
+      "tag": "moss_6",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_6.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 54,
+      "frame_to": 54
+    },
+    {
+      "id": "life_edges__moss_7",
+      "sheet": "life_edges",
+      "tag": "moss_7",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_7.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 55,
+      "frame_to": 55
+    },
+    {
+      "id": "life_edges__moss_8",
+      "sheet": "life_edges",
+      "tag": "moss_8",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_8.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 56,
+      "frame_to": 56
+    },
+    {
+      "id": "life_edges__moss_9",
+      "sheet": "life_edges",
+      "tag": "moss_9",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_9.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 57,
+      "frame_to": 57
+    },
+    {
+      "id": "life_edges__moss_10",
+      "sheet": "life_edges",
+      "tag": "moss_10",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_10.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 58,
+      "frame_to": 58
+    },
+    {
+      "id": "life_edges__moss_11",
+      "sheet": "life_edges",
+      "tag": "moss_11",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_11.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 59,
+      "frame_to": 59
+    },
+    {
+      "id": "life_edges__moss_12",
+      "sheet": "life_edges",
+      "tag": "moss_12",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_12.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 60,
+      "frame_to": 60
+    },
+    {
+      "id": "life_edges__moss_13",
+      "sheet": "life_edges",
+      "tag": "moss_13",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_13.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 61,
+      "frame_to": 61
+    },
+    {
+      "id": "life_edges__moss_14",
+      "sheet": "life_edges",
+      "tag": "moss_14",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_14.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 62,
+      "frame_to": 62
+    },
+    {
+      "id": "life_edges__moss_15",
+      "sheet": "life_edges",
+      "tag": "moss_15",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_edges__moss_15.png",
+      "source": "../../aseprite/life_edges.aseprite",
+      "frame_from": 63,
+      "frame_to": 63
+    },
+    {
+      "id": "life_details__sand_ripples",
+      "sheet": "life_details",
+      "tag": "sand_ripples",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__sand_ripples.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 0,
+      "frame_to": 0
+    },
+    {
+      "id": "life_details__shells",
+      "sheet": "life_details",
+      "tag": "shells",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__shells.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 1,
+      "frame_to": 1
+    },
+    {
+      "id": "life_details__pebbles",
+      "sheet": "life_details",
+      "tag": "pebbles",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__pebbles.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 2,
+      "frame_to": 2
+    },
+    {
+      "id": "life_details__mud_cracks",
+      "sheet": "life_details",
+      "tag": "mud_cracks",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__mud_cracks.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 3,
+      "frame_to": 3
+    },
+    {
+      "id": "life_details__mud_tracks",
+      "sheet": "life_details",
+      "tag": "mud_tracks",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__mud_tracks.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 4,
+      "frame_to": 4
+    },
+    {
+      "id": "life_details__puddle",
+      "sheet": "life_details",
+      "tag": "puddle",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__puddle.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 5,
+      "frame_to": 5
+    },
+    {
+      "id": "life_details__leaf_litter",
+      "sheet": "life_details",
+      "tag": "leaf_litter",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__leaf_litter.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 6,
+      "frame_to": 6
+    },
+    {
+      "id": "life_details__petals",
+      "sheet": "life_details",
+      "tag": "petals",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "top-left",
+      "origin": [
+        0,
+        0
+      ],
+      "layer": "overlay",
+      "collision": false,
+      "png": "sprites/life_details__petals.png",
+      "source": "../../aseprite/life_details.aseprite",
+      "frame_from": 7,
+      "frame_to": 7
+    },
+    {
+      "id": "life_plants__short_grass",
+      "sheet": "life_plants",
+      "tag": "short_grass",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__short_grass.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 0,
+      "frame_to": 1
+    },
+    {
+      "id": "life_plants__tall_grass",
+      "sheet": "life_plants",
+      "tag": "tall_grass",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__tall_grass.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 2,
+      "frame_to": 3
+    },
+    {
+      "id": "life_plants__dry_tuft",
+      "sheet": "life_plants",
+      "tag": "dry_tuft",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__dry_tuft.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 4,
+      "frame_to": 5
+    },
+    {
+      "id": "life_plants__beach_grass",
+      "sheet": "life_plants",
+      "tag": "beach_grass",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__beach_grass.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 6,
+      "frame_to": 7
+    },
+    {
+      "id": "life_plants__cattails",
+      "sheet": "life_plants",
+      "tag": "cattails",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__cattails.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 8,
+      "frame_to": 9
+    },
+    {
+      "id": "life_plants__fern",
+      "sheet": "life_plants",
+      "tag": "fern",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__fern.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 10,
+      "frame_to": 10
+    },
+    {
+      "id": "life_plants__clover",
+      "sheet": "life_plants",
+      "tag": "clover",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__clover.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 11,
+      "frame_to": 11
+    },
+    {
+      "id": "life_plants__berry_bush",
+      "sheet": "life_plants",
+      "tag": "berry_bush",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__berry_bush.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 12,
+      "frame_to": 12
+    },
+    {
+      "id": "life_plants__mushrooms",
+      "sheet": "life_plants",
+      "tag": "mushrooms",
+      "size": 16,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__mushrooms.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 13,
+      "frame_to": 13
+    },
+    {
+      "id": "life_plants__daisies",
+      "sheet": "life_plants",
+      "tag": "daisies",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__daisies.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 14,
+      "frame_to": 15
+    },
+    {
+      "id": "life_plants__poppies",
+      "sheet": "life_plants",
+      "tag": "poppies",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__poppies.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 16,
+      "frame_to": 17
+    },
+    {
+      "id": "life_plants__cornflowers",
+      "sheet": "life_plants",
+      "tag": "cornflowers",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__cornflowers.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 18,
+      "frame_to": 19
+    },
+    {
+      "id": "life_plants__lavender",
+      "sheet": "life_plants",
+      "tag": "lavender",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__lavender.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 20,
+      "frame_to": 21
+    },
+    {
+      "id": "life_plants__buttercups",
+      "sheet": "life_plants",
+      "tag": "buttercups",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__buttercups.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 22,
+      "frame_to": 23
+    },
+    {
+      "id": "life_plants__heather",
+      "sheet": "life_plants",
+      "tag": "heather",
+      "size": 16,
+      "frames": 2,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        8,
+        16
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_plants__heather.png",
+      "source": "../../aseprite/life_plants.aseprite",
+      "frame_from": 24,
+      "frame_to": 25
+    },
+    {
+      "id": "life_trees__oak",
+      "sheet": "life_trees",
+      "tag": "oak",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__oak.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 0,
+      "frame_to": 0
+    },
+    {
+      "id": "life_trees__birch",
+      "sheet": "life_trees",
+      "tag": "birch",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__birch.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 1,
+      "frame_to": 1
+    },
+    {
+      "id": "life_trees__aspen",
+      "sheet": "life_trees",
+      "tag": "aspen",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__aspen.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 2,
+      "frame_to": 2
+    },
+    {
+      "id": "life_trees__pine",
+      "sheet": "life_trees",
+      "tag": "pine",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__pine.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 3,
+      "frame_to": 3
+    },
+    {
+      "id": "life_trees__willow",
+      "sheet": "life_trees",
+      "tag": "willow",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__willow.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 4,
+      "frame_to": 4
+    },
+    {
+      "id": "life_trees__rowan",
+      "sheet": "life_trees",
+      "tag": "rowan",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__rowan.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 5,
+      "frame_to": 5
+    },
+    {
+      "id": "life_trees__copper_beech",
+      "sheet": "life_trees",
+      "tag": "copper_beech",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__copper_beech.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 6,
+      "frame_to": 6
+    },
+    {
+      "id": "life_trees__blossom",
+      "sheet": "life_trees",
+      "tag": "blossom",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__blossom.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 7,
+      "frame_to": 7
+    },
+    {
+      "id": "life_trees__snag",
+      "sheet": "life_trees",
+      "tag": "snag",
+      "size": 32,
+      "frames": 1,
+      "duration_ms": 600,
+      "anchor": "bottom-center",
+      "origin": [
+        16,
+        32
+      ],
+      "layer": "objects",
+      "collision": false,
+      "png": "sprites/life_trees__snag.png",
+      "source": "../../aseprite/life_trees.aseprite",
+      "frame_from": 8,
+      "frame_to": 8
+    }
+  ]
+}

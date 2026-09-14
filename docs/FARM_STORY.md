@@ -1,0 +1,72 @@
+# Completion update (2026-09-11)
+
+Press On is disabled for now. Completing Lanternrest offers only Go Home, banking the camp as a permanent starting point. Begin a fresh expedition there to seek the boss. Earlier descriptions of risking the discovery or continuing through regional gates below are superseded.
+
+# Meadow quests and town companions
+
+The introduction begins with Tam beside the south gate. His quest marker and the
+HUD point new players to Morrel at Windmill Farm. Finding Morrel first also works;
+Tam's conversation is guidance, not a mandatory prerequisite. Morrel explains the
+beacons, then tells the player that Violet protected him during his escape.
+
+Quest 1 is lighting all three meadow beacons. Morrel waits at Windmill Farm.
+Once the beacons are lit, talk to him to return to town together. This completes
+the outing without a death, opens the apothecary and grants one free Red Tonic.
+Beacon completion persists if the player dies or reloads before returning to him.
+There is no required fountain visit or water collection.
+
+Morrel stands beside the fountain in the town square after recruitment. Talk to
+him there to hear that somebody needs help at Kingshill. This reveals Violet near
+the boss arena. Talk to Violet and accept her request to begin quest 2: defeat the
+King. Neither proximity nor the night timer can trigger the meadow boss before
+that conversation. Subsequent attempts retain the accepted rescue quest.
+Violet stays hidden until quest 1 is complete and Morrel gives his town lead.
+Both her town appearance and the meadow boss require the completed first quest,
+even when a save contains later rescue or hero unlock flags.
+
+Defeating the King recruits Violet permanently. Return home through the normal
+post-boss choice or waystone and find her in the square. Talk directly to Violet
+or another unlocked companion to select that hero. The currently played hero has
+no duplicate standing in the square. Greta at the dojo points players to their
+companions. Established saves retain previously unlocked heroes and shop access.
+
+The Fairy Spring remains optional: lighting the farm beacon enables one full heal
+per run. Visiting at full health preserves the heal. Quest progress, recruitment
+and hero selection are isolated per save file and survive reloads.
+
+Validation: `node tools/check_farm_story.cjs`, `node tools/check_meadow_runtime.cjs`
+and `node tools/check_farm_browser.cjs` (Playwright on NODE_PATH). The browser check
+covers both quest menus, the town square, direct hero selection, save/reload and
+save-file isolation. Screenshots are in `scratch/farm-story/`.
+
+## Beyond the meadow: Lanternrest
+
+After recruitment, Violet's first town conversation explains that the creatures
+came from Whispering Woods. Accepting her lead opens the Fallen Oak trail in the
+town gate's departure menu, then offers her usual character selection. Any hero
+can take the trail; Violet's fire is an advantage rather than a requirement.
+This starts a fresh Woods expedition without repeating King Shroomp. Continuing
+through the meadow's western gate still preserves the existing run and its risk.
+
+At Lanternrest, examine the overgrown waystone to begin a six-briarling encounter.
+Only those six enemies count; ordinary spawns pause during the encounter. Defeat
+them and interact again to restore the stone and choose home or further exploration.
+The Woods guardian and night clock wait until the camp is restored. Afterwards,
+the Hollow Oak is the main objective; the Spore Garden and beacon vault are optional.
+
+Returning safely banks Lanternrest as a permanent starting point. Restoring it
+alone grants neither a permanent camp nor a region clear. Pressing on puts this
+discovery at risk; death, abandoning the run, or reloading before a safe return
+requires reclaiming it. Once banked, the camp stays restored on later expeditions
+and remains a return point. Camp choices never open the region's southern gate.
+Lanternrest is not an invulnerable hub or a free heal.
+
+Older saves with Violet already selected receive her trail lead automatically.
+Previously banked Woods clears receive the Lanternrest starting point. Progress
+remains isolated per save file.
+
+Validation: `node tools/check_story_progression.cjs` covers the complete chain,
+loss/retry, unlock boundaries and veteran saves. `node tools/check_story_browser.cjs`
+checks the built demo, reload persistence and save isolation in Chrome. Screenshots
+are in `scratch/story-progression/`. Full player-driven difficulty tuning remains
+separate from these progression and visual checks.
