@@ -2,5 +2,9 @@ __pycache__/
 *.pyc
 *.log
 scratch/
+node_modules/
 .claude/settings.local.json
 astra/packs/*/*.png
+
+# Build output: rebuild with `python tools/build_demo.py` (or `npm run build`).
+demo/index.html

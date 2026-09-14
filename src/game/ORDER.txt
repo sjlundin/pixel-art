@@ -1,0 +1,58 @@
+# Bundle order of the game's source fragments. tools/build_demo.py and tests/harness.cjs read this file.
+# One file per line, top to bottom; blank lines and # comments are ignored.
+#
+# Everything is wrapped in ONE IIFE with 'use strict', so the fragments share a single scope exactly as
+# if they were one file: function declarations hoist, but a top-level const/let must appear before the
+# first line that evaluates it at load time. Data tables therefore stay above the code that reads them
+# while loading; the main loop, the debug API and the start-up promise stay last.
+#
+# Adding a fragment: create src/game/<name>.js, insert it here, run `npm run check`.
+
+# foundation
+boot.js
+assets.js
+audio.js
+helpers.js
+title_backdrop.js
+
+# data tables
+data_enemies.js
+data_weapons.js
+regions.js
+
+# the world: terrain, props, map construction, collision
+terrain.js
+props.js
+world.js
+
+# progression and a run's life cycle
+meta.js
+run.js
+input.js
+levelup.js
+
+# simulation
+spawning.js
+combat.js
+weapons.js
+update.js
+
+# drawing
+render_map.js
+environment.js
+render_props.js
+render_weapons.js
+render.js
+hud.js
+title.js
+
+# the Ward's keepers, quests and menus
+hub.js
+hub_menus.js
+ui_menu.js
+ui_map.js
+
+# main loop, debug API, start-up
+main.js
+debug.js
+start.js
