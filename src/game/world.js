@@ -173,7 +173,7 @@ function buildComps(M) {
   }
   M.comp = comp; M.compDirty = false;
 }
-function markSolidDirty() { if (G && G.map) G.map.compDirty = true; }
+function markSolidDirty() { if (G && G.map) { G.map.compDirty = true; G.map.navRevision=(G.map.navRevision||0)+1; } }
 function compAt(px, py) {   // region id of the tile under a point; -1 for solid or off the map
   const M = G.map, tx = Math.floor(px / TS), ty = Math.floor(py / TS);
   if (tx < 0 || ty < 0 || tx >= M.tw || ty >= M.th) return -1;
@@ -189,4 +189,3 @@ function offScreen(x, y) {   // well outside anything the camera can show, so no
   const p = G.player, M = G.map, cx = clamp(p.x - W / 2, 0, M.pw - W), cy = clamp(p.y - H / 2 + 6, 0, M.ph - H);
   return x < cx - 24 || x > cx + W + 24 || y < cy - 80 || y > cy + H + 30;
 }
-

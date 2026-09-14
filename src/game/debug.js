@@ -22,7 +22,7 @@ if (DBG) window.__MS = {
   // internals the test suites drive or measure (tests/harness.cjs, tests/browser.cjs); not used by the game itself
   trace: TRACE, setAimCamera: (x, y) => { aimCamera = { x, y }; },
   keeperCount, keeperPage, keeperRows, menuClick, PASSIVES, updateWeapons, updateProjectiles, shoot,
-  get atlas() { return atlas; }, atlasTransform, atlasMarkers, toggleSwordAim, onPress, SWORD, swingSword,
+  get atlas() { return atlas; }, atlasTransform, atlasMarkers, atlasEntries, atlasEntriesFor, atlasSelected, atlasSelect, atlasMap, atlasSwitchTab, atlasSwitchMode, mapFindRoute, mapWalkSegment, mapSetDestination, mapNavigationTarget, get atlasArtReady(){return realmAtlasReady;}, toggleSwordAim, onPress, SWORD, swingSword,
   swordAngle, swordHits, interruptEnemy, sheets, footBlocked, drawServiceLabel, ctx, back, present,
   drawSnowflake, drawSword, drawWeaponTrail, drawWeaponAccent, drawOrbitWeapons,
   questDialogueState, keeperQuestMarker, keeperInteractionPrompt,
