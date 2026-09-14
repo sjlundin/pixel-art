@@ -1,0 +1,13 @@
+# Line endings: LF in the repository and in every checkout, on every platform.
+# Agents edit the same files from Windows, Linux and cloud sessions; one convention
+# keeps exact-match patches working and stops whole-file line-ending diffs.
+* text=auto eol=lf
+
+# Binary art, archives and fonts
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.aseprite binary
+*.zip binary
+*.ttf binary
