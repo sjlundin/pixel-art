@@ -62,3 +62,10 @@ game's own animation loop, so the page only moves when the suite calls `__MS.tic
 `{ query: 'dbg=1' }` when the suite holds real keys down and needs the loop running (see
 `browser/world_travel.cjs`). Do not patch the page source; if a suite needs an internal, expose it in
 `src/game/debug.js` under `if (DBG)`.
+
+`browser/pip_refinement.cjs` exercises the isolated higher-density art preview. It uses Python
+to bundle a private, unchanged game snapshot (no Aseprite or Pillow needed for this test), then
+checks real crowd simulation, equal-frame sprite swaps, input, logical size and storage isolation.
+The sprite PNGs are built review assets under `art/prototypes/pip-refinement/`. During a concurrent
+asset rebuild, `node tests/browser/pip_refinement.cjs --use-built-game` explicitly tests against
+the saved demo bundle instead. That option is not silently enabled by the suite runner.

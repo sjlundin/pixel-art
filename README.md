@@ -14,7 +14,7 @@ npm run dev                       play: brings regions, art and the bundle up to
 npm install                       once: Playwright for the Chrome suites (Chrome itself must be installed)
 npm test                          17 runtime suites, headless Node, a few seconds
 npm run check                     bundle parses + runtime suites (the pre-commit gate)
-npm run test:browser              14 suites in real Chrome; screenshots under scratch/
+npm run test:browser              browser suites in real Chrome; screenshots under scratch/
 npm run build                     src/ + export/ + demo/regions/ -> demo/index.html (not tracked)
 npm run serve                     the same server without opening a browser (what .claude/launch.json runs);
                                   the game is /demo/index.html, ?dbg=1 exposes window.__MS
@@ -64,6 +64,7 @@ challenges](docs/proposals/OPEN_WORLD_PROGRESSION.md), [NPC introduction and pro
 plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 
 **Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
+[Pip refinement and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
 [Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
 [Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
 planted in Willow Meadows), [Whispering Woods pack](art/world/whispering-woods/index.html)

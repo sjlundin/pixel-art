@@ -6,8 +6,9 @@ in the tree alongside other agents, `docs/design/` says what the game is meant t
 ## 1. The repository at a glance
 
 ```
-art/            sprite definitions: text grids in Lua, one file per topic (the only art source)
+art/            production sprite definitions: text grids in Lua, one file per topic
   world/        asset-pack notes, pack builders, the Lumenwild atlas plate, pixel_brush.lua helpers
+  prototypes/   isolated art studies; Python pixel recipes in tools/ build their review assets
 aseprite/       BUILT .aseprite files, one per sprite (committed: Aseprite is a custom build)
 export/         BUILT sheets <name>.png + Aseprite json, manifest.json, catalogs of the asset packs
 src/            the game: page.html shell + game/*.js fragments bundled in game/ORDER.txt order
@@ -145,3 +146,22 @@ bible: `docs/design/WORLD.md`.
   folders build themselves, not the main checkout.
 * Tests are plain scripts discovered by folder; a new suite is a new file. Anything a test needs from
   the game is exposed in `debug.js` under `if (DBG)`, never spliced into the source.
+
+## 7. Higher-density character studies
+
+`tools/build_character_density.py` builds the initial three-hero 48px experiment in
+`art/prototypes/character-density/`. `tools/pip_refinement_art.py` authors Pip's second pass;
+`tools/build_pip_refinement.py` builds `art/prototypes/pip-refinement/`, with layered Aseprite
+sources imported by `tools/import_pip_refinement.lua`. These are separate from the production
+Lua/manifest pipeline and implement the user's requested density experiment.
+
+`demo/pip-review.html` and its CSS/JS compare the three Pip versions. `pip-review-combat.js` drives
+the existing `__MS` API in a private game snapshot at `scratch/pip-refinement/game.html`, built
+from `build_demo.build_html()` without altering the game's script. `pip-review-memory.js` runs
+before that snapshot's scripts to isolate every localStorage operation. The review adapter alone
+raises its backing canvas to 960×540 and substitutes a logically 24px Pip sheet; production
+rendering, saves and collisions are unchanged. `--preview-only` rebundles this snapshot;
+`--use-built-game` explicitly uses the existing demo bundle during concurrent asset rebuilding.
+
+The regression suite is `tests/browser/pip_refinement.cjs`; it uses real simulation and exports
+comparison screenshots to `scratch/pip-refinement/`. Details: `docs/features/PIP_REFINEMENT.md`.

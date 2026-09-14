@@ -1,0 +1,161 @@
+[
+  {
+    "name": "pip",
+    "w": 48,
+    "h": 48,
+    "anims": [
+      {
+        "name": "idle",
+        "frames": [
+          0,
+          1
+        ],
+        "durations": [
+          900,
+          150
+        ]
+      },
+      {
+        "name": "walk",
+        "frames": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          110,
+          110,
+          110,
+          110
+        ]
+      },
+      {
+        "name": "hurt",
+        "frames": [
+          6
+        ],
+        "durations": [
+          160
+        ]
+      },
+      {
+        "name": "talk",
+        "frames": [
+          7,
+          8
+        ],
+        "durations": [
+          150,
+          150
+        ]
+      }
+    ]
+  },
+  {
+    "name": "fern",
+    "w": 48,
+    "h": 48,
+    "anims": [
+      {
+        "name": "idle",
+        "frames": [
+          0,
+          1
+        ],
+        "durations": [
+          900,
+          150
+        ]
+      },
+      {
+        "name": "walk",
+        "frames": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          110,
+          110,
+          110,
+          110
+        ]
+      },
+      {
+        "name": "hurt",
+        "frames": [
+          6
+        ],
+        "durations": [
+          160
+        ]
+      },
+      {
+        "name": "talk",
+        "frames": [
+          7,
+          8
+        ],
+        "durations": [
+          150,
+          150
+        ]
+      }
+    ]
+  },
+  {
+    "name": "violet",
+    "w": 48,
+    "h": 48,
+    "anims": [
+      {
+        "name": "idle",
+        "frames": [
+          0,
+          1
+        ],
+        "durations": [
+          900,
+          150
+        ]
+      },
+      {
+        "name": "walk",
+        "frames": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          110,
+          110,
+          110,
+          110
+        ]
+      },
+      {
+        "name": "hurt",
+        "frames": [
+          6
+        ],
+        "durations": [
+          160
+        ]
+      },
+      {
+        "name": "talk",
+        "frames": [
+          7,
+          8
+        ],
+        "durations": [
+          150,
+          150
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pip · Star Scout refinement</title>
+<link rel="stylesheet" href="pip-review.css">
+<main>
+<header><div><span class="eyebrow">MEADOW SURVIVORS · CHARACTER STUDY 02</span><h1>Pip, the Star Scout.</h1><p>A softer cap, a turned face and a stride with weight. All three versions are shown at the same size.</p></div><a href="character-density.html">All three heroes ↗</a></header>
+<div class="controls" aria-label="Sprite comparison controls">
+<label>Pose <select id="pose"><option value="walk">Walk</option><option value="idle">Idle & blink</option><option value="hurt">Hurt</option><option value="talk">Talk</option></select></label>
+<button id="art-pause" aria-pressed="false">Pause poses</button><button id="flip" aria-pressed="false">Face left</button><button id="silhouette" aria-pressed="false">Silhouettes</button>
+</div>
+<div class="cards" id="cards"></div>
+<div class="scrub"><label for="frame">Refined walk: inspect the footfall</label><input id="frame" type="range" min="0" max="7" value="0"><output id="frame-label">1 / 8</output></div>
+<p class="note">Eight distinct walk drawings: alternating contact, weight transfer and lifted feet, with counter-swinging arms and a trailing scarf. The small row shows the actual 48-pixel display footprint used below.</p>
+<section class="combat">
+<div class="section-heading"><div><span class="eyebrow">LIVE GAME · SAME FRAME COMPARISON</span><h2>Can you still find him in a fight?</h2></div><a href="../art/prototypes/pip-refinement/comparison.png">Save comparison ↗</a></div>
+<p>This runs the game's enemies, collision, sword and spells. Pause the encounter and swap Pip’s artwork without moving anything else. Health and damage use the normal game rules.</p>
+<div class="controls" aria-label="Pip artwork in combat"><button data-art="original" aria-pressed="false">Original · 24 px</button><button data-art="first" aria-pressed="false">First study · 48 px</button><button data-art="refined" aria-pressed="true">Refined · 48 px</button></div>
+<div class="controls"><label>Crowd <select id="crowd"><option value="30">30 enemies</option><option value="80" selected>80 enemies</option><option value="150">150 enemies</option></select></label><button id="run" disabled>Run encounter</button><button id="reset" disabled>Reset encounter</button><label class="check"><input id="auto" type="checkbox" checked>Auto evade</label></div>
+<div class="game-shell"><iframe id="combat" title="Pip in a live meadow combat preview" src="../scratch/pip-refinement/game.html?dbg=1&headless=1&review=1"></iframe></div>
+<p id="combat-status" aria-live="polite">Loading the combat preview…</p><p class="note">For manual movement, turn off Auto evade, run the encounter and click inside the game. Use WASD or arrow keys. This preview stores progress only in memory.</p>
+</section>
+<p id="error" role="alert"></p>
+<footer><a href="../art/prototypes/pip-refinement/pip-48-v2.aseprite">Editable Aseprite source</a><a href="../art/prototypes/pip-refinement/walk.gif">Walk animation</a><a href="../art/prototypes/pip-refinement/README.md">Build & review notes</a><span>48 × 48 · production palette · 8 editable layers</span></footer>
+</main>
+<script src="pip-review-combat.js"></script><script src="pip-review.js"></script>
+</html>
