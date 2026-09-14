@@ -31,8 +31,7 @@ class Sheet {
   }
 }
 function loadAll() {
-  return Promise.all(A.manifest.map(m => new Promise(res => {
+  return Promise.all([loadAtlasArt(), ...A.manifest.map(m => new Promise(res => {
     const img = new Image(); img.onload = () => { sheets[m.name] = new Sheet(m, img); res(); }; img.src = A.images[m.name];
-  })));
+  }))]);
 }
-

@@ -51,6 +51,10 @@ hub.js
 hub_menus.js
 ui_menu.js
 ui_map.js
+map_entries.js
+map_navigation.js
+map_render.js
+map_world.js
 
 # main loop, debug API, start-up
 main.js

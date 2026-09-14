@@ -24,7 +24,7 @@ canvas.addEventListener('pointerdown', e => {
   if (screen === 'files') { menuClick(p); return; }
   if(G.waypointTutorial&&G.state==='play'){dismissWaypointTutorial();openWorldMap();return;}
   if (HUB.menu) { menuClick(p); return; }
-  if (G.state === 'map') { atlasClick(p); return; }
+  if (G.state === 'map') { atlasPointerDown(e,p); return; }
   if (G.state === 'levelup') { const i = choiceAt(p); if (i >= 0) { G.sel = i; onPress('Enter'); } else if (inRect(p, rerollRect())) reroll(); return; }
   if (G.state === 'choice') { const i = choiceBtnAt(p); if (i >= 0) { G.choice.sel = i; onPress('Enter'); } return; }
   if (G.state === 'pause' && p.y >= H / 2 + 52 && p.y <= H / 2 + 80) { toggleSwordAim(); return; }
@@ -34,7 +34,7 @@ canvas.addEventListener('pointerdown', e => {
   if (manualSwordAim && e.pointerType !== 'touch') return;
   touch = { ox: p.x, oy: p.y, x: p.x, y: p.y, id: e.pointerId, t: 0 }; canvas.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener('pointermove', e => { readAimPointer(e); if (touch && e.pointerId === touch.id) { const p = canvasPos(e); touch.x = p.x; touch.y = p.y; } });
+canvas.addEventListener('pointermove', e => { atlasPointerMove(e); readAimPointer(e); if (touch && e.pointerId === touch.id) { const p = canvasPos(e); touch.x = p.x; touch.y = p.y; } });
 canvas.addEventListener('pointerleave', () => { aimPointer = null; });
 const endTouch = e => { if (!touch || e.pointerId !== touch.id) return; touch = null; };
 canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
@@ -87,4 +87,3 @@ function choiceRect(i) { return { x: 30, y: 53 + i * 58, w: 420, h: 54 }; }
 function rerollRect() { return { x: 155, y: 234, w: 170, h: 19 }; }
 function choiceBtnRect() { return { x: W / 2 - 95, y: 168, w: 190, h: 40 }; }
 function choiceBtnAt(p) { return inRect(p, choiceBtnRect()) ? 0 : -1; }
-
