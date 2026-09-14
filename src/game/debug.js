@@ -19,6 +19,12 @@ function dbgMenu(kind, shop) {
   dbgRender();
 }
 if (DBG) window.__MS = {
+  // internals the test suites drive or measure (tests/harness.cjs, tests/browser.cjs); not used by the game itself
+  trace: TRACE, setAimCamera: (x, y) => { aimCamera = { x, y }; },
+  keeperCount, keeperPage, keeperRows, menuClick, PASSIVES, updateWeapons, updateProjectiles, shoot,
+  get atlas() { return atlas; }, atlasTransform, atlasMarkers, toggleSwordAim, onPress, SWORD, swingSword,
+  swordAngle, swordHits, interruptEnemy, sheets, footBlocked, drawServiceLabel, ctx, back, present,
+  drawSnowflake, drawSword, drawWeaponTrail, drawWeaponAccent, drawOrbitWeapons,
   questDialogueState, keeperQuestMarker, keeperInteractionPrompt,
   updateEnvironment, animalCanMove,
   codexOpen, formulaKnown, evoReady, rollChoices, parseMeta, worldObjective, spawnPoints, buildWorld, travelGate, openGate, fastTravel, canFastTravel, waypointPosition, worldAtlas, tick, render: dbgRender, menu: dbgMenu, menuItems, menuItemState, get G() { return G; }, META, REGION_DEFS, HEROES, WEAPONS, ETYPES, EVOS, PROPS,

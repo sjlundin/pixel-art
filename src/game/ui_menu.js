@@ -6,6 +6,7 @@ const menuCtx=menuCanvas.getContext('2d');
 let menuReady=false,menuHitRegions=[];
 const MENU_INK={white:'#ffffff',body:'#e4ebf3',gold:'#fee761',muted:'#bbcbdc',good:'#a2e89a',bad:'#ffb4a3'};
 function uiText(str,x,y,color=MENU_INK.white,size=16,align='left'){
+  if(TRACE.text)TRACE.text.push({str:String(str),x,y,size,align,state:G?G.state:screen});
   menuCtx.font=`${size}px "Press Start 2P", monospace`;menuCtx.textAlign=align;menuCtx.textBaseline='top';
   menuCtx.fillStyle='#181425';menuCtx.fillText(String(str),Math.round(x)+1,Math.round(y)+2);
   menuCtx.fillStyle=color;menuCtx.fillText(String(str),Math.round(x),Math.round(y));
