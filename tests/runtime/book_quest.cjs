@@ -22,8 +22,8 @@ function home(ms){const c=ms.G.map.camp;ms.warp(c.tx,c.ty+1);ms.tick(1);ms.press
   prepareWoods(ms);retrieve(ms);
   const carried=ms.G;ms.G.player.inv=0;ms.G.mods.guardCd=0;ms.G.mods.revives=0;ms.hurtPlayer(9999);
   assert.equal(carried.state,'over');assert(!ms.META.story.bookRecovered);assert(!ms.codexOpen());
-  ms.ward();prepareWoods(ms);retrieve(ms);ms.press('p');ms.press('q');
-  assert(!ms.META.story.bookRecovered);assert(!ms.G.carriedBook,'Abandoning loses the carried book');
+  ms.ward();prepareWoods(ms);retrieve(ms);ms.press('p');ms.press('t');
+  assert(!ms.META.story.bookRecovered);assert.equal(ms.G,null,'Abandoning exits the expedition');
   ms.ward();prepareWoods(ms);retrieve(ms);home(ms);
   assert(ms.META.story.bookRecovered);assert(!ms.META.story.bookHandedIn);assert(!ms.codexOpen());
   ms.ward();const acorns=ms.META.acorns;quest(ms);

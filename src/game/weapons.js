@@ -6,7 +6,7 @@ const WEAPON_TRAILS = {
   hammer: ['#3a4466', '#8b9bb4', '#ffffff'], orb: ['#68386c', '#c98ee6', '#ffffff'],
 };
 function shoot(type, x, y, vx, vy, dmg, extra = {}) {
-  const pr = Object.assign({ type, x, y, vx, vy, dmg, t: 0, hits: {}, life: 3, elem: (WEAPONS[type] && WEAPONS[type].elem) || 'steel' }, extra);
+  const pr = Object.assign({ type, x, y, vx, vy, dmg, t: 0, hits: {}, life: 3, source: combatSource(WEAPONS[type] ? 'weapon:' + type : 'unattributed'), elem: (WEAPONS[type] && WEAPONS[type].elem) || 'steel' }, extra);
   if (WEAPON_TRAILS[type]) { pr.trail = [{ x, y }]; pr.trailT = 0; }
   G.projectiles.push(pr); return pr;
 }
@@ -65,7 +65,7 @@ function orbit(key, radius, angSpeed, kb, store) {
     for (const e of G.enemies) {
       if (e.dead || Math.abs(e.x - sx) > 10 || Math.abs(e.y - sy) > 10) continue;
       const k = key + i;
-      if (e.hits[k] == null || G.time - e.hits[k] > 0.4) { e.hits[k] = G.time; damageEnemy(e, dmg, Math.cos(a) * kbb, Math.sin(a) * kbb, WEAPONS[key].elem || 'steel'); }
+      if (e.hits[k] == null || G.time - e.hits[k] > 0.4) { e.hits[k] = G.time; damageEnemy(e, dmg, Math.cos(a) * kbb, Math.sin(a) * kbb, WEAPONS[key].elem || 'steel', false, combatSource('weapon:' + key)); }
     }
   }
   arr.length = n;
@@ -155,8 +155,8 @@ function updateProjectiles(dt) {
       pr.y = pr.startY + (pr.endY - pr.startY) * travel;
       if (pr.life <= 0) {
         for (const e of G.enemies) if (!e.dead && !e.entering && dist(e, pr) < pr.aoe + e.r) {
-          e.slow = Math.max(e.slow || 0, pr.slow);
-          damageEnemy(e, pr.dmg, 0, 0, pr.elem);
+          trackCombatSlow(e, pr.slow, pr.source); e.slow = Math.max(e.slow || 0, pr.slow);
+          damageEnemy(e, pr.dmg, 0, 0, pr.elem, false, pr.source);
         }
         addFx('ice_bloom', 'burst', pr.x, pr.y, { radius: pr.aoe });
         beep(850, 0.16, 'triangle', 0.035, -550);
@@ -170,7 +170,7 @@ function updateProjectiles(dt) {
       let d = a - ca; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283;
       const na = ca + clamp(d, -4 * dt, 4 * dt); pr.vx = Math.cos(na) * sp; pr.vy = Math.sin(na) * sp;
     } else if (pr.home && pr.home.dead) { const n = nearestEnemies(1); pr.home = n[0] || null; }
-    if (pr.pull) for (const e of G.enemies) { if (e.dead || e.boss) continue; const dd = dist(e, pr); if (dd < pr.pull && dd > 2) { e.kx += (pr.x - e.x) / dd * 140 * dt * 8; e.ky += (pr.y - e.y) / dd * 140 * dt * 8; } }   // Gravity Orb
+    if (pr.pull) for (const e of G.enemies) { if (e.dead || e.boss) continue; const dd = dist(e, pr); if (dd < pr.pull && dd > 2) { e.kx += (pr.x - e.x) / dd * 140 * dt * 8; e.ky += (pr.y - e.y) / dd * 140 * dt * 8; if(dt>0)recordCombatUtility(pr.source, 'pulls'); } }   // Gravity Orb
     if (pr.type === 'boomerang') {
       if (!pr.ret && pr.t > pr.out) pr.ret = true;
       if (pr.ret) {
@@ -191,8 +191,8 @@ function updateProjectiles(dt) {
         if (pr.trail.length > 6) pr.trail.shift();
       }
     }
-    if (pr.fuse) { if (pr.life <= 0) explode(pr.x, pr.y, pr.dmg, pr.aoe, false, pr.elem, pr.cluster); continue; }
-    if (pr.type === 'lightning') { if (pr.t < dt * 1.5) { for (const e of G.enemies) if (!e.dead && dist(e, { x: pr.x, y: pr.y + 10 }) < pr.aoe) damageEnemy(e, pr.dmg, 0, 0, pr.elem); } continue; }
+    if (pr.fuse) { if (pr.life <= 0) explode(pr.x, pr.y, pr.dmg, pr.aoe, false, pr.elem, pr.cluster, pr.source); continue; }
+    if (pr.type === 'lightning') { if (pr.t < dt * 1.5) { for (const e of G.enemies) if (!e.dead && dist(e, { x: pr.x, y: pr.y + 10 }) < pr.aoe) damageEnemy(e, pr.dmg, 0, 0, pr.elem, false, pr.source); } continue; }
     const rr = (pr.type === 'orb' ? 6 : 9) * G.mods.area;
     for (const e of G.enemies) {
       if (e.dead) continue;
@@ -202,26 +202,27 @@ function updateProjectiles(dt) {
       else if (Math.abs(e.x - pr.x) > rr + e.r || Math.abs(e.y - pr.y) > rr + e.r) continue;
       pr.hits[e.id] = G.time;
       const kb = pr.kb || (pr.type === 'slash' || pr.type === 'whip' ? 90 : 40), a = Math.atan2(e.y - p.y, e.x - p.x);
-      damageEnemy(e, pr.dmg, Math.cos(a) * kb, Math.sin(a) * kb, pr.elem);
-      if (WEAPONS[pr.type] && WEAPONS[pr.type].melee) interruptEnemy(e);
-      if (pr.slow) e.slow = Math.max(e.slow, pr.slow);
-      if (pr.boom) explode(pr.x, pr.y, Math.max(1, Math.round(pr.dmg * 0.6)), pr.boom, true, 'fire');   // Inferno
+      damageEnemy(e, pr.dmg, Math.cos(a) * kb, Math.sin(a) * kb, pr.elem, false, pr.source);
+      if (WEAPONS[pr.type] && WEAPONS[pr.type].melee) interruptEnemy(e, pr.source);
+      if (pr.slow) { trackCombatSlow(e, pr.slow, pr.source); e.slow = Math.max(e.slow, pr.slow); }
+      if (pr.boom) explode(pr.x, pr.y, Math.max(1, Math.round(pr.dmg * 0.6)), pr.boom, true, 'fire', 0, combatChannel(pr.source, 'explosion'));   // Inferno
       if (!pr.pierce && !pr.box && pr.type !== 'slash') { pr.life = 0; break; }
     }
   }
   G.projectiles = G.projectiles.filter(pr => pr.life > 0 || pr.delay > 0);
 }
-function explode(x, y, dmg, r, quiet, elem = 'fire', cluster = 0) {
+function explode(x, y, dmg, r, quiet, elem = 'fire', cluster = 0, source = null) {
   addFx('explosion', 'boom', x, y); if (!quiet) { G.shake = Math.max(G.shake, 0.3); SFX.boom(); }
-  for (const e of G.enemies) if (!e.dead && dist(e, { x, y }) < r + e.r) { const a = Math.atan2(e.y - y, e.x - x); damageEnemy(e, dmg, Math.cos(a) * 120, Math.sin(a) * 120, elem); }
-  for (let i = 0; i < cluster; i++) shoot('bomb', x + rnd(-30, 30), y + rnd(-22, 22), 0, 0, Math.max(1, Math.round(dmg * 0.5)), { life: 0.45 + i * 0.12, fuse: true, aoe: r * 0.65, elem: 'fire' });   // Cluster Bomb
+  for (const e of G.enemies) if (!e.dead && dist(e, { x, y }) < r + e.r) { const a = Math.atan2(e.y - y, e.x - x); damageEnemy(e, dmg, Math.cos(a) * 120, Math.sin(a) * 120, elem, false, source); }
+  for (let i = 0; i < cluster; i++) shoot('bomb', x + rnd(-30, 30), y + rnd(-22, 22), 0, 0, Math.max(1, Math.round(dmg * 0.5)), { life: 0.45 + i * 0.12, fuse: true, aoe: r * 0.65, elem: 'fire', source: combatChannel(source, 'childExplosion') });   // Cluster Bomb
 }
 function hurtPlayer(dmg, fromX, fromY) {
   if (G.bossIntro) return;
   const p = G.player; if (p.inv > 0) return;
-  if (G.mods.guardCd && p.guard <= 0) { p.guard = G.mods.guardCd; p.inv = 0.6; addText('GUARD!', p.x, p.y - 16, '#2ce8f5'); addFx('levelup', 'burst', p.x, p.y, { follow: true }); SFX.guard(); return; }
+  if (G.mods.guardCd && p.guard <= 0) { recordCombatUtility(combatSource('hero:' + G.heroKey), 'guards'); p.guard = G.mods.guardCd; p.inv = 0.6; addText('GUARD!', p.x, p.y - 16, '#2ce8f5'); addFx('levelup', 'burst', p.x, p.y, { follow: true }); SFX.guard(); return; }
   p.hp -= dmg; p.inv = 0.8; p.anim = 'hurt'; p.at = 0; G.shake = 0.2; SFX.hurt();
-  if (G.mods.quickstep) p.haste = G.mods.quickstep;
+  hurtGatewayCandle();
+  if (G.mods.quickstep) { p.haste = G.mods.quickstep; recordCombatUtility(combatSource('hero:' + G.heroKey), 'quicksteps'); }
   if (fromX != null) { const dx = p.x - fromX, dy = p.y - fromY, dd = Math.hypot(dx, dy) || 1; const nx = p.x + dx / dd * 10, ny = p.y + dy / dd * 10; if (!footBlocked(nx, ny)) { p.x = nx; p.y = ny; } }
   if (p.hp <= 0) {
     if (G.mods.revives > 0) {   // shrine revive: back on your feet once, enemies thrown back

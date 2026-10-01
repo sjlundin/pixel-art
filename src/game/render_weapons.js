@@ -42,6 +42,7 @@ function weaponRing(x, y, radius, color, phase = 0, count = 16) {
   }
 }
 function drawWeaponTrail(pr) {
+  if(motionPreference?.matches)return;
   if (!pr.trail || pr.trail.length < 2) return;
   const colors = pr.type === 'boomerang' && pr.ret ? ['#124e89', '#0099db', '#2ce8f5'] : WEAPON_TRAILS[pr.type];
   for (let i = 1; i < pr.trail.length; i++) {

@@ -26,14 +26,17 @@ props.js
 world.js
 
 # progression and a run's life cycle
+storage.js
 meta.js
 run.js
+recall.js
 onboarding.js
 input.js
 levelup.js
 
 # simulation
 spawning.js
+combat_stats.js
 combat.js
 weapons.js
 update.js
@@ -43,21 +46,31 @@ render_map.js
 environment.js
 render_props.js
 render_weapons.js
+render_readability.js
 render.js
 hud.js
+ui_outcomes.js
 title.js
 
 # the Ward's keepers, quests and menus
 hub.js
+gateway_ritual.js
+render_gateway.js
 hub_menus.js
 ui_menu.js
+ui_controls.js
+ui_pressure.js
+ui_combat_stats.js
+render_combat_stats.js
 ui_map.js
 map_entries.js
 map_navigation.js
 map_render.js
 map_world.js
+ui_journal.js
 
 # main loop, debug API, start-up
+ui_storage.js
 main.js
 debug.js
 start.js

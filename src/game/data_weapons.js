@@ -21,14 +21,14 @@ const WEAPONS = {
 // Passives. The first four use pickup sprites as icons; the rest reuse the shrine's 8x8 stat glyphs (`stat`).
 // `max` defaults to MAX_PASSIVE_LV. A run holds at most MAX_PASSIVES different passives, so picks matter.
 const PASSIVES = {
-  heart: { name: 'Heart Container', desc: '+1 heart and heal one', icon: 'heart' },
+  heart: { name: 'Heart Container', desc: '+1 max heart; heal half a heart', icon: 'heart' },
   potion: { name: 'Red Potion', desc: 'Restore all hearts', icon: 'potion', once: true },
   magnet: { name: 'Big Magnet', desc: 'Gems come from farther', icon: 'magnet' },
   coin: { name: 'Lucky Coin', desc: '+20% experience', icon: 'coin' },
   might: { name: 'Whetstone', desc: '+12% weapon damage', stat: 'might' },
   area: { name: 'Candle', desc: '+12% weapon size', stat: 'area' },
   cooldown: { name: 'Hourglass', desc: '-8% weapon cooldown', stat: 'cooldown' },
-  amount: { name: 'Duplicator', desc: '+1 projectile', stat: 'amount', max: 2, vault: true },   // vault treasure: never on a level-up card, always in the vault chest
+  amount: { name: 'Duplicator', desc: '+1 projectile', stat: 'amount', max: 2, vault: true },   // Covenant Candle unlock; versionless saves retain their vault offer.
   haste: { name: 'Wing Boots', desc: '+8% move speed', stat: 'haste' },
   luck: { name: 'Clover', desc: 'Beasts drop more', stat: 'luck' },
 };
@@ -59,5 +59,3 @@ const RESONANCE = {
   frost: { name: 'FROST', desc: 'Every hit slows' },
   shock: { name: 'SHOCK', desc: 'Hits arc to a neighbour' },
 };
-
-

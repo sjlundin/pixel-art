@@ -11,6 +11,7 @@ function hash(x, y, s = 0) {
   return (h >>> 0) / 4294967296;
 }
 function text(str, x, y, color = '#fff', size = 8, align = 'left', shadow = true) {
+  str=progressText(str);
   ctx.font = `${size}px "Press Start 2P", monospace`; ctx.textAlign = align; ctx.textBaseline = 'top';
   if (shadow) { ctx.fillStyle = '#181425'; ctx.fillText(str, x + 1, y + 1); }
   ctx.fillStyle = color; ctx.fillText(str, x, y);
@@ -28,4 +29,3 @@ function wrap(str, maxChars) {
   if (line.trim()) out.push(line.trim()); return out;
 }
 function dim(a = 0.72) { ctx.fillStyle = `rgba(24,20,37,${a})`; ctx.fillRect(0, 0, W, H); }
-

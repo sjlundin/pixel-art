@@ -1,9 +1,12 @@
 # The lost book and Codex — implemented
 
-The first two zones now introduce formula discovery through a Woods expedition.
-Meadow level-up cards and general tips reveal no recipes. New saves cannot evolve
-weapons until their formulas have been recovered; ordinary weapon levels still
-work as before.
+Formula discovery starts with Alder's gift after Violet's Covenant Candle ritual.
+Claim the ritual chest, return to Maple Garden and speak to Alder east of the
+fountain. He gifts permanent Codex access and seven special weapon recipes; C
+opens the grimoire. The map and minimap mark his location, including for existing
+saves that already claimed the chest. See [the ritual and town follow-up](GATEWAY_RITUAL.md).
+Meadow level-up cards and general tips reveal no recipes. New saves require a
+learned formula to evolve a weapon; ordinary weapon levels still work as before.
 
 After a banked Woods clear, Elwin offers a lost-book request at the Moonleaf Spell
 Pavilion in town. Light the three Woods beacons, enter the Root Archive and open
@@ -12,11 +15,12 @@ Players may discover the book before hearing Elwin's lead or defeating the guard
 No purchase, evolved weapon, Fern rescue or Ranger Journal is required.
 
 Return home safely at Lanternrest to preserve the book, then hand it to Elwin.
-The hand-in permanently unlocks the **Unholy Book** weapon and **Codex**, without
-an acorn charge. The book is no longer sold by the pavilion. Its stable internal
+The hand-in permanently unlocks the **Unholy Book** weapon and its eighth recipe,
+without an acorn charge. It also grants the Codex and the other seven formulas if
+the player has not collected Alder's gift, preserving the exploration-first route. The book is no longer sold by the pavilion. Its stable internal
 weapon/asset key remains `holy_book`; its existing combat behavior is preserved.
 
-Open the Codex with **C** during play or through Elwin's menu. It pauses the game
+Open the Codex with **C** during play or through Alder's or Elwin's menu. It pauses the game
 and lists only recovered formulas, with keyboard paging and clickable rows. Recipe
 details appear here deliberately, rather than on ordinary power cards or in quest
 dialogue. The initial eight formulas cover Star Sword, Fireball, Boomerang, Battle

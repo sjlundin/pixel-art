@@ -57,7 +57,7 @@ function buildWorld(key) {
     if (name === 'waystone') M.stone = p;
     // a keeper stands in front of the door, two tiles below the building's anchor
     if (d.npc) {
-      const k = Object.assign({}, d, { npc: d.shop==='apothecary'?null:d.npc, x: p.x, y: p.y + TS * 1.5, at: rnd(0, 1000), building: p });
+      const k = Object.assign({}, d, { x: p.x, y: p.y + TS * 1.5, at: rnd(0, 1000), building: p });
       M.keepers.push(k);
     } else if (d.menu) {
       M.keepers.push(Object.assign({}, d, { x: p.x, y: p.y + 6, at: 0, prop: p }));
@@ -70,15 +70,17 @@ function buildWorld(key) {
     M.props = M.props.filter(p => p.name !== 'chest' || (keep && p.tx === keep[0] && p.ty === keep[1]));
   }
   if (key === 'meadow') {
+    M.keepers.push({x:94*TS+8,y:33*TS+8,at:0,menu:'errand',role:'alderTown',npc:'npc_elwin',who:'GRAND WIZARD ALDER',title:'ALDER\'S GRIMOIRE',line:''});
+    M.keepers.push({x:148*TS+8,y:86*TS+8,at:0,field:true,menu:'errand',role:'grandWizard',npc:'npc_elwin',who:'GRAND WIZARD ALDER',title:'THE COVENANT CANDLE',line:''});
     // Tam stands beside the gate, clear of its 9x7 sprite (tiles 82..91 x 36..43) which would otherwise draw over him.
     M.keepers.push({x:93*TS+8,y:41*TS+8,at:0,menu:'errand',role:'gateLead',npc:'npc_tam',who:'TAM',title:'MORREL IS MISSING',line:'Morrel never came back from Windmill Farm. There are creatures on the western road. Please find him.'});
     const spring = M.objects.spring;
     if (spring) {
       M.keepers.push({x:spring.x*TS+8,y:spring.y*TS+8,at:0,field:true,menu:'errand',role:'spring',who:'FAIRY SPRING',title:'THE LIVING SPRING',line:'The farm beacon wakes these waters. A blessing restores your hearts once each run.'});
-      M.keepers.push({x:39*TS+8,y:60*TS+8,at:0,field:true,menu:'errand',role:'morrel',npc:'garden_morrel',who:'MORREL',title:'QUEST 1: LIGHT THE BEACONS',line:'Light the three meadow beacons, then come back for me. We can head to town together.'});
+      M.keepers.push({x:39*TS+8,y:60*TS+8,at:0,field:true,menu:'errand',role:'morrel',npc:'garden_morrel',who:'MORREL',title:'The Meadow Beacons',line:'I came for herbs, but the creatures have cut off my road home. The old beacon light keeps them back.'});
     }
     M.keepers.push({x:91*TS+8,y:33*TS+8,at:0,menu:'errand',role:'morrelTown',npc:'garden_morrel',who:'MORREL',title:'A CRY FROM KINGSHILL',line:'Violet held the creatures off so I could escape. She is still at Kingshill. Please bring her home.'});
-    M.keepers.push({x:85*TS+8,y:69*TS+8,at:0,field:true,menu:'errand',role:'violetRescue',npc:'garden_violet',who:'VIOLET',title:'QUEST 2: HELP VIOLET',line:'The King has trapped me here. Help me defeat him and I will join you in town!'});
+    M.keepers.push({x:85*TS+8,y:69*TS+8,at:0,field:true,menu:'errand',role:'violetRescue',npc:HEROES.violet.sheet,who:'VIOLET',title:'QUEST 2: HELP VIOLET',line:'The King has trapped me here. Help me defeat him and I will join you in town!'});
     for(const [hero,x,y] of [['pip',87,36],['violet',91,36],['fern',91,39]]) M.keepers.push({x:x*TS+8,y:y*TS+8,at:0,menu:'hall',hero,role:'townHero',npc:HEROES[hero].sheet,who:hero.toUpperCase(),title:'TOWN SQUARE',line:'Ready for an adventure? Choose me to set out together.'});
   }
   if(key==='woods' && M.camp) {
@@ -87,7 +89,7 @@ function buildWorld(key) {
     M.errands={};
     for(const [id,data] of Object.entries(M.objects.woods_errands||{})) {
       const saved=!!META.story['woods_'+id];
-      M.errands[id]={started:saved,found:saved?[0,1,2]:[],done:saved,blessed:false};
+      M.errands[id]={started:saved||!!META.story['woods_'+id+'_accepted'],found:saved?[0,1,2]:[],done:saved,blessed:false};
       const [x,y]=data.giver;
       M.keepers.push({x:x*TS+8,y:y*TS+8,at:0,field:true,menu:'errand',role:'woodsSide',errand:id,node:-1,who:id==='tools'?'ROWAN':'MIRROR SPRING',title:id==='tools'?'THE SCATTERED TOOLKIT':'LANTERNS ON THE WATER',line:id==='tools'?'The woodland creatures scattered my repair kit. My rope, whetstone and pruning knife are still out there. Could you keep an eye out?':'Three little lanterns once guided lost travelers around this pool. Carry their light back to the water, and the spring will remember you.'});
       data.nodes.forEach(([nx,ny],i)=>M.keepers.push({x:nx*TS+8,y:ny*TS+8,at:0,field:true,menu:'errand',role:'woodsSide',errand:id,node:i,who:id==='tools'?['ROPE BUNDLE','WHETSTONE','PRUNING KNIFE'][i]:'SPRING LANTERN',title:id==='tools'?'A WOODCUTTER LOST THIS':'A LIGHT BESIDE THE WATER',line:id==='tools'?'A piece of Rowan\'s toolkit, left beside the trail.':'A tiny flame waits under the weathered glass.'}));
@@ -95,7 +97,7 @@ function buildWorld(key) {
     M.lodgeState = heroOpen('fern') ? 'secured' : 'idle';
     M.lodgeKills = 0;
     const lodge=M.objects.ranger_lodge;
-    if(lodge) M.keepers.push({x:lodge.x*TS+8,y:lodge.y*TS+8,at:0,field:true,menu:'errand',role:'rangerLodge',npc:'garden_fern',who:'FERN',title:'THE OLD RANGER LODGE',line:'I came back for the trail journal. Now the briars have followed me here. Help me clear the lodge and I can bring these paths home.'});
+    if(lodge) M.keepers.push({x:lodge.x*TS+8,y:lodge.y*TS+8,at:0,field:true,menu:'errand',role:'rangerLodge',npc:'holy_book',who:'RANGER JOURNAL',title:'THE OLD RANGER LODGE',line:'An old trail journal lies on the overgrown lodge path. Briars stir around its weathered pages.'});
     M.camp.d={...M.camp.d,s:'ww_waystone',a:'glow'};
     M.keepers.push({x:M.camp.x,y:M.camp.y+TS,at:0,field:true,menu:'errand',role:'lanternrest',who:'LANTERNREST WAYSTONE',title:'A FOOTHOLD IN THE WOODS',line:'Roots smother the old waystone. Clear the briarlings, restore its light, and carry the route home.'});
   }

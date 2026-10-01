@@ -39,6 +39,33 @@ new screenshot paths instead of writing directly to a fixed `scratch/<name>` dir
 
 ## Writing a runtime suite
 
+`combat_stats` (runtime/browser) verifies explicit weapon/hero/pickup attribution, actual utility,
+ownership time, region totals, expedition lifetimes and seeded combat parity with collection disabled.
+The browser suite uses real pause/map/recall controls at normal/compact sizes and writes labelled
+fixture snapshots to `combat-stats/performance.json`. See [collector contract](../docs/features/COMBAT_PERFORMANCE.md).
+
+`performance_panel` (runtime/browser) covers the player-facing K panel, current/last and regional
+rates, source/build/detail paging, zero denominators, modal suppression and exact return states.
+Browser coverage uses actual keyboard/mouse/touch and tab switching at normal/compact sizes,
+with labelled mixed-build UI fixtures and a live simulation sample. Run with `--seed performance-panel`
+and inspect the report's `performance-panel/` screenshots, especially compact source/detail/build
+views and field/pause/results entry. These fixtures do not establish ordinary-play balance.
+
+`quiet_interactions` (browser) checks the local speech-bubble target with actual touch,
+mouse, E and walking out of range at 1440×810 and 640×360 with reduced motion. `heart_woods`
+covers Ranger Journal collection, safe-return Fern unlock, loss/retry and legacy eligibility.
+Run with `--seed ranger-journal`; inspect `quiet-interactions/` and `heart-woods/` screenshots.
+
+Stabilization suites: `controls_focus` verifies Escape settings/controls pages, keyboard selection,
+saved sword aim, fullscreen, removal of the persistent shortcut cluster, pointer/touch journeys and actual
+tab-switch focus loss at 1440×810 and 640×360. It uses real Chrome tabs and disables Playwright focus
+emulation on both tabs for the hold/switch/release/return regression. `ui_hierarchy` covers long offers, fixed-size
+upgrade wrapping and full map details. `combat_readability` labels ordinary production spawning
+separately from 30/80/150 initial-enemy fixtures and writes `scenarios.json` for exact simulation
+comparison. `pressure_clocks` checks current/legacy countdown gates, global/regional scaling,
+paused reading, retries and ordinary pressure after the ritual. The hero-density browser suite also
+checks named hurt poses on results. See [contracts and inspected evidence](../docs/features/STABILIZATION_UX.md).
+
 Map changes: `npm run test:browser -- map world_travel` exercises the map, atlas layers, and travel
 with real input. `npm test -- map_navigation world_travel` covers collision routes, destination
 updates, remote preview isolation, and region transitions. Inspect the report's `map-atlas/` screenshots
@@ -112,3 +139,62 @@ asset rebuild, `node tests/browser/pip_refinement.cjs --use-built-game` explicit
 the saved demo bundle instead. That option is not silently enabled by the suite runner.
 Its specialized preview input still lives at `scratch/pip-refinement/game.html`; its screenshots use
 the run's `shotDir`. Avoid rebuilding that same review input in two sessions at once.
+
+`browser/hero_density.cjs` verifies all playable heroes at 48px source / 24px logical size,
+including all frames and facings, flashes, authored timing, menu crops, town/rescue sheet
+selection, combat and real keyboard movement. Screenshots: `hero-density/` in the report.
+
+`runtime/gateway_ritual.cjs` and `browser/gateway_ritual.cjs` cover Violet's southeast
+gateway quest: candle damage/recovery, 135-second survival, ring progress, Alder in town and grimoire gifting, failure/retry, saved acceptance
+and completion, Duplicator reward and Woods lead. The browser suite uses keyboard
+input for dialogue, hero selection, walking through the arch and journal pause.
+Screenshots: `gateway-ritual/` in the report. `story` continues through Lanternrest.
+
+`runtime/upgrade_rewards.cjs` covers each earned choice from normal, oversized, simultaneous and
+magnet-collected XP, remainder/multipliers, queued Growth rewards, rerolls, dropped chests, nearby
+vaults and expedition reset. `runtime/potion_slots.cjs` selects real heal offers at zero/three/four
+passive kinds, checks subsequent offers and repeat healing, item counts and the reserved ritual gift.
+`browser/upgrade_rewards.cjs` uses a live game loop with synthetic pickup fixtures: real pointer,
+number-key and arrow/Enter selections, pointer/keyboard rerolls, no simulation between rewards,
+and potion next-offer counts at 1440x810 and 640x360. Screenshots: `upgrade-rewards/` in the report.
+Run `npm test -- upgrade_rewards potion_slots --seed mf01-mf02` and
+`npm run test:browser -- upgrade_rewards rerolls gateway_ritual --seed mf01-mf02`.
+
+`runtime/preparation.cjs` covers MF-03/MF-04 in 21 scenarios: shrine payment/caps, actual damage,
+movement, firing intervals/area hits, XP/pickup/drop effects, revive spending and payouts;
+all heroes/mastery with temporary modifiers and supplies; saved ranks; Growth/Arsenal/rerolls;
+and Sand Glass on walking/direct/fast-travel starts, regional countdowns, revisits, stock exhaustion
+and the separate 135-second ritual including retry. `browser/preparation.cjs` uses real pointer and
+keyboard purchases and held-key departure/gate travel with deterministic simulation at 1440x810
+and 640x360. Inspect its `preparation/` screenshots for prices, ranks, supplies, HP and clocks.
+Run `npm test -- preparation --seed mf03-mf04` and
+`npm run test:browser -- preparation world_travel gateway_ritual upgrade_rewards rerolls --seed mf03-mf04`.
+
+`runtime/luck_drops.cjs` verifies all 24 shrine/Clover combinations with 48,000 deterministic
+actual kills, exact boundaries and their adjacent doubles, monotonic per-reward probabilities,
+current/legacy maximum Luck, unchanged XP/boss loot and duplicate-kill protection.
+`browser/luck_drops.cjs` buys/selects Luck through real keyboard input, executes controlled-roll
+kills and collects the resulting clock/bomb drops with held movement. Inspect the `luck-drops/`
+normal/compact pickup and freeze/explosion screenshots. These are deterministic correctness
+fixtures, not measured ordinary-play reward frequencies.
+Run `npm test -- luck_drops --seed mf05` and `npm run test:browser -- luck_drops preparation --seed mf05`.
+
+`runtime/progression_contract.cjs` verifies 24 current/legacy outcome combinations, immediate
+milestones, exact acorn banking, clears/mastery, all carried Woods discoveries, temporary power,
+spent supplies, physical beacon resets and the old `stages` migration/hero eligibility. It uses
+real reward paths with controlled combat fixtures. `browser/progression_contract.cjs` exercises
+keyboard continue/title/restart, pointer home and actual reload, with normal/compact lifetime
+screens. Inspect the report's `progression-contract/` images. Storage failure and recovery are
+covered by the companion `storage_reliability` suites below.
+Run `npm test -- progression_contract --seed mf06` and
+`npm run test:browser -- progression_contract expedition_return quest_journal quest_dialogue gateway_ritual story book upgrade_rewards --seed mf06`.
+
+`runtime/storage_reliability.cjs` covers read/write/removal failures, latest per-file pending snapshots,
+recovery and reload, all-three-slot isolation, failed legacy migration/cleanup, protected hidden saves
+and failed deletion. `browser/storage_reliability.cjs` uses test-only origins and real keyboard/pointer
+controls at 1440x810 and 640x360: purchase, movement, journal, pause, title/file selection, retry,
+home and deletion. It checks a throwing storage getter, failed writes, automatic recovery and actual
+three-file reload. Inspect the report's `storage-reliability/` screenshots, including all overlays,
+unavailable files, in-memory outcomes and protected existing saves. Real player saves are untouched.
+Run `npm test -- storage_reliability progression_contract --seed mf06-storage` and
+`npm run test:browser -- storage_reliability progression_contract expedition_return quest_journal quest_dialogue gateway_ritual story book upgrade_rewards --seed mf06-storage`.

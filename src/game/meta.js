@@ -1,16 +1,11 @@
 // ------------------------------------------------------------ meta progression (village hub)
-// Acorns are the between-run currency. Progress is gated by regions charted (cleared at least once and carried home),
+// Acorns are the between-run currency. Progress is gated by regions charted (cleared at least once and banked on home, death or title abandonment),
 // not by grinding: shrine levels open up one per region charted, heroes unlock through feats, and each hero's mastery
 // (regions cleared with that hero) unlocks their exclusive weapon and perks. Completed objectives offer a return
-// home to bank rewards; the press-on option is disabled for now.
+// home to secure carried discoveries, or continuing with the current expedition build.
 // Three save files. Each file is one whole garden (META); the file select after the title picks which one is
 // played, `saveMeta` writes only that one. The single save of 1.0 / early 2.0 (`SAVE_KEY`) moves into file 1 once.
 const SAVE_KEY = 'meadow_meta_v2', SAVE_FILES = 3, fileKey = n => 'meadow_file_' + n, LAST_FILE_KEY = 'meadow_file_last';
-const store = {   // localStorage that never throws (private mode, no storage at all: play without persistence)
-  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* no storage */ } },
-  del: k => { try { localStorage.removeItem(k); } catch (e) { /* no storage */ } },
-};
 const STATS = {   // key = ui_stat anim (or `sheet` override); level n costs cost * n; `req` = regions charted before it can be bought
   might: { name: 'Might', desc: '+8% weapon damage', max: 5, cost: 18 },
   armor: { name: 'Armor', desc: '+1 heart at the start', max: 3, cost: 26 },
@@ -34,25 +29,23 @@ const STAT_ORDER = Object.keys(STATS);
 // (more shots, more often), Might on Violet. Nothing is gated by hero; it is only slightly better somewhere.
 // Heroes unlock in step with the regions: charting a region recruits the hero suited to the one beyond it.
 const HEROES = {
-  pip: { name: 'Pip', sheet: 'hero', portrait: 'pip', hp: 6, speed: 72, weapon: 'slash', dmgMul: 1, area: 1.15, kb: 1.3, magnet: 0, blurb: 'ALL-ROUNDER',
+  pip: { name: 'Pip', sheet: 'pip_refined', portrait: 'pip', hp: 6, speed: 72, weapon: 'slash', dmgMul: 1, area: 1.15, kb: 1.3, magnet: 0, blurb: 'ALL-ROUNDER',
     traitName: 'BROAD SWINGS', trait: '+15% AREA +30% KB',
     passive: 'guard', passiveName: 'STAR GUARD', passiveDesc: 'Blocks one hit every 20s', exclusive: 'hammer', perk: '+1 HEART', perk2: 'GUARD EVERY 14S' },
-  violet: { name: 'Violet', sheet: 'hero_witch', portrait: 'violet', hp: 4, speed: 68, weapon: 'fireball', dmgMul: 1.2, magnet: 0, blurb: 'GLASS CANNON',
+  violet: { name: 'Violet', sheet: 'violet_density', portrait: 'violet', hp: 4, speed: 68, weapon: 'fireball', dmgMul: 1.2, magnet: 0, blurb: 'GLASS CANNON',
     traitName: 'SPELLFIRE', trait: '+20% DAMAGE',
     passive: 'hex', passiveName: 'HEX', passiveDesc: 'Kills have a 10% chance to explode', exclusive: 'ice_shard', perk: 'x1.35 DAMAGE', perk2: 'HEX CHANCE 18%',
     unlock: { text: 'HELP VIOLET DEFEAT THE KING', test: () => !!META.story.violet || regionClears('meadow') > 0 } },
-  fern: { name: 'Fern', sheet: 'hero_ranger', portrait: 'fern', hp: 4, speed: 86, weapon: 'boomerang', dmgMul: 1, amount: 1, magnet: 20, blurb: 'FAST. MAGNETIC',
+  fern: { name: 'Fern', sheet: 'fern_density', portrait: 'fern', hp: 4, speed: 86, weapon: 'boomerang', dmgMul: 1, amount: 1, magnet: 20, blurb: 'FAST. MAGNETIC',
     traitName: 'QUIVER', trait: '+1 PROJECTILE',
     passive: 'quickstep', passiveName: 'QUICKSTEP', passiveDesc: 'Getting hit makes her fast for 2s', exclusive: 'whip', perk: '+10 SPEED', perk2: 'QUICKSTEP LASTS 4S',
-    unlock: { text: 'RESCUE FERN AND RETURN HOME', test: () => !!META.story.fern || regionClears('hollow') > 0 } },
+    unlock: { text: 'BRING THE RANGER JOURNAL HOME', test: () => !!META.story.fern || regionClears('hollow') > 0 } },
 };
 const HERO_ORDER = ['pip', 'violet', 'fern'];
-for(const k of HERO_ORDER) HEROES[k].sheet='garden_'+k;
-HEROES.pip.sheet='pip_refined';
 // placeholder for the hero who arrives with the fifth region (see docs/design/GAME_DESIGN.md section 9)
 const FUTURE_HERO = { name: '???', blurb: 'A HERO OF THE SKY ISLES', hint: 'ARRIVES WITH THE FIFTH REGION' };
 const MASTERY = ['EXCLUSIVE WEAPON JOINS THE POOL', 'HERO PERK', 'STARTING WEAPON BEGINS AT LV 2', 'STRONGER PASSIVE'];
-const SHOPS = {   // one-run boosts; META.boosts[key] = count, consumed in newGame()
+const SHOPS = {   // one-run boosts; META.boosts[key] = count, consumed on departure in beginRun()
   smithy: [
     { key: 'whetstone', name: 'Whetstone', desc: 'Starting weapon begins at Lv 2', icon: 'hammer', cost: 20 },
     { key: 'spare_blade', name: 'Spare Blade', desc: 'Start with a second weapon', icon: 'slash', cost: 35 },
@@ -73,11 +66,12 @@ const UNLOCKS = [   // library: weapons for the shared pool. `req` = regions cha
 ];
 // Stable formula IDs match weapon keys; later pages can grant the remaining formulas.
 const BOOK_FORMULAS = ['slash','fireball','boomerang','axe','bomb','orb','lightning','holy_book'];
-const codexOpen = () => !!META.story.bookHandedIn || META.book.legacy;
-const formulaKnown = k => !!EVOS[k] && (META.book.legacy || !!META.story.bookHandedIn && META.book.formulas.includes(k));
+const ALDER_FORMULAS = BOOK_FORMULAS.filter(k=>k!=='holy_book');
+const codexOpen = () => !!META.story.alderGrimoire || !!META.story.bookHandedIn || META.book.legacy;
+const formulaKnown = k => !!EVOS[k] && (META.book.legacy || codexOpen() && META.book.formulas.includes(k));
 function openCodex() {
   if(!codexOpen())return;
-  HUB.menu={kind:'codex',t:{menu:'codex',who:'THE RECOVERED CODEX',title:'THE CODEX',line:'Some leaves are missing. Their stories lie beyond the Woods.'},sel:0,msg:null};
+  HUB.menu={kind:'codex',t:{menu:'codex',who:META.story.alderGrimoire?'ALDER\'S GRIMOIRE':'THE RECOVERED CODEX',title:'THE CODEX',line:'Some leaves are missing. Their stories lie beyond the Woods.'},sel:0,msg:null};
   SFX.select();
 }
 function bookQuestItem() {
@@ -87,7 +81,7 @@ function bookQuestItem() {
   return {key:'book',action:'book',name:META.story.bookLead?'The book beneath the roots':'A book lost in the Woods',desc:'Find the Root Archive in the northwest Woods. Its three beacon flames guard a forgotten book. Bring it safely home.',iconName:'holy_book'};
 }
 function defaultMeta() {
-  return { acorns: 0, stats: {}, unlocks: {}, boosts: {}, hero: 'pip', start: 'meadow', runs: 0, deaths: 0, earned: 0, kills: 0, lost: 0, deepest: 0,
+  return { gatewayVersion:1, gatewayLegacy:false, acorns: 0, stats: {}, unlocks: {}, boosts: {}, hero: 'pip', start: 'meadow', runs: 0, deaths: 0, earned: 0, kills: 0, lost: 0, deepest: 0,
     best: { time: 0, kills: 0, level: 0 }, feats: { survive: 0 }, regions: {}, heroClears: {}, bestiary: {}, camps: {}, waypoints: {}, waypointTutorialSeen: false, story: {}, journey: {owned:false,legacy:false,thoughtSeen:false,step:0}, book: {version:1,legacy:false,formulas:[],pages:[]} };
 }
 function parseMeta(raw) {   // a stored file (or nothing) -> a complete META shape; unknown or mistyped keys fall back to defaults
@@ -99,12 +93,14 @@ function parseMeta(raw) {   // a stored file (or nothing) -> a complete META sha
     for (const k in d) if (m[k] != null && typeof m[k] === typeof d[k]) d[k] = m[k];
   }
   // Versionless saves retain the evolutions they could already use, without completing the quest.
+  d.gatewayLegacy=d.gatewayLegacy===true||!!(m&&!Object.hasOwn(m,'gatewayVersion'));
   const oldBook=m && typeof m==='object' && !Array.isArray(m) && !Object.hasOwn(m,'book');
   const book=m?.book;
   d.book={version:1,legacy:!!oldBook || book?.legacy===true,
     formulas:Array.isArray(book?.formulas)?[...new Set(book.formulas.filter(k=>Object.hasOwn(EVOS,k)))]:[],
     pages:Array.isArray(book?.pages)?[...new Set(book.pages.filter(k=>typeof k==='string'))]:[]};
   if(d.story.bookHandedIn){d.unlocks.holy_book=true;d.book.formulas=[...new Set([...d.book.formulas,...BOOK_FORMULAS])];}
+  if(d.story.alderGrimoire)d.book.formulas=[...new Set([...d.book.formulas,...ALDER_FORMULAS])];
   // Established gardens keep their existing shop access when upgrading.
   if (m && !m.story && (d.runs > 0 || Object.keys(d.boosts).length || Object.keys(d.regions).length)) d.story.morrel = true;
   if (!HEROES[d.hero]) d.hero = 'pip';
@@ -117,10 +113,15 @@ function parseMeta(raw) {   // a stored file (or nothing) -> a complete META sha
   if (!REGION_DEFS[d.start] || REGION_DEFS[d.start].future) d.start = 'meadow';
   return d;
 }
-function migrateSaves() {   // the old single save becomes file 1 (unless file 1 already exists), then it is gone
+function migrateSaves() {   // Never remove the only durable copy after a failed read or write.
   const legacy = store.get(SAVE_KEY);
-  if (legacy == null) return;
-  if (store.get(fileKey(1)) == null) { store.set(fileKey(1), legacy); store.set(LAST_FILE_KEY, '1'); }
+  if (legacy == null || !store.saved(SAVE_KEY)) return;
+  const first=store.get(fileKey(1));
+  if(!store.known(fileKey(1))||!store.saved(fileKey(1)))return;
+  if(first==null){
+    if(!store.set(fileKey(1),legacy))return;
+    store.set(LAST_FILE_KEY,'1');
+  }
   store.del(SAVE_KEY);
 }
 const fileUsed = n => store.get(fileKey(n)) != null;
@@ -134,16 +135,18 @@ function lastFile() { const n = +store.get(LAST_FILE_KEY); return n >= 1 && n <=
 let FILE = 0;   // the file being played; 0 = none chosen yet (title screen, debug harness)
 const META = defaultMeta();   // one object for the whole game; useFile swaps its contents
 function useFile(n) {   // play file n: load it into META (an empty file starts from defaults) and write it once so it shows as used
+  clearCombatStats();
   const d = parseMeta(store.get(fileKey(n)));
   for (const k of Object.keys(META)) delete META[k];
   Object.assign(META, d);
   FILE = n; store.set(LAST_FILE_KEY, String(n)); saveMeta();
 }
 function deleteFile(n) {
-  store.del(fileKey(n));
+  if(!store.del(fileKey(n)))return false;
   if (FILE === n) { FILE = 0; for (const k of Object.keys(META)) delete META[k]; Object.assign(META, defaultMeta()); }
+  return true;
 }
-function saveMeta() { if (!FILE) return; if (DBG && new URLSearchParams(location.search).has('review')) return; store.set(fileKey(FILE), JSON.stringify(META)); }
+function saveMeta() { if (!FILE) return false; if (DBG && new URLSearchParams(location.search).has('review')) return false; return store.set(fileKey(FILE), JSON.stringify(META)); }
 migrateSaves();
 const statLv = k => META.stats[k] || 0;
 const regionClears = k => (META.regions[k] && META.regions[k].clears) || 0;
@@ -167,7 +170,7 @@ const maxWeapons = () => BASE_WEAPON_SLOTS + statLv('arsenal');
 const beast = t => META.bestiary[t] || (META.bestiary[t] = { met: 0, kills: 0, known: {} });
 const beastLands = t => REGION_ORDER.filter(k => REGION_DEFS[k].bosses.includes(t) || [0, 1, 2, 3, 4, 5, 6, 9].some(m => REGION_DEFS[k].pool(m).includes(t)));
 const heroOpen = k => !HEROES[k].unlock || HEROES[k].unlock.test();
-// charted = cleared once and carried home: the portal can start a run there. seen = one gate away from a charted region.
+// Charted = a clear banked at expedition end. Reload does not bank an active run. Seen = one gate away.
 const regionOpen = k => k === 'meadow' || regionClears(k) > 0;
 const regionSeen = k => regionOpen(k) || !!REGION_DEFS[k];
 function weaponOpen(k, hero) {   // can this weapon show up in this hero's level-up pool?

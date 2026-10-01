@@ -3,16 +3,19 @@ function addFx(sheet, anim, x, y, o = {}) { G.fx.push(Object.assign({ sheet, ani
 function addText(str, x, y, color = '#fee761') { G.texts.push({ str, x, y, t: 0, color }); }
 // `quiet` = a burn tick or an arc: no sound, no spark, small text. Resonance (two weapons of one element) adds crits
 // (steel), burning (fire), arcs (shock) and slows (frost) here; holy heals in killEnemy.
-function damageEnemy(e, dmg, kx = 0, ky = 0, elem = 'steel', quiet = false) {
+function damageEnemy(e, dmg, kx = 0, ky = 0, elem = 'steel', quiet = false, source = null) {
   if (e.dead || G.bossIntro || e.entering) return;
   const d = ETYPES[e.type], res = e.boss ? 0 : (d.tank ? 0.3 : 1) * G.mods.kb, mul = elemMul(e.type, elem), b = beast(e.type);   // bosses cannot be shoved
   let crit = false;
   if (mul !== 1) { dmg = Math.max(1, Math.round(dmg * mul)); if (!b.known[elem]) { b.known[elem] = 1; addText(mul > 1 ? `WEAK TO ${ELEMENTS[elem].name}!` : `RESISTS ${ELEMENTS[elem].name}`, e.x, e.y - 20, ELEMENTS[elem].color); } }
   if (!quiet && G.res.steel && elem === 'steel' && Math.random() < 0.12) { dmg *= 2; crit = true; }
-  if (!quiet && G.res.fire && elem === 'fire') { e.burn = 2; e.burnDmg = Math.max(1, Math.round(dmg * 0.2)); }
-  if (!quiet && G.res.frost && elem === 'frost') e.slow = Math.max(e.slow, 1);
+  if (!quiet && G.res.fire && elem === 'fire') { e.burn = 2; e.burnDmg = Math.max(1, Math.round(dmg * 0.2)); e.combatBurnSource = combatChannel(source, 'resonanceBurn'); }
+  if (!quiet && G.res.frost && elem === 'frost') { trackCombatSlow(e, 1, source); e.slow = Math.max(e.slow, 1); }
   b.met = 1;
+  const beforeHp = e.hp;
   e.hp -= dmg; e.flash = 0.08; e.kx += kx * res; e.ky += ky * res;
+  recordCombatDamage(e, beforeHp, source);
+  if (kx * res || ky * res) recordCombatUtility(source, 'knockbacks');
   if (quiet) addText(String(dmg), e.x + rnd(-4, 4), e.y - 8, elem === 'fire' ? '#f77622' : '#fee761');
   else {
     addText(String(dmg) + (mul > 1 ? '!' : '') + (crit ? ' CRIT' : ''), e.x + rnd(-4, 4), e.y - 10, crit ? '#ffffff' : mul > 1 ? ELEMENTS[elem].color : mul < 1 ? '#8b9bb4' : dmg >= 10 ? '#f77622' : '#fee761');
@@ -21,7 +24,7 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, elem = 'steel', quiet = false) {
     if (G.res.shock && elem === 'shock' && Math.random() < 0.2) {
       let best = null, bd = 48;
       for (const o of G.enemies) { if (o === e || o.dead) continue; const od = dist(o, e); if (od < bd) { bd = od; best = o; } }
-      if (best) { addFx('lightning', 'strike', best.x, best.y - 10); damageEnemy(best, Math.max(1, Math.round(dmg * 0.6)), 0, 0, 'shock', true); }
+      if (best) { addFx('lightning', 'strike', best.x, best.y - 10); damageEnemy(best, Math.max(1, Math.round(dmg * 0.6)), 0, 0, 'shock', true, combatChannel(source, 'resonanceArc')); }
     }
   }
   if (e.hp <= 0) killEnemy(e);
@@ -29,17 +32,36 @@ function damageEnemy(e, dmg, kx = 0, ky = 0, elem = 'steel', quiet = false) {
 // A melee hit knocks a beast out of whatever it was about to do: the spiny's wind-up or roll
 // (it stands stunned, then winds up again), the storm cloud's bolt telegraph, any wind-up or rush.
 // Bosses are too big to stagger. Returns whether an attack was actually cut short.
-function interruptEnemy(e) {
+function interruptEnemy(e, source = null) {
   if (e.dead || e.boss) return false;
   const d = ETYPES[e.type];
   let cut = false;
   if (d.charger && (e.aim || e.charge > 0.8)) { e.aim = null; e.vx = e.vy = 0; e.charge = 1.1; cut = true; }
   if (e.tele > 0) { e.tele = 0; e.cd1 = 2.5; cut = true; }
   if (e.wind > 0 || e.rush > 0) { e.wind = e.rush = 0; e.vx = e.vy = 0; cut = true; }
+  if (cut) recordCombatUtility(source, 'interrupts');
   return cut;
+}
+// Ordinary kills: one bonus roll after the guaranteed XP gem. Base widths are per 1,000
+// kills; Luck adds probability to the heart/acorn bands, never subtracting from another.
+// Total stays .095 + 4*Luck (at most .315 for shrine 5 + Clover 3). The two acorn bands
+// retain the original zero-Luck roll mapping. Boss loot does not use this table.
+const ENEMY_DROP_BANDS = [
+  {kind:'heart', base:12, luck:1}, {kind:'acorn', base:28, luck:1},
+  {kind:'magnet', base:5, luck:0}, {kind:'clock', base:4, luck:0},
+  {kind:'bomb_crate', base:6, luck:0}, {kind:'acorn', base:40, luck:2},
+];
+function enemyDropKind(roll, luck) {
+  let base = 0, bonus = 0;
+  for (const band of ENEMY_DROP_BANDS) {
+    base += band.base; bonus += band.luck;
+    if (roll < base / 1000 + bonus * luck) return band.kind;
+  }
+  return null;
 }
 function killEnemy(e) {
   if(e.dead)return;
+  recordCombatKill(e);
   const d = ETYPES[e.type]; G.kills++; e.dead = true; beast(e.type).kills++;
   if(e.lodgeGuard && G.map.lodgeState==='fighting') {
     G.map.lodgeKills++;
@@ -61,16 +83,12 @@ function killEnemy(e) {
       banner(G.risk ? 'QUEST COMPLETE! DAWN BREAKS.' : 'QUEST COMPLETE!', '#fee761'); G.choiceAt = G.time + 2.2;
     } else banner(`${ETYPES[e.type].title} FALLS! ${R.bossesLeft} LEFT`, '#fee761');
   } else {
-    const v = d.xp, kind = v >= 10 ? 'gem_red' : v >= 3 ? 'gem_green' : 'gem_blue';
+    // The shorter summoning preserves build growth while its waves arrive sooner.
+    const v = d.xp*(e.ritual?GATEWAY_RITUAL.xpMultiplier:1), kind = v >= 10 ? 'gem_red' : v >= 3 ? 'gem_green' : 'gem_blue';
     dropGem(e.x, e.y, kind, v);
-    const r = Math.random(), lk = G.mods.luck;
-    if (r < 0.012 + lk) G.pickups.push({ kind: 'heart', x: e.x, y: e.y, t: 0 });
-    else if (r < 0.04 + 2 * lk) G.pickups.push({ kind: 'acorn', x: e.x, y: e.y, t: 0 });   // the old coin band: acorns are the one currency
-    else if (r < 0.045 + 2 * lk) G.pickups.push({ kind: 'magnet', x: e.x, y: e.y, t: 0 });
-    else if (r < 0.049 + lk) G.pickups.push({ kind: 'clock', x: e.x, y: e.y, t: 0 });
-    else if (r < 0.055 + lk) G.pickups.push({ kind: 'bomb_crate', x: e.x, y: e.y, t: 0 });
-    else if (r < 0.095 + 4 * lk) G.pickups.push({ kind: 'acorn', x: e.x, y: e.y, t: 0 });
-    if (G.mods.hex && Math.random() < G.mods.hex) explode(e.x, e.y, Math.max(2, Math.round(4 * G.mods.dmg)), 24, true, 'fire');
+    const reward = enemyDropKind(Math.random(), G.mods.luck);
+    if (reward) G.pickups.push({ kind: reward, x: e.x, y: e.y, t: 0 });
+    if (G.mods.hex && Math.random() < G.mods.hex) explode(e.x, e.y, Math.max(2, Math.round(4 * G.mods.dmg)), 24, true, 'fire', 0, combatSource('hero:violet', 'hex', e.combatLethalSource?.owner || null));
   }
 }
 function dropGem(x, y, kind, v) { G.pickups.push({ kind, x: x + rnd(-3, 3), y: y + rnd(-3, 3), v, t: 0, pull: false }); }

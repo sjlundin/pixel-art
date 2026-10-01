@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),load=require('../harness.cjs');
+(async()=>{
+ const ms=await load();ms.warp(88,60);let g=ms.G;g.spawnT=1000;g.weapons={};g.acorns=12;g.carriedBook=true;
+ const deaths=ms.META.deaths,bank=ms.META.acorns;
+ ms.press('p');ms.press('q');assert.equal(g.state,'recallAsk','Q from pause asks before recalling');
+ ms.press('Escape');assert.equal(g.state,'pause','Escape keeps the expedition going');assert.equal(g.recall,undefined);
+ ms.press('p');ms.press('h');assert.equal(g.state,'recallAsk');ms.press('ArrowRight');ms.press('Enter');assert.equal(g.state,'play','No keeps you in the field');
+ ms.press('m');ms.press('h');assert.equal(g.state,'recallAsk','The atlas asks too');ms.press('Enter');
+ assert(g.recall);assert.equal(g.state,'recall','Yes starts the flight home at once');
+ ms.tick(30);assert.equal(ms.META.acorns,bank,'The flight must not bank before it lands');
+ g.player.inv=0;g.mods.guardCd=0;ms.hurtPlayer(1);
+ ms.events.keydown({key:'d',preventDefault(){}});ms.tick(1);ms.events.keyup({key:'d'});
+ assert(g.recall,'Damage and movement cannot interrupt the flight');
+ ms.tick(181);
+ assert.equal(g.state,'clear');assert.equal(ms.META.deaths,deaths);assert(ms.META.story.bookRecovered);assert(ms.META.acorns>=bank+12);assert(!ms.META.regions.meadow,'Early return must not clear a region');
+ const paid=ms.META.acorns;ms.press('h');assert.equal(ms.META.acorns,paid);
+ g.clearT=2;ms.press('Enter');assert.equal(ms.G.level,1);assert.equal(ms.G.begun,false);
+ assert(ms.G.landing,'The recalled hero drops back into town');const landedAt=ms.G.player.x;
+ ms.events.keydown({key:'d',preventDefault(){}});ms.tick(2);ms.events.keyup({key:'d'});assert.equal(ms.G.player.x,landedAt,'The landing holds the controls');
+ ms.tick(60);assert.equal(ms.G.landing,null,'The landing ends on its own');
+ ms.warp(88,44);g=ms.G;g.spawnT=1000;g.enemies=[];ms.events.keydown({key:'w',preventDefault(){}});ms.tick(180);ms.events.keyup({key:'w'});assert.equal(g.state,'clear','Walking into town banks the expedition');assert.equal(ms.META.deaths,deaths);
+ console.log('PASS: recall question from pause/play/atlas, cancel, uninterruptible flight, landing in town, safe book banking, no free clear, fresh build, walking home and no deaths.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

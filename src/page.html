@@ -4,7 +4,15 @@
 <style>
   :root { --ground:#1a1c2c; --ink:#c0cbdc; --accent:#fee761; }
   html, body { height:100%; margin:0; overflow:hidden; background: var(--ground); color: var(--ink); }
-  body { display:grid; place-items:center; font-family: system-ui, sans-serif; }
+  body { display:grid; place-items:center; box-sizing:border-box; font-family: system-ui, sans-serif; }
+  #save-status { position:fixed; bottom:0; left:0; right:0; z-index:3; box-sizing:border-box; padding:8px 12px;
+    display:flex; align-items:center; justify-content:center; gap:16px; background:#131626; border-top:1px solid #8b6f47; color:#e4ebf3; font-size:14px; line-height:1.35; }
+  #save-status[hidden] { display:none; }
+  #save-status strong { display:block; color:#fee761; font-size:15px; }
+  #save-detail { display:block; max-width:760px; }
+  #save-retry { flex-shrink:0; min-height:40px; padding:6px 12px; background:#313951; border:1px solid #fee761; color:#fee761; font:inherit; cursor:pointer; }
+  #save-retry:focus-visible { outline:2px solid #2ce8f5; outline-offset:2px; }
+  @media (max-width:680px) { #save-status { padding:6px 8px; gap:8px; font-size:12px; } #save-status strong { font-size:14px; } }
   .stage { position:relative; line-height:0; }
   canvas { display:block; image-rendering: pixelated; image-rendering: crisp-edges; background:#3e8948; touch-action:none; outline: none; }
   #loading { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font: 10px "Press Start 2P", monospace; color: var(--accent); line-height:1; }
@@ -17,5 +25,6 @@
 </style>
 <div class="stage"><canvas id="game" tabindex="0" aria-label="Meadow Survivors game"></canvas><div id="loading">LOADING...</div></div>
 <button id="fs" title="Fullscreen (F)" aria-label="Toggle fullscreen">[ ]</button>
+<aside id="save-status" role="status" aria-live="polite" hidden><div><strong>Progress is not being saved</strong><span id="save-detail"></span></div><button id="save-retry" type="button">Retry save</button></aside>
 <!--ASSETS-->
 <!--GAME-->

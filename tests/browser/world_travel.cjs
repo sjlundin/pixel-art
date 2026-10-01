@@ -33,7 +33,8 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     await page.evaluate(()=>{const g=__MS.G.map.gates.find(g=>g.to==='meadow');__MS.warp(g.tx-3,g.ty);__MS.G.gateCooldown=0;__MS.G.spawnT=1000;});
     await page.keyboard.down('d');await page.waitForFunction(()=>__MS.G.regionKey==='meadow');await page.keyboard.up('d');
     await page.evaluate(()=>{__MS.warp(88,44);__MS.G.enemies=[];__MS.G.spawnT=1000;});
-    await page.keyboard.down('w');await page.waitForFunction(()=>__MS.G.player.y<42*16);await page.keyboard.up('w');
+    await page.keyboard.down('w');await page.waitForFunction(()=>__MS.G.state==='clear');await page.keyboard.up('w');
+    await page.waitForFunction(()=>__MS.G.clearT>1);await page.keyboard.press('Enter');
     await page.keyboard.press('m');await page.keyboard.press('r');   // the map remembers the local atlas from 04; fast travel lives in the world view
     // Select Woods with the real pointer, then use the visible fast-travel button.
     await page.evaluate(()=>__MS.render());

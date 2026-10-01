@@ -170,7 +170,7 @@
   [40,69,"ww_lost_tools__knife"],
   [104,21,"ww_spring_lantern"],
   [123,20,"ww_spring_lantern"],
-  [117,27,"ww_spring_lantern"],
+  [118,11,"ww_spring_lantern"],
   [102,15,"ww_tall_oak__elder"],
   [124,15,"ww_tall_oak__lantern"],
   [24,69,"ww_tall_oak__fungal"],
@@ -855,13 +855,13 @@
 ],
 "objects":{
   "ranger_lodge":{"x":112,"y":46,"name":"Old Ranger Lodge"},
-  "woods_errands":{"tools":{"giver":[151,48],"nodes":[[104,44],[43,33],[40,69]]},"lanterns":{"giver":[115,23],"nodes":[[104,21],[123,20],[117,27]]}},
+  "woods_errands":{"tools":{"giver":[151,48],"nodes":[[104,44],[43,33],[40,69]]},"lanterns":{"giver":[115,23],"nodes":[[104,21],[123,20],[118,11]]}},
   "start":{"x":168,"y":49,"name":"Fallen Oak arrival"},
   "camp":{"x":149,"y":53,"name":"Lanternrest","id":"lanternrest"},
   "hill":{"x":77,"y":51,"name":"The Hollow Oak"},
   "vault":{"x":35,"y":19,"name":"The Root Archive"},
   "gate_south":{"x":82,"y":95,"to":"hollow","name":"The Lych Gate"},
-  "approaches":{"arrival":{"x":168,"y":49},"camp":{"x":149,"y":54},"oak":{"x":77,"y":54},"vault approach":{"x":35,"y":26},"spring":{"x":119,"y":23},"garden":{"x":29,"y":74},"exit":{"x":82,"y":92},"west beacon":{"x":44,"y":30},"south beacon":{"x":39,"y":78},"ranger lodge":{"x":112,"y":46},"tools0":{"x":151,"y":48},"tools1":{"x":104,"y":44},"tools2":{"x":43,"y":33},"tools3":{"x":40,"y":69},"lanterns0":{"x":115,"y":23},"lanterns1":{"x":104,"y":21},"lanterns2":{"x":123,"y":20},"lanterns3":{"x":117,"y":27}}
+  "approaches":{"arrival":{"x":168,"y":49},"camp":{"x":149,"y":54},"oak":{"x":77,"y":54},"vault approach":{"x":35,"y":26},"spring":{"x":119,"y":23},"garden":{"x":29,"y":74},"exit":{"x":82,"y":92},"west beacon":{"x":44,"y":30},"south beacon":{"x":39,"y":78},"ranger lodge":{"x":112,"y":46},"tools0":{"x":151,"y":48},"tools1":{"x":104,"y":44},"tools2":{"x":43,"y":33},"tools3":{"x":40,"y":69},"lanterns0":{"x":115,"y":23},"lanterns1":{"x":104,"y":21},"lanterns2":{"x":123,"y":20},"lanterns3":{"x":118,"y":11}}
 },
 "landscape":[
   [103,44,"ww_ground","leaf_litter"],

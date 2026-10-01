@@ -10,7 +10,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
   const shot=async name=>{await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(dir,name+'.png')});};
   await page.evaluate(()=>{__MS.start('ward');__MS.warp(93,41);__MS.tick(1);__MS.press('Enter');});await shot('01-gate-quest');
   await page.evaluate(()=>{__MS.press('Escape');Object.assign(__MS.META.story,{morrel:true,violet:true});__MS.ward();__MS.warp(91,36);__MS.tick(1);__MS.press('Enter');});await shot('02-violet-lead');
-  await page.evaluate(()=>{__MS.press('Enter');__MS.press('Escape');__MS.menu('setout');});await shot('03-departure');
+  await page.evaluate(()=>{__MS.press('Enter');__MS.press('Enter');const k=__MS.G.map.keepers.find(k=>k.role==='grandWizard');__MS.warp((k.x-8)/16,(k.y-8)/16);__MS.tick(1);__MS.press('Enter');__MS.press('Enter');__MS.warp(148,92);__MS.G.player.inv=1000;__MS.tick(8102);__MS.press('Enter');__MS.ward();__MS.menu('setout');});await shot('03-departure');
   await page.evaluate(()=>{__MS.press('Escape');__MS.start('woodsTrail');__MS.G.player.inv=1000;__MS.G.spawnT=1000;__MS.G.weapons={};__MS.warp(149,55);__MS.tick(1);});await shot('04-overgrown-camp');
   await page.evaluate(()=>{__MS.press('Enter');});await shot('05-camp-quest');
   await page.evaluate(()=>{__MS.press('Enter');__MS.tick(70);});await shot('06-camp-fight');

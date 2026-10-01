@@ -94,29 +94,39 @@ by name).
 | `terrain.js` | autotiling of terrain characters onto tilesets; mirrors `tools/render_region.py` |
 | `props.js` | `PROPS` (sprite, anim, anchor, shadow, solid footprint, keeper `npc`/`menu`), garden and farm tables, minimap colours |
 | `world.js` | `buildWorld` (region JSON to a live map: tiles, props, keepers, objects, gates, beacons), `openGate`, collision (`solidAt`, `footBlocked`, `freeSpot`), reachability (`buildComps`, `compAt`, `clearWalk`, `offScreen`) |
+| `storage.js` | safe localStorage access, per-key pending snapshots, read cache, retry/conflict protection and truthful failure wording |
 | `meta.js` | save files and migration, `STATS`, `HEROES`, `SHOPS`, `UNLOCKS`, `BOOK_FORMULAS`, `parseMeta`/`useFile`/`saveMeta`, reroll allowance, `weaponOpen` |
 | `run.js` | `newGame`, spawn points, `beginRun`/`endRun`/`runStake`, story routes, waypoints and fast travel, `enterRegion`/`travelGate`, `startRun`/`returnToWard` |
 | `input.js` | keyboard, pointer and touch, sword aim, `onPress` (key routing per state) |
+| `recall.js` | the Recall home question, the spin-out flight, the landing back in town, and their drawing helpers |
 | `onboarding.js` | first-map thought, saved map possession and departure prerequisite, Tam's map/lead acceptance, interactive atlas guide |
 | `levelup.js` | `rollChoices`/`applyChoice`/`reroll`, `levelUp`, `openChest`, `evoReady`, resonance recompute |
 | `spawning.js` | `spawnEnemy`/`spawnSpot`/`relocate`, `spawnBoss`, boss entrances, `wakeBosses`, `updateSpawns` (pools by region minutes) |
 | `combat.js` | banners, fx and floating text, `damageEnemy`/`interruptEnemy`/`killEnemy`, drops, `nearestEnemies` |
+| `combat_stats.js` | observational expedition/region damage and utility totals, explicit effect ownership helpers, build checkpoints, session-only last result and detached debug snapshots; see `docs/features/COMBAT_PERFORMANCE.md` |
 | `weapons.js` | `shoot`, the Star Sword (aim, swing, swept hits), orbiters, `updateWeapons` (firing), `updateProjectiles` (motion and hit rules), `explode`, `hurtPlayer` |
 | `update.js` | `moveDir`/`botDir` (debug autopilot), `update(dt)` (the simulation step), `bossBrain`, `gainXp` |
 | `render_map.js` | `drawMap` (visible terrain), prop shadows |
 | `environment.js` | ambient life: animals, koi, butterflies, ripples, spores; pause and reduced-motion aware |
 | `render_props.js` | `drawProp` (y-sorted props, keepers, labels), `drawServiceLabel` |
 | `render_weapons.js` | sword, trails, accents and orbiter drawing |
+| `render_readability.js` | spatial damage samples, preserved threat paths and player locator; presentation only |
 | `render.js` | `render()`: camera, layers, entities, overlays |
-| `hud.js` | HUD, icons, the level-up, choice, game-over and clear screens |
+| `hud.js` | HUD, icons and wrappers for level-up and expedition outcome screens |
+| `ui_outcomes.js` | presentation-only carried-discovery snapshot, completion/death/home panels; separates banked progress, carry-home discoveries and temporary power |
 | `title.js` | title and file-select screens, `toTitle` |
 | `hub.js` | `HUB`, keeper visibility, quest states and objectives, `openKeeper`, dialogue, `say`/`spend` |
+| `gateway_ritual.js`, `render_gateway.js` | Violet's Covenant Candle lead, southeast Wizard, shortened summoning waves, flame/retry state, Duplicator gift and Alder's town grimoire; filling rune circle, carried candle and ritual HUD |
 | `hub_menus.js` | `menuItems`/`menuConfirm` for every keeper menu (shrine, shops, unlocks, hall, records, bestiary, codex), navigation and clicks |
 | `ui_menu.js` | the 960x540 pixel menu layer: text and panels, keeper menus, cards, file select (was `pixel-menu.js`) |
+| `ui_controls.js`, `ui_pressure.js` | shared visible field hit areas, pause controls and read-only pressure/clock explanation |
+| `ui_combat_stats.js`, `render_combat_stats.js` | paused Performance snapshot navigation and presentation: current/last, regional source rates, damage/utility details, build context and exact return-state restoration |
 | `ui_map.js` | shared atlas state, per-region terrain caches, World/Local switching, tab selection, keyboard/pointer navigation |
 | `map_entries.js` | live quest and waypoint entries, optional landmarks, read-only region previews |
 | `map_render.js`, `map_world.js` | shared map chrome/sidebar and local atlas; illustrated realm overview with live pins and travel actions |
+| `ui_journal.js` | J journal: current/completed quests across regions, live objectives, map links and paused keyboard/pointer navigation |
 | `map_navigation.js` | expedition-scoped destinations, collision-aware walking routes, cross-region trail guidance (the HUD shows the destination only as a minimap mark) |
+| `ui_storage.js` | persistent DOM save-health notice, manual/automatic retry; `main.js` reserves its space outside the canvas |
 | `main.js` | `loop`, `fit`/`present` (integer upscale), fullscreen, idle cursor |
 | `debug.js` | `tick`, `dbgRender`, `dbgMenu`, `window.__MS` (the debug API; only with `?dbg=1`) |
 | `start.js` | load fonts and sheets, then start the loop (unless `HEADLESS`) |
@@ -190,3 +200,10 @@ pixels; `w/h` divide by optional manifest `pixelDensity` for logical placement. 
 The regression suite is `tests/browser/pip_refinement.cjs`; it uses real simulation and exports
 comparison screenshots to the test run's `pip-refinement/` folder through `shotDir()`; its preview
 input remains at `scratch/pip-refinement/game.html`. Details: `docs/features/PIP_REFINEMENT.md`.
+
+Fern and Violet now enter the same production pipeline through `art/14_hero_density.lua`,
+which reads their committed 48px strips and timing metadata. `python tools/build_character_density.py
+--production` regenerates the studies, exports `fern_density` / `violet_density` and bundles the game.
+All three `HEROES` entries own their production sheet selection; town and rescue keepers reuse it.
+The standard is in `docs/features/HERO_DENSITY.md`; `tests/browser/hero_density.cjs` checks the
+shared density contract, timing, menu crops, rescue bindings and playable movement.

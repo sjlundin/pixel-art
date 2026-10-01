@@ -11,7 +11,10 @@ in `tools/regions/*.py`. Entirely built by agents, usually several at once.
    worktrees unasked, exact-match patches, commit only your paths, never touch derived files by hand,
    session notes in `docs/log/`.
 2. `docs/ARCHITECTURE.md` – the code map: folders, pipelines, every `src/game` fragment, the debug API.
-3. For art: `docs/design/ART_DIRECTION.md` then `docs/guides/ADDING_ART.md`.
+3. Current direction: `docs/design/GAME_DIRECTION.md` and `docs/design/ART_QUALITY_GUIDE.md`.
+   Read `docs/design/MUST_FIXES.md` before expanding content; `docs/design/QUALITY_REVIEW.md`
+   explains the findings. These current directions resolve conflicting legacy descriptions below.
+   For art details: `docs/design/ART_DIRECTION.md` then `docs/guides/ADDING_ART.md`.
    For the world: `docs/design/WORLD.md` (hand-authored, area by area, never procedural).
    For systems: `docs/design/GAME_DESIGN.md` (BUILT / PLACEHOLDER / PLANNED tags).
 4. `README.md` – contents list of the art (keep it current). `PLAN.md` – milestones and rules.
@@ -33,7 +36,8 @@ Always look at a scaled preview (`tools/preview.lua`) or a region render before 
 
 ## Non-negotiables
 
-16x16 default, 32x32 hard cap (landmark architecture excepted, see ART_DIRECTION section 1); the fixed
+Playable heroes: 48x48 source at density 2, 24x24 world footprint. Other art: 16x16 default,
+32x32 cap (landmark architecture excepted, see ART_DIRECTION section 1); the fixed
 palette in `tools/build.lua`; 1px `K` outline on characters, none on ground tiles; face right, the
 engine flips; enemies have exactly one 2-frame `walk`; death is the shared `poof`; original designs
 only, no Nintendo character copies. Difficulty is deliberately hard; do not soften it unasked.

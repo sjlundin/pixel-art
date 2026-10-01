@@ -1,5 +1,11 @@
 # Hero density experiment
 
+**Production update (2026-09-15):** Fern and Violet now use these authored strips in the game.
+Pip uses his subsequent refinement. The historical study notes below describe the original
+experiment; the renderer now preserves 48px detail at a 24px world footprint. See
+[the production standard](../../../docs/features/HERO_DENSITY.md). Rebuild with
+`python tools/build_character_density.py --production`.
+
 Three newly authored **48 × 48** pixel heroes, compared with the existing **24 × 24** sprites. Doubling both axes gives four times the source pixels. The comparison keeps the display footprint equal.
 
 Open the animated preview at `/demo/character-density.html` on the local repository server. It includes idle/blink, walk, hurt and talk studies, left/right facing, pause and a garden comparison toggle. The garden is an exported image, not a running game simulation.

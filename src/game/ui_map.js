@@ -39,6 +39,7 @@ function atlasBrowse(delta) {
 }
 function atlasPress(k) {
   const key=k.toLowerCase();
+  if(atlas.reading){if(['escape','enter','m',' '].includes(key))atlas.reading=false;return true;}
   if(key==='r'){atlasSwitchMode(worldAtlas.mode==='world'?'local':'world');return true;}
   if(key==='q'||key==='e'){atlasSwitchTab(key==='q'?'quests':'waypoints');return true;}
   if(key==='x'){G.navigation=null;return true;}
@@ -130,9 +131,9 @@ function atlasIcon(kind,x,y,color,size=7) {
 
 function atlasButton(label,x,y,w,fn,selected=false,color=ATLAS_COL.gold,disabled=false,h=28) {
   const g=menuCtx;
-  g.fillStyle=selected?'#313951':'#20263b';g.fillRect(x,y,w,h);
-  g.strokeStyle=disabled?'#343b50':selected?color:'#5a6988';g.strokeRect(x+.5,y+.5,w-1,h-1);
-  uiText(label,x+w/2,y+(h-9)/2,disabled?'#8b9bb4':selected?color:ATLAS_COL.pale,9,'center');
+  uiSurface(x,y,w,h,selected);
+  const lines=uiLines(label,w-12,10);
+  lines.forEach((line,i)=>uiText(line,x+w/2,y+(h-lines.length*11)/2+i*11,disabled?'#8b9bb4':selected?color:ATLAS_COL.pale,10,'center'));
   if(!disabled)atlas.buttons.push({x,y,w,h,fn,label});
 }
 function atlasClick(p) {
@@ -169,4 +170,12 @@ canvas.addEventListener('wheel',e=>{
 addEventListener('keydown',e=>{
   if(e.repeat&&screen==='run'&&!HUB.menu&&G?.state==='map'&&['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'].includes(e.key.toLowerCase()))atlasPress(e.key);
 });
-function renderPixelMap(){atlasSession();if(worldAtlas.mode==='world')renderWorldMap();else renderLocalMap();drawMapGuide();}
+function renderPixelMap(){
+  atlasSession();if(worldAtlas.mode==='world')renderWorldMap();else renderLocalMap();drawMapGuide();
+  if(atlas.reading){
+    atlas.buttons=[];atlas.hits=[];uiSurface(80,80,800,380,false,true);
+    const e=atlasSelected();uiParagraph(e?.label||'Map details',108,108,744,MENU_INK.gold,18,26);
+    uiParagraph(e?.detail||'',108,176,744,MENU_INK.body,14,24);
+    atlasButton('Back [Esc]',320,394,320,()=>{atlas.reading=false;},true,ATLAS_COL.gold,false,42);
+  }
+}

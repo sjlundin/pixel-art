@@ -37,7 +37,7 @@ const {launch,openGame,shotDir}=require('../browser.cjs');
     await press('Escape');
     await page.evaluate(()=>{const g=__MS.G.map.gates.find(g=>g.to==='woods');__MS.travelGate(g);__MS.META.camps.lanternrest=1;__MS.G.map.campState='restored';__MS.G.map.lodgeState='idle';__MS.press('m');__MS.press('r');__MS.render();});   // reopens on the remembered local scale; switch to world first
     await button('Open local map [R]');await button('Quests [Q]');
-    await button('The Heart of the Woods');
+    await button('The Ranger Journal');
     const route=await page.evaluate(()=>{
       const M=__MS.G.map,target=__MS.atlasSelected().target,p=__MS.mapFindRoute(M,__MS.G.player,target);
       return {n:p.length,clear:p.slice(1).every((q,i)=>__MS.mapWalkSegment(M,p[i],q)),last:p[p.length-1],target:{x:target.x,y:target.y}};

@@ -1,5 +1,9 @@
 # Pip: higher-density art refinement
 
+The side star was removed from Pip's blue cap on 2026-09-15 at the user's request.
+All 15 production frames and layered review assets are rebuilt from the updated hat recipe.
+The floating Star Guard ready star beside his hat is also removed; the guard ability is unchanged.
+
 The user approved refining one hero at 48 × 48 before expanding the higher-density approach. Pip's Star Scout concept now has a second authored pixel version: a folded blue cap, turned face, weighted stance and eight-frame walk with arm/scarf follow-through.
 
 **Review:** [Pip comparison and live combat](../../demo/pip-review.html). **Assets, scope and build instructions:** [Pip refinement](../../art/prototypes/pip-refinement/README.md).

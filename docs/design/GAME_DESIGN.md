@@ -1,52 +1,76 @@
 # Game design – Meadow Survivors 2.0 "The Realm"
 
+> **Current direction:** read [GAME_DIRECTION.md](GAME_DIRECTION.md) and
+> [MUST_FIXES.md](MUST_FIXES.md) first. This accumulated systems reference contains historical
+> descriptions. The retired four-region grid, sealed town gate, all-or-nothing Press On risk,
+> portal-only banking and Fern-after-Hollow progression below are not instructions for new work.
+> Current journey, persistence and quality rules are in GAME_DIRECTION.md; feature notes describe
+> delivered changes and migrations. A BUILT tag here does not establish ordinary-player validation.
+
 The playable game (`src/game/`, see `docs/ARCHITECTURE.md`) is a Vampire Survivors-style auto-battler set in **one big realm** of walled-off
-regions, wrapped in Zelda-flavoured quests: complete an objective, then return home to bank the rewards. This document is the plan of record. Every section carries a status tag:
+regions, wrapped in Zelda-flavoured quests: complete an objective, then return home to bank the rewards. This document records systems and their history. Every section carries a status tag:
 
 * **BUILT** – in the demo and playtested with the debug harness.
 * **PLACEHOLDER** – visible in the demo as a stub that shows the intent (a sealed gate, a fogged box, a locked card).
 * **PLANNED** – written down only.
 
-Direction set on 2026-09-09: a huge map unlocked piece by piece through objectives; finishing the main objective lets
+**Historical direction, 2026-09-09 (risk and expansion policy superseded):** a huge map unlocked piece by piece through objectives; finishing the main objective lets
 the hero leave for the hub (meta progression) or continue at the risk of losing everything gained that run; new
 regions favour the heroes unlocked along the way without gating any of them; 3 weapon slots at first, 4 later;
 rerolls as progression; upgrade combinations that scale hard for the lucky and the knowledgeable. This version is the
 first 10-20% slice; play it, then grow it.
 
+## Quest journal [BUILT]
+
+Press **J** during play, pause or map browsing to open a paused journal with Current
+and Completed tabs, objectives across known regions, and links to the quest map.
+Accept each quest once per save. Woods errands retain acceptance after death,
+abandoning an expedition and reloading; collected items and unbanked discoveries
+still follow the expedition rules. Lanternrest and lodge retries retain acceptance
+and offer a retry action at the encounter instead of a new quest offer.
+See [QUEST_JOURNAL.md](../features/QUEST_JOURNAL.md).
+
 ## 1. The loop  (BUILT)
 
-**2026-09-11 completion update:** The Press On option is removed for now, including its risk confirmation. Boss and camp completion offer only Go Home / Keep Everything. Start a fresh expedition from an unlocked departure point. References to continued runs and risk below describe the earlier design, currently disabled.
+**2026-09-15 expedition update:** Boss, camp and Morrel rescue completion offer Go Home or Keep Exploring. Continuing preserves the build and expedition without activating the old all-or-nothing risk mode. Walking into town ends and banks the expedition. H during play, pause or map browsing asks Recall home?; answering yes flies the hero out of the field at once and nothing interrupts it. Q on pause also recalls home. Returning resets the temporary build on entering town. Existing discovery banking and death rules still apply. See [Expedition return](../features/EXPEDITION_RETURN.md).
 
 **2026-09-11 progression update:** Tam introduces the farm rescue at the town gate.
 New files now begin with a thought about fetching a map: accept Tam's map and farm
 lead before leaving town, then learn the atlas tabs inside the map. Existing saves
 retain their travel access. See [map onboarding](../features/MAP_ONBOARDING.md).
-Morrel's rescue leads to Violet; her first town conversation unlocks a fresh expedition
-from the Fallen Oak trail. Reclaim Lanternrest in the Woods and return safely to bank
+Morrel's rescue leads to Violet; her first town conversation sends her to Grand Wizard
+Alder at the southeast rune arch. Carry his Covenant Candle through a ring-filling summoning (135 active seconds),
+then open the chest to unlock the Duplicator and Fallen Oak trail. Existing saves keep
+their Woods access. See [the gateway ritual](../features/GATEWAY_RITUAL.md).
+Reclaim Lanternrest in the Woods and return safely to bank
 a permanent starting point before starting a new expedition. The camp
 does not count as a region clear. Its waystone offers an earlier return route before
 the Woods boss. See `FARM_STORY.md` for the current introduction and camp rules.
 
 ```
 Title -> the Outer Ward (hub, inside the world) -> out the town gate -> Willow Meadows -> boss dead -> CHOICE
-   CHOICE: GO HOME  -> Home Safe screen -> hub (everything banked)
+   CHOICE: GO HOME -> Home Safe -> hub; KEEP EXPLORING -> same expedition and build
    Death before the first clear -> Game Over, acorns carried home (deaths are expected)
-   Walking back in is impossible: the gate shuts behind you. Give up from the pause screen instead.
+   Walk back into town or recall with H at any time to bank earned rewards.
 ```
 
 A run is one walk through the realm. Progress lives in one of **three save files** (`localStorage` keys
 `meadow_file_1..3`, chosen on the file select that follows the title; the single save of 1.0 / early 2.0,
 `meadow_meta_v2`, moves into file 1 on first load). An empty file starts a fresh garden, `X` deletes a file after a
-second question, and `T` on the pause screen returns to the title and the files (giving up a begun run, like `Q`). The stake of a run (`runStake()`) is acorns picked up + minutes + kills/40 + region bonuses, times
-Greed. Going home banks it plus every region clear (charting, hero mastery, shrine caps, hero unlocks). The completion screen shows the rewards and offers a single Go Home action.
+second question, and `T` on the pause screen returns to the title and the files (giving up a begun run; `Q` instead recalls safely). The stake of a run (`runStake()`) is acorns picked up + minutes + kills/40 + region bonuses, times
+Greed. Going home banks it plus every region clear (charting, hero mastery, shrine caps, hero unlocks). The completion screen shows the rewards and offers Go Home or Keep Exploring.
 
-## 2. The realm  (BUILT as a first slice; REDESIGNED, see docs/design/WORLD.md)
+## 2. The realm (HISTORICAL September 9–10 snapshots)
+
+This entire section records earlier layouts and contracts, including later annotations. It is not
+the current travel, reward or clock specification. Use [GAME_DIRECTION.md](GAME_DIRECTION.md),
+[MAP.md](MAP.md) and the current feature contracts; only Meadows and Woods are playable.
 
 **2026-09-10:** region 1 is WIRED AND PLAYABLE. The hub is the Outer Ward at the foot of Castle Lumen, inside the
 world rather than on its own screen; walking out of the town gate begins a run and drops the portcullis behind you.
-`docs/design/WORLD.md` section 7 describes exactly what the game does now, and is the document to read first. The four-land
+`docs/design/WORLD.md` section 7 records that same historical implementation. The four-land
 grid described in the rest of this file is GONE from the code; what remains here is the systems design (extraction
-choice, slots, rerolls, evolutions, resonance, economy) which is unchanged and still accurate.
+choice, slots, rerolls, evolutions, resonance, economy), some of which has since changed.
 
 **2026-09-09, second pass:** the grid of four recoloured lands below was judged too lazy for the game we want.
 The realm is being redesigned map-first as a hand-authored 240x102-tile overworld with nine regions, one visual spine
@@ -64,7 +88,8 @@ passage through the walls and block it with a bramble gate (`gate` sprite). Ever
   nightfall hits that region (existing enemies buffed, spawns doubled, the boss comes hunting enraged);
 * **three beacons** (braziers, `beacon` sprite) spread over its open screens: walk up to light one; all three open
   the region's **vault** (the first `C` screen: a sealed ring of rocks with a `rune_gate`), whose chest gives 10 acorns
-  and a treasure roll weighted towards new weapons and evolutions, and is the only place the Duplicator is offered;
+  and a treasure roll weighted towards new weapons and evolutions. The Meadow chest instead holds the first
+  Duplicator gift until Violet completes the Covenant Candle ritual;
 * a second, free chest, and its own enemy pool by minutes spent in that region. The Meadows roll this chest per run
   over two authored spots (the farm's south lane, the orchard): 40% each, 20% no chest at all, never both
   (`objects.treasure.spots` in the region JSON, rolled in `buildWorld`).
@@ -101,11 +126,12 @@ and the blinking hero.
 `ETYPES` flags: `fly`, `hop`, `wobble`, `charger` (spiny telegraph), `zigzag`, `still`, `hover`, `tank`, `boss`. Every
 weapon deals one element (steel, fire, frost, shock, holy); beasts weak to it take x1.5, resisting x0.6; reactions are
 discovered by hitting and remembered on the notice board. The regions are themed so the hero recruited alongside a
-region is the comfortable, never the only, answer: the Hollow burns (Violet), the Dunes shrug off fire and cut easily
-(Fern), the Frozen Crown mixes everything. The weakness table is unchanged from 1.0 (see the bestiary in game).
+region is a comfortable, never the only, answer. The Woods introduces fire-vulnerable enemies for Violet.
+Hollow, Dunes and Frozen Crown themes are future plans, not current unlock paths; consult the in-game bestiary.
 
-Drops: heart 1.2%, acorn 6.8% (2.8% of it is the old coin band: gold was removed on 2026-09-14, acorns are the one currency), magnet 0.5%, clock 0.4%, bomb crate 0.6%, all plus Luck. Bosses drop six red
-gems and eight acorns.
+Drops: heart 1.2%, acorn 6.8% (2.8% of it is the old coin band: gold was removed on 2026-09-14, acorns are the one currency), magnet 0.5%, clock 0.4%, bomb crate 0.6%. Bosses drop six red
+gems and eight acorns. Luck increases only the heart and acorn bands; special-drop bands stay fixed
+(see the exact contract in section 5).
 
 **Stagger** (BUILT). A hit from a `melee` weapon (Star Sword, Vine Whip) knocks a beast out of a telegraphed attack:
 the spiny's wind-up and roll (it stands stunned for 1.1 s, then winds up again), the storm cloud's bolt telegraph (2.5 s
@@ -121,7 +147,7 @@ through a treeline felt like cheating in the first playtest.
 
 **Where beasts appear** (BUILT 2026-09-10). A spawn lands just off-screen on ground that connects to the hero's
 walkable region (a 4-connected flood fill over the solid grid, `buildComps` / `compAt`, rebuilt when a gate opens or
-the Ward seals), preferring a spot with a straight, tree-free walk to the hero (`clearWalk`; twelve tries, then the
+collision changes), preferring a spot with a straight, tree-free walk to the hero (`clearWalk`; twelve tries, then the
 first reachable spot; flyers only avoid the Ward). A walker that meets a tree dead ahead sidesteps along it for about
 a second and turns round at corners (`detour`) instead of pushing into it forever; one that is out of sight, has made
 no headway for three seconds and keeps bumping into things is moved back to reachable ground on its own side of the
@@ -131,7 +157,8 @@ hero (`relocate`), as is anything more than 560 px away. Nothing the hero can se
 
 Hero traits, passives, exclusives and mastery remain unchanged. Complete the beacon quest to bring Morrel
 home, then speak to him by the town fountain for the Kingshill rescue lead. Talk to Violet at Kingshill and
-defeat the King to recruit her. Fern unlocks after the Hollow. Talk directly to an unlocked companion in the
+defeat the King to recruit her. Recover the Ranger Journal at the Woods lodge and carry it safely home to unlock Fern;
+old Hollow-clear eligibility is retained only for save compatibility. Talk directly to an unlocked companion in the
 town square to play as them; Greta at the dojo points players there. A fourth hero is planned for the Sky
 Isles, with a frost focus. See FARM_STORY.md for quest and save behavior.
 
@@ -140,6 +167,12 @@ Isles, with a frost focus. See FARM_STORY.md for quest and save behavior.
 Twelve weapons, five levels each, **3 weapon slots**; the shrine's **Arsenal** blessing (120 acorns, needs 2 regions
 charted) adds a fourth. The HUD shows empty slots so the cap is visible from the first run. Passives are capped at
 **4 kinds** per run (`MAX_PASSIVES`), so the level-up screen shows `WEAPONS 2/3  ITEMS 1/4`.
+
+**Earned choices.** Every crossed XP threshold grants one choice, retaining the XP remainder.
+Simultaneous gems, oversized pickups and magnet sweeps queue all earned rewards. Chests do not replace
+them. Each queued offer is rolled after the preceding selection, using the updated build; rerolls
+replace only the current offer. Growth's starting levels still grant their own choices without
+spending XP. See [upgrade rewards](../features/UPGRADE_REWARDS.md) for regression evidence.
 
 **Rerolls.** Each unlocked zone automatically grants **one reroll per run, capped at three**, shown as GRANTED
 under Blessings. Willow Meadows provides the first; discovering the Woods waypoint or unlocking its quest
@@ -156,18 +189,29 @@ of seeing that upgrade at least once to 32.2%, 44.1% or 54.0% (`1 - (1 - 3/17)^(
 per-reward chances with an unchanged pool; rerolls are limited across the whole run. Ordinary draw weights stay
 unchanged, and repeated cards remain possible.
 
-Passives (max Lv 3 unless noted): Heart Container, Red Potion (only when hurt), Big Magnet, Lucky Coin, and six new
+Red Potion restores all hearts when consumed and never occupies a passive slot. It can be offered
+again after taking damage; the existing exhausted-pool heal fallback is unchanged.
+
+Passives (max Lv 3 unless noted): Heart Container, Big Magnet, Lucky Coin, and six
 ones drawn with the shrine's stat glyphs: Whetstone (+12% damage), Candle (+12% area), Hourglass (-8% cooldown),
-Duplicator (+1 projectile, max 2), Wing Boots (+8% speed), Clover (more drops). The Duplicator is **vault treasure
-only**: it never appears on a level-up card (too strong to stumble on) and the vault chest always offers it, so
-lighting the three beacons is the way to +1 projectile and to the Gale Rangs evolution.
+Duplicator (+1 projectile, max 2), Wing Boots (+8% speed), Clover (more drops). The Duplicator is
+**unlocked by Violet's Covenant Candle quest**: the southeast chest gives its first level immediately
+and permanently adds it to future upgrade offers. The ritual gift still fits beyond a full four-kind
+inventory; it does not permit additional ordinary passive kinds. Older saves retain their pre-quest vault offers.
+The Covenant Candle is a separate ritual item, unrelated to the area passive named Candle.
+
+Luck's ordinary-kill bonus chance is `.095 + 4L`, where `L = .005 × shrine rank + .01 × Clover rank`.
+Heart and acorn chances grow; magnet, clock and bomb-crate chances remain .5%, .4% and .6%.
+Every kill still grants its normal XP gem; boss loot is separate. See the
+[drop probability contract and verification](../features/LUCK_DROPS.md) for exact bands and limits.
 
 ## 6. Combinations that scale hard  (BUILT first tier, more PLANNED)
 
 **Evolutions** (BUILT). A Lv 5 weapon plus its partner passive (any level) puts a legendary EVOLVE! card on the next
 level-up or chest. Level-up cards describe effects without revealing evolution partners;
-general tips do not explain the recipe. The Woods book quest, Unholy Book reward,
-Codex and first eight formula unlocks are **BUILT**; new saves require a learned
+general tips do not explain the recipe. Alder gifts the Codex and seven formulas
+in town after the Covenant Candle chest; the Woods book quest adds Unholy Book
+and its eighth formula. These are **BUILT**; new saves require a learned
 formula as well as the weapon and partner. Later-zone missing pages are planned.
 See [book progression and save compatibility](../features/BOOK_CODEX.md).
 The table below is a developer reference, not player-facing instructions. `EVOS` in `src/game/data_weapons.js`:
@@ -176,7 +220,7 @@ The table below is a developer reference, not player-facing instructions. `EVOS`
 |---|---|---|---|
 | Star Sword | Whetstone | Star Sword mastery | x1.6 damage, gold cutting edge; keeps the sword and returning cut |
 | Fireball | Candle | Inferno | pierces, explodes on every hit |
-| Boomerang | Duplicator (vault treasure) | Gale Rangs | +2 rangs, fly 9 s |
+| Boomerang | Duplicator (Covenant Candle unlock) | Gale Rangs | +2 rangs, fly 9 s |
 | Super Star | Hourglass | Nova Ring | +3 stars, 1.3x radius, 1.7x spin |
 | Thunder | Wing Boots | Tempest | +2 bolts, 1.8x area |
 | Battle Axe | Whetstone | Executioner | x2 damage, +1 axe |
@@ -198,10 +242,11 @@ relics that change a rule (e.g. "bombs heal you").
 
 ## 7. Village economy  (BUILT)
 
-Acorns come home only through the portal. A first Meadow clear is worth about 70; a death before that clear still
-carries 5 to 10. Purchased shrine stats are capped at `1 + regions charted` (max 5); Growth needs 1 region,
+Safe return, death and title abandonment bank earned acorns, clears and mastery; browser reload does not
+bank an unfinished expedition. Carried Woods discoveries require safe return. See
+[PROGRESSION_CONTRACT.md](../features/PROGRESSION_CONTRACT.md). Purchased shrine stats are capped at `1 + regions charted` (max 5); Growth needs 1 region,
 Revive and Arsenal 2, Amount 3. Smithy / Apothecary sell one-run boosts (the Sand Glass now adds 60 s to every
-region's clock). Library unlocks shared-pool weapons. Tavern lists runs, deaths, records, acorns lost to risk, the
+region's clock, excluding the separate 135-second ritual). Library unlocks shared-pool weapons. Tavern lists runs, deaths, records, historical acorns lost to retired risk, the
 deepest tier reached and per-region clears. Notice board = bestiary.
 
 ## 8. Debugging and playtesting  (BUILT)
@@ -211,20 +256,23 @@ starting its own animation loop so a test controls time; `npm test` runs the hea
 `npm run test:browser` the Chrome suites in `tests/browser/` (see `tests/README.md`). `F` = 4x speed, `B` = autopilot (kites, grabs gems, walks to the current region's
 waystone after `goAt` seconds of that region). `window.__MS`:
 
-* `start(region)`, `tick(frames)` (advances headless, auto-picks level-ups, **stops at the choice screen**), `render()`,
-  `menu(kind)` (`portal hall shrine shop unlocks records bestiary`), `META`, `REGIONS`, `EVOS`, `reset()`;
-* `choose('home' | 'on')` answers the choice screen; `warp(region)` puts the hero on a region's start screen;
-  `toStone(region)` puts the hero just below its waystone.
+* `start(spawnKey)`, `tick(frames)` (advances headless, auto-picks level-ups, **stops at the choice screen**), `render()`,
+  `menu(kind)` (`portal hall shrine shop unlocks records bestiary`), `META`, `REGION_DEFS`, `EVOS`, `reset()`;
+* `choose('home')` returns from the choice screen; ordinary keyboard/pointer controls also support Keep Exploring;
+  `warp(tx, ty)` moves within the current region; `toStone()` moves to its waystone.
 * `title()`, `files()`, `useFile(n)`, `deleteFile(n)`, `fileSummary(n)`, `fileUsed(n)`, `file` (save files);
   `spawnSpot(fly)`, `compAt(x, y)`, `clearWalk(x0, y0, x1, y1)`, `offScreen(x, y)`, `relocate(e)`, `spawnEnemy(type, x, y)`,
   `damageEnemy(e, dmg, kx, ky)`, `markSolidDirty()` (spawning and movement, used by `tests/runtime/meadow.cjs`).
 
-Verified with the harness on 2026-09-09: world build (gates, beacons, vaults), boss kill -> choice -> both branches,
+**Historical harness evidence, not current acceptance, 2026-09-09:** world build (gates, beacons, vaults), boss kill -> choice -> both branches,
 loss on death after pressing on (nothing banked, tavern counts it), gates opening, region entry starting its clock,
 beacons opening the vault and the vault chest, all twelve evolutions firing without errors, fire + steel resonance,
 starting a run from a charted region. Balance across a continued run has **not** been human-playtested yet.
 
-## 9. Backlog (PLANNED, in rough order)
+## 9. Historical backlog (superseded by MUST_FIXES.md)
+
+These original proposals are retained as history. Woods is now built; expansion is on hold until
+the stabilization gates pass. This list does not authorize new systems or regions.
 
 1. Human playtest of region 1: crowd sizes against the corridor and arena widths, whether the 7:00 clock suits a
    region this size, and whether the walk to Kingshill is the right length. The autopilot cannot do this.

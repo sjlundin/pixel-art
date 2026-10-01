@@ -58,10 +58,11 @@ for cx,cy in [(103,42),(121,43),(105,53),(120,53),(137,46),(142,53)]:
   if r.get(x,y)=='G':r.prop(x,y,'ww_understory__'+['fern_tall','sorrel','bluebells','fern','leaf_fan'][j])
 r.obj('ranger_lodge',x=112,y=46,name='Old Ranger Lodge')
 # Optional woodland errands: deliberately placed discoveries, not random drops.
+spring_lanterns=[[104,21],[123,20],[118,11]]  # North bank draws the route around the pond, clear of canopy.
 r.obj('woods_errands',tools={'giver':[151,48],'nodes':[[104,44],[43,33],[40,69]]},
-      lanterns={'giver':[115,23],'nodes':[[104,21],[123,20],[117,27]]})
+      lanterns={'giver':[115,23],'nodes':spring_lanterns})
 for x,y,name in [(104,44,'rope'),(43,33,'stone'),(40,69,'knife')]:r.prop(x,y,'ww_lost_tools__'+name)
-for x,y in [(104,21),(123,20),(117,27)]:r.prop(x,y,'ww_spring_lantern')
+for x,y in spring_lanterns:r.prop(x,y,'ww_spring_lantern')
 for x,y,kind in [(102,15,'elder'),(124,15,'lantern'),(24,69,'fungal'),(45,69,'elder')]:r.prop(x,y,'ww_tall_oak__'+kind)
 # Mirror Spring: a pale birch garden, cool flowers and stepping stones on its shore.
 for x,y,name in [(102,13,'trees__silver_birch'),(123,13,'trees__silver_birch'),

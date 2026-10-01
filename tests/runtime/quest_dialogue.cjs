@@ -28,7 +28,7 @@ function open(ms,k){
   for(const b of ms.G.map.beacons){ms.warp(b.tx,b.ty);ms.G.enemies=[];ms.tick(1);}
   assert.equal(ms.keeperQuestMarker(morrel),'?');assert.match(ms.keeperInteractionPrompt(morrel),/READY TO FINISH/);
   assert.match(open(ms,morrel).action,/BRING MORREL HOME/);ms.press('Enter');
-  assert(ms.META.story.morrel);assert.equal(ms.HUB.menu,null);assert.equal(ms.G.state,'clear');
+  assert(ms.META.story.morrel);assert.equal(ms.HUB.menu,null);assert.equal(ms.G.state,'choice');ms.press('Escape');assert.equal(ms.G.state,'play');
   assert.equal(ms.keeperQuestMarker(morrel),null,'Hidden keepers must not leave markers');
 
   ms.ward();const town=keeper(ms,'morrelTown');assert.equal(ms.keeperQuestMarker(town),'!');

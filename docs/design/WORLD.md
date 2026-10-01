@@ -1,8 +1,14 @@
 # The Realm – world bible
 
-How the overworld of Meadow Survivors is designed, authored and built. Region 1 exists as real art
-and real map data; the rest is planned here in the same shape so it can be built one region at a
-time to the same standard.
+> **Current implementation:** Meadows and Woods are playable. Read
+> [GAME_DIRECTION.md](GAME_DIRECTION.md) for today's journey, travel and return rules and
+> [ART_QUALITY_GUIDE.md](ART_QUALITY_GUIDE.md) for composition gates. The larger realm below is a
+> world plan. Sections 4–7 retain the original region-one snapshot: closed-Ward, old gate unlocks,
+> risk and vault descriptions are historical, not current implementation instructions. Section 8's
+> original build order is superseded by [MUST_FIXES.md](MUST_FIXES.md) for the next milestone.
+
+How the overworld of Meadow Survivors is designed, authored and built. Meadows and Woods exist as
+real art and map data. The larger realm is a future plan; expansion waits on MUST_FIXES.md.
 
 ## 1. The shape of the realm
 
@@ -84,7 +90,7 @@ Four more rules learned building it, each one from a render that looked wrong:
   top, the cliff looks like a floor.
 * **Every natural prop needs a shadow.** Without one, trees and stones float.
 
-## 4. Region 1: Castle Lumen, the Outer Ward, Willow Meadows
+## 4. Historical region-one snapshot: Castle Lumen, the Outer Ward, Willow Meadows
 
 176 x 100 tiles (2816 x 1600 px), 5.9 x 5.9 screens. Source: `tools/regions/meadow.py`.
 Reading north to south:
@@ -116,14 +122,14 @@ open once the Meadows are cleared and the hero chooses to press on.
 Spawn points, in the order they unlock: the Ward always; Kingshill's waystone once the Meadows are
 cleared and carried home; the Ford Camp the moment the hero lights it, kept even if the run is lost.
 
-## 5. The hub is part of the world
+## 5. Historical hub snapshot (September 10)
 
 The Outer Ward is not a separate screen. You walk out of the town gate and you are in the run; you
 walk back through a cleared waystone and you are home. The Ward is a safe zone (`objects.ward`,
 `safe: true`): nothing spawns inside it. Keepers stand at their doors and open the same menus the
 old hub had.
 
-## 6. Art built for region 1
+## 6. Historical region-one art inventory (sizes may since have changed)
 
 New, in the project's palette, all generated procedurally from shared masonry, crown and course
 functions so they stay consistent at size:
@@ -140,13 +146,13 @@ functions so they stay consistent at size:
 Landmark architecture is the deliberate exception to the 32x32 cap; see
 `docs/design/ART_DIRECTION.md` section 1.
 
-## 7. Region 1 in the game
+## 7. Historical region-one implementation (September 10; superseded)
 
 Wired and playable. `buildWorld` (`src/game/world.js`) loads `demo/regions/meadow.json` (embedded into `index.html` by
 `tools/build_demo.py` as `window.__REGIONS`) and autotiles it with the same rules
 `tools/render_region.py` previews with, so the preview and the game agree.
 
-**The loop, as it plays.**
+**The loop at that time; not the current return or loss contract.**
 
 ```
 Title -> the Outer Ward (safe, menus open, no clock)
@@ -159,7 +165,7 @@ Title -> the Outer Ward (safe, menus open, no clock)
      -> stand in the cleared waystone and press Enter to go home at any time
 ```
 
-**What each piece does now.**
+**What each piece did at that time.**
 
 * **The Ward is a place, not a screen.** Keepers stand at their doors; walk up and press Enter for
   the same menus the old hub had, drawn over a paused game. Nothing spawns inside, the quest clock
@@ -183,7 +189,7 @@ Title -> the Outer Ward (safe, menus open, no clock)
 menu. Note that the autopilot (`B`) is poor on this map: it was written for open fields and gets
 stuck in the corridors, so drive tests with `warp` instead.
 
-## 8. Still to build, in order
+## 8. Historical build order (superseded by MUST_FIXES.md)
 
 1. **Region 1 polish now that it is playable**: arena width at Kingshill against real crowd sizes,
    corridor widths, more canopy variants, water with foam edges, a stair balustrade that reads.

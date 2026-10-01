@@ -50,8 +50,8 @@ function drawProp(p) {
     ctx.restore();
   }
   if(p.name==='apothecary') {
-    sheets.ui_bubble.draw(META.story.morrel?'coin':'dots',t,p.x,p.y-14);
-    if(META.story.morrel) {sheets.potion.draw('idle',t,p.x-18,p.y+5);sheets.farm_supplies.draw('honey_pot',t,p.x+19,p.y+5);}
+    sheets.ui_bubble.draw(apothecaryOpen()?'coin':'dots',t,p.x,p.y-14);
+    if(apothecaryOpen()) {sheets.potion.draw('idle',t,p.x-18,p.y+5);sheets.farm_supplies.draw('honey_pot',t,p.x+19,p.y+5);}
   }
   if(!motionPreference?.matches && (p.name==='smithy'||p.name==='tavern'||p.name==='library')) {
     const left=Math.round(p.x-s.w/2),top=(p.ty+1)*TS-s.h;
@@ -74,7 +74,7 @@ function drawServiceLabel() {
   let near=null,distance=64;
   for(const k of G.map.keepers)if(k.service){const d=dist(k,G.player);if(d<distance){distance=d;near=k;}}
   if(!near)return;
-  const label=(HUB.near===near?'ENTER: ':'')+near.service,width=label.length*5+10;
+  const label=near.shop==='apothecary'&&!apothecaryOpen()?'POTIONS - CLOSED':near.service,width=label.length*5+10;
   const building=near.building,art=building&&sheets[building.d.s];
   // Keep the prompt above the roof, clear of the hero and keeper at the doorway.
   const x=Math.round(near.x-width/2),y=Math.round(art?(building.ty+1)*TS-art.h*(building.d.scale||1)-16:near.y-35);

@@ -3,12 +3,18 @@
 // in front of their doors; walking up and pressing Enter opens the same menus the old hub had,
 // drawn over a paused game.
 const HUB = { menu: null, near: null, t: 0 };
+function apothecaryOpen() { return !!META.story.morrel && heroOpen('violet'); }
+function apothecaryNote() {
+  return !META.story.morrel ? 'Gone to Windmill Farm to tend the beacons. Find me beside the farm beacon, southwest of town. - Morrel' : 'Closed until Violet is safe. Meet me by the town fountain; she needs our help at Kingshill. - Morrel';
+}
 function keeperVisible(k) {
+  if(k.role==='grandWizard')return gatewayAvailable()&&!META.story.gatewayReward;
+  if(k.role==='alderTown')return !!META.story.gatewayReward;
   if(k.role==='woodsSide'&&k.node>=0) return !!G.map.errands?.[k.errand]?.started&&!G.map.errands[k.errand].found.includes(k.node);
-  if(k.role==='rangerLodge') return G.map.campState==='restored' && G.map.lodgeState!=='secured';
+  if(k.role==='rangerLodge') return G.map.campState==='restored' && !['secured','rescued'].includes(G.map.lodgeState);
   if(k.role==='gateLead') return !META.story.morrel;
   if(k.role==='morrel') return !META.story.morrel;
-  if(k.role==='morrelTown') return !!META.story.morrel;
+  if(k.role==='morrelTown') return !!META.story.morrel&&!apothecaryOpen();
   if(k.role==='violetRescue') return !!META.story.morrel&&!!META.story.bossLead&&!heroOpen('violet');
   if(k.role==='townHero') return (k.hero!=='violet'||!!META.story.morrel)&&heroOpen(k.hero)&&META.hero!==k.hero;
   return true;
@@ -27,6 +33,8 @@ function meadowBossReady() { return !!META.story.morrel && ((!!META.story.bossLe
 function hallHeroes(m) { return m.t.hero ? [m.t.hero] : [...HERO_ORDER,null]; }
 function farmBeaconLit() { return !!G.maps.meadow?.beacons.find(b=>b.tx===43&&b.ty===60)?.lit; }
 function worldObjective() {
+  if(G.regionKey==='meadow'&&META.story.gatewayReward&&!META.story.alderGrimoire)return 'MEET ALDER EAST OF THE TOWN FOUNTAIN - A GRIMOIRE GIFT - M: MAP';
+  if(G.regionKey==='meadow'&&gatewayAvailable()&&!META.story.gatewayReward)return gatewayActive()?'KEEP THE COVENANT CANDLE ALIVE - STAY INSIDE THE RUNES':META.story.gatewayPowered?'GATEWAY KINDLED - OPEN THE CHEST BEHIND THE ARCH':META.story.gatewayLead?'VIOLET: MEET ALDER AT THE SOUTHEAST GATEWAY - M: MAP':'TALK TO VIOLET - A FLAME BEFORE THE WOODS';
   if(!canAdventure())return META.journey.owned?'TALK TO TAM BESIDE THE SOUTH GATE':'FETCH YOUR MAP FROM TAM BY THE SOUTH GATE';
   if(G.carriedBook&&!META.story.bookRecovered)return 'LOST BOOK RECOVERED - RETURN HOME AT LANTERNREST';
   if(G.regionKey==='meadow'&&!G.begun&&META.story.bookRecovered&&!META.story.bookHandedIn)return 'BRING THE LOST BOOK TO ELWIN AT THE SPELL PAVILION';
@@ -40,10 +48,10 @@ function worldObjective() {
     if(state==='fighting')return `CLEAR LANTERNREST: ${G.map.campKills}/6 BRIARLINGS`;
     if(state==='cleared')return 'RETURN TO LANTERNREST AND RESTORE THE WAYSTONE';
     if(!META.camps.lanternrest)return 'LANTERNREST RESTORED - RETURN HOME TO SECURE THE ROUTE';
-    if(G.map.lodgeState==='idle')return 'FIND FERN - CROSS THE WEST BRIDGE TO THE RANGER LODGE';
+    if(G.map.lodgeState==='idle')return 'FIND THE RANGER JOURNAL - CROSS THE WEST BRIDGE TO THE LODGE';
     if(G.map.lodgeState==='fighting')return `DEFEND THE LODGE: ${G.map.lodgeKills}/5 - DEFEAT THE BRIAR CAPTAIN`;
-    if(G.map.lodgeState==='cleared')return 'THE LODGE IS SAFE - TALK TO FERN';
-    if(G.map.lodgeState==='rescued')return 'BRING FERN HOME - RETURN TO LANTERNREST';
+    if(G.map.lodgeState==='cleared')return 'THE LODGE IS SAFE - COLLECT THE RANGER JOURNAL';
+    if(G.map.lodgeState==='rescued')return 'BRING THE RANGER JOURNAL HOME - RETURN TO LANTERNREST';
     if(META.story.bookLead&&!META.story.bookRecovered&&!META.story.bookHandedIn)return G.map.runegate?.open?'THE ROOT ARCHIVE IS OPEN - FIND THE LOST BOOK - M: MAP':'FIND THE LOST BOOK - LIGHT THE THREE WOODS BEACONS - M: MAP';
     if(curReg().state==='cleared')return 'WOODS CLEARED - RETURN HOME AT EITHER WAYSTONE';
     return 'SEEK THE HOLLOW OAK - OPTIONAL: BEACONS AND SPORE GARDEN';
@@ -61,8 +69,9 @@ function worldObjective() {
 }
 function openKeeper(t) {
   if(!keeperVisible(t)) return;
+  t=gatewayKeeper(t);
   if(t.menu==='setout'){HUB.menu=null;if(!canAdventure()){banner(journeyReminder(),'#fee761');return;}openWorldMap();return;}
-  if(t.role==='gateLead'&&!META.journey.owned)t={...t,title:'A MAP AND A MISSING FRIEND',line:'Here is your map. Morrel never came back from Windmill Farm. Take it and find him beside the farm beacon, southwest of town.'};
+  if(t.role==='gateLead'&&!META.journey.owned)t={...t,title:'A MAP AND A MISSING FRIEND',line:'Morrel went out for herbs and never came back. I am worried about him.'};
   if(t.role==='morrelTown'&&heroOpen('violet'))t={...t,title:'OUR GROWING TOWN',line:'Violet is home! Our friends are gathering in the town square.'};
   if(t.menu==='unlocks')t={...t,line:META.story.bookHandedIn?'The book is yours now. Keep it close on your travels.':META.story.bookRecovered?'You found it! Set it here, where the roots cannot reach.':bookQuestItem()?'A book vanished into the roots long ago. If you find it, bring it home.':'Thunder and enchanted orbs. There is old magic in these woods.'};
   if(t.role==='woodsSide'&&t.node<0) {
@@ -71,11 +80,11 @@ function openKeeper(t) {
   }
   if(t.role==='rangerLodge') {
     const state=G.map.lodgeState;
-    t={...t,line:state==='fighting'?'The Briar Captain is guarding the journal. Keep moving in the clearing; the moths can cross the trees.':state==='cleared'?'You came back for me. The journal names an old sanctuary beyond the Root Archive. Let us get it safely to town first.':state==='rescued'?'I can follow the trail from here. Return to the Lanternrest waystone and choose home. I will meet you in the town square.':t.line};
+    t={...t,npc:state==='rescued'?null:t.npc,line:state==='fighting'?'The Briar Captain guards the journal. Keep moving in the clearing; the moths can cross the trees.':state==='cleared'?'The briars loosen their grip. The journal names an old sanctuary beyond the Root Archive. Fern will know how to read these trails.':state==='rescued'?'The journal is packed for the journey home. Return safely so Fern can study its trails and join your expeditions.':t.line};
   }
   if(t.role==='lanternrest'&&G.map.campState==='restored')t={...t,line:META.camps.lanternrest?'Lanternrest shines again. Its path is known to the town. Rest here before choosing your next expedition.':'The light has returned. Carry this discovery home to secure the route, or explore deeper with it at stake.'};
-  if(t.hero==='violet'&&!META.story.woodsLead)t={...t,menu:'errand',role:'woodsLead',title:'BEYOND THE FALLEN OAK',line:'Those creatures came from the Woods. I know an old trail to Lanternrest. Restore its waystone and we can explore from there.'};
-  if(t.shop==='apothecary'&&!META.story.morrel) t={...t,npc:null,menu:'note',who:'MORREL\'S NOTE',line:'Gone to Windmill Farm to tend the beacons. Find me beside the farm beacon, southwest of town. - Morrel'};
+  if(t.hero==='violet'&&!META.story.woodsLead&&!gatewayAvailable())t={...t,menu:'errand',role:'woodsLead',title:'BEYOND THE FALLEN OAK',line:'Those creatures came from the Woods. I know an old trail to Lanternrest. Restore its waystone and we can explore from there.'};
+  if(t.shop==='apothecary'&&!apothecaryOpen()) t={...t,npc:null,menu:'note',who:'MORREL\'S NOTE',line:apothecaryNote()};
   HUB.menu = { kind: t.menu, t, sel: 0, msg: null };
   if (t.menu === 'hall') HUB.menu.sel = Math.max(0, hallHeroes(HUB.menu).indexOf(META.hero));
   if (t.menu === 'bestiary') HUB.menu.sel = Math.max(0, ENEMY_ORDER.findIndex(k => beast(k).met));
@@ -85,6 +94,7 @@ function closeMenu() { if (HUB.menu) { HUB.menu.t.at = 0; HUB.menu = null; hideK
 // One source of truth for dialogue actions and important world markers.
 // Opening a conversation never accepts it; existing story/run flags own its state.
 function questDialogueState(m, it) {
+  const gateway=gatewayDialogue(m);if(gateway)return gateway;
   const s=META.story, k=m.t;
   const state=(status,label,mode,marker=null)=>({allowed:true,status,action:'ENTER: '+label,mode,marker,
     hint:mode==='accept'?'Accept to start. ESC: Later leaves this available.':mode==='close'?status==='ACTIVE'?'Already active. Follow the objective; ENTER or ESC closes.':'Nothing more to accept. ENTER or ESC closes.':mode==='turnin'?'Ready to finish. Confirm to continue your journey.':'Confirm this action, or ESC to leave.'});
@@ -106,20 +116,21 @@ function questDialogueState(m, it) {
     if(!e.done)return e.found.length===3?ready(k.errand==='tools'?'RETURN TOOLKIT':'RESTORE SPRING'):active();
     return k.errand==='tools'?done():state('SERVICE','USE SPRING','action');
   }
-  if(k.role==='lanternrest')return G.map.campState==='idle'?offer('CLEAR THE ROOTS'):G.map.campState==='fighting'?active():G.map.campState==='cleared'?ready('RESTORE WAYSTONE'):state('WAYSTONE','HOME OR EXPLORE','action');
-  if(k.role==='rangerLodge')return G.map.lodgeState==='idle'?offer('DEFEND THE LODGE'):G.map.lodgeState==='fighting'||G.map.lodgeState==='rescued'?active():ready('RECOVER JOURNAL');
+  if(k.role==='lanternrest')return G.map.campState==='idle'?(s.campAccepted?state('ACTIVE','RETRY THE ROOTS','action'):offer('CLEAR THE ROOTS')):G.map.campState==='fighting'?active():G.map.campState==='cleared'?ready('RESTORE WAYSTONE'):state('WAYSTONE','HOME OR EXPLORE','action');
+  if(k.role==='rangerLodge')return G.map.lodgeState==='idle'?(s.lodgeAccepted?state('ACTIVE','RETRY THE DEFENSE','action'):offer('DEFEND THE LODGE')):G.map.lodgeState==='fighting'||G.map.lodgeState==='rescued'?active():ready('RECOVER JOURNAL');
   if(k.role==='spring')return state('SERVICE','USE SPRING','action');
   return null;
 }
 function keeperQuestMarker(k) {
   if(!keeperVisible(k))return null;
-  const t=k.hero==='violet'&&!META.story.woodsLead?{...k,menu:'errand',role:'woodsLead'}:k;
+  const gateway=gatewayDialogue({t:gatewayKeeper(k)});if(gateway)return gateway.marker;
+  const t=k.hero==='violet'&&!META.story.woodsLead&&!gatewayAvailable()?{...k,menu:'errand',role:'woodsLead'}:k;
   return questDialogueState({kind:t.menu,t},t.menu==='unlocks'?bookQuestItem():null)?.marker||null;
 }
 function keeperInteractionPrompt(k) {
   const marker=keeperQuestMarker(k);
   if(marker)return `ENTER: ${marker==='!'?'! NEW QUEST':'? READY TO FINISH'} - ${k.who}`;
-  return `ENTER: ${k.role==='lanternrest'?'EXAMINE LANTERNREST WAYSTONE':k.role==='spring'?'VISIT THE FAIRY SPRING':k.shop==='apothecary'&&!META.story.morrel?'READ MORREL\'S NOTE':k.who==='NOTICE BOARD'?'READ THE BESTIARY':'TALK TO '+k.who}`;
+  return `ENTER: ${k.role==='lanternrest'?'EXAMINE LANTERNREST WAYSTONE':k.role==='spring'?'VISIT THE FAIRY SPRING':k.shop==='apothecary'&&!apothecaryOpen()?'READ MORREL\'S NOTE':k.who==='NOTICE BOARD'?'READ THE BESTIARY':'TALK TO '+k.who}`;
 }
 function finishDialogue(msg, bad=false) {
   closeMenu();

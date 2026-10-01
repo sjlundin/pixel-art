@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),load=require('../harness.cjs');
+(async()=>{
+  const ms=await load();ms.useFile(1);ms.META.journey.owned=true;ms.META.journey.legacy=true;ms.META.waypointTutorialSeen=true;
+  ms.META.camps.lanternrest=1;ms.start('lanternrest');
+  const talk=(id,node=-1)=>{const k=ms.G.map.keepers.find(k=>k.errand===id&&k.node===node);ms.HUB.near=k;ms.press('Enter');ms.press('Enter');};
+  for(const id of ['tools','lanterns'])talk(id);
+  talk('tools',0);assert.equal(ms.G.map.errands.tools.found.length,1);
+  ms.G.player.inv=0;ms.G.mods.guardCd=0;ms.G.mods.revives=0;ms.hurtPlayer(9999);assert.equal(ms.G.state,'over');
+  ms.press('Enter');ms.start('lanternrest');
+  for(const id of ['tools','lanterns'])assert(ms.G.map.errands[id].started,'Death must preserve acceptance');
+  assert.equal(ms.G.map.errands.tools.found.length,0,'Expedition items still reset');
+  ms.useFile(1);ms.start('lanternrest');assert(ms.G.map.errands.tools.started,'Reload must preserve acceptance');
+  assert.equal(ms.keeperQuestMarker(ms.G.map.keepers.find(k=>k.errand==='tools'&&k.node===-1)),null);
+  ms.press('j');assert.equal(ms.G.state,'journal');
+  const time=ms.G.time;ms.tick(60);assert.equal(ms.G.time,time,'Journal pauses simulation');
+  assert(ms.journalEntries().some(e=>e.id==='errand:tools'&&e.status==='ACTIVE'));
+  ms.press('ArrowRight');assert(ms.journalEntries().some(e=>e.id==='lanternrest'&&e.done));
+  ms.press('Escape');assert.equal(ms.G.state,'play');ms.press('p');ms.press('J');ms.press('j');assert.equal(ms.G.state,'pause');
+  ms.useFile(2);ms.ward();assert(!ms.META.story.woods_tools_accepted,'Acceptance isolated by save');
+  // Encounter retries remain deliberate interactions, with no repeated quest offer.
+  ms.META.journey.owned=true;ms.META.journey.legacy=true;ms.META.waypointTutorialSeen=true;
+  ms.META.story.woodsLead=true;ms.META.story.morrel=true;ms.META.story.violet=true;
+  ms.start('woodsTrail');
+  const camp=ms.G.map.keepers.find(k=>k.role==='lanternrest');ms.HUB.near=camp;ms.press('Enter');ms.press('Enter');
+  assert(ms.META.story.campAccepted);ms.ward();ms.start('woodsTrail');
+  const retry=ms.G.map.keepers.find(k=>k.role==='lanternrest');
+  assert.equal(ms.questDialogueState({kind:'errand',t:retry}).status,'ACTIVE');
+  assert.equal(ms.keeperQuestMarker(retry),null);assert.equal(ms.G.map.campState,'idle');
+  ms.HUB.near=retry;ms.press('Enter');ms.press('Enter');assert.equal(ms.G.map.campState,'fighting');
+  console.log('PASS: acceptance survives death and reload, save isolation, encounter retry, journal tabs and pause restoration.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

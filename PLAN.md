@@ -6,6 +6,17 @@ in `docs/design/`; this file only orders them. Since 2026-09-14 the dated sessio
 this file is edited by exact-match patches only, because concurrent whole-file writes destroyed its
 head once. How to work here: `docs/AGENTS.md`; where things are: `docs/ARCHITECTURE.md`.
 
+**Current next milestone:** stabilize the existing two-region slice using
+[`docs/design/MUST_FIXES.md`](docs/design/MUST_FIXES.md) before expanding regions or progression.
+[`GAME_DIRECTION.md`](docs/design/GAME_DIRECTION.md) and
+[`ART_QUALITY_GUIDE.md`](docs/design/ART_QUALITY_GUIDE.md) govern new work. The milestone ordering
+and dated entries below remain historical context; the user's current assignment takes precedence.
+
+**Weapon sweep, September 18:** per-source damage/utility collection, expedition lifetime and the
+visible Performance panel are implemented ([contract](docs/features/COMBAT_PERFORMANCE.md)).
+Next in that workstream: ordinary Sword/Fireball/Boomerang comparisons. MF-07's unfamiliar-player
+gate still applies before content expansion.
+
 ## Who does what
 
 | Who | Owns | Does not do |
@@ -80,7 +91,7 @@ Nothing here starts before M2 has two regions playable.
 ## Cross-cutting rules
 
 * Commit after every completed task, staging only your own paths; never leave the tree with a broken
-  build: `npm run check` (bundle + 17 runtime suites) passes, `npm run test:browser` when rendering, menus,
+  build: `npm run check` (bundle, tooling and all runtime suites) passes, `npm run test:browser` when rendering, menus,
   input or travel changed, `tools/build.lua` and `tools/export.sh` when art changed, `python tools/regions/<key>.py`
   when a region changed. Rules for working next to other sessions: `docs/AGENTS.md`.
 * `README.md` contents list and `docs/` stay current; `PLAN.md` status tags are updated by exact-match

@@ -1,14 +1,14 @@
-// back to the title (and from there the file select). Leaving a run this way is giving up, like Q on the pause screen.
-function toTitle() { touch = null; HUB.menu = null; HUB.near = null; hideKeeperMenu(); G = null; screen = 'title'; }
+// back to the title (and from there the file select). The pause-screen T action ends the expedition before calling this.
+function toTitle() { endCombatStats('abandoned'); touch = null; HUB.menu = null; HUB.near = null; hideKeeperMenu(); G = null; screen = 'title'; }
 // file select: three files, pick one to enter the garden; X deletes one after a second question
-const FILES = { sel: 0, confirm: -1, yes: false };
+const FILES = { sel: 0, confirm: -1, yes: false, error: '' };
 function openFiles() {
   let n = lastFile(); for (let i = 1; !n && i <= SAVE_FILES; i++) if (fileUsed(i)) n = i;
-  FILES.sel = Math.max(0, n - 1); FILES.confirm = -1; FILES.yes = false; screen = 'files';
+  FILES.sel = Math.max(0, n - 1); FILES.confirm = -1; FILES.yes = false; FILES.error=''; screen = 'files';
 }
 function pickFile(n) { useFile(n); hideKeeperMenu(); SFX.levelup(); returnToWard(); }
 function askDelete(i) { if (!fileUsed(i + 1)) return; FILES.sel = i; FILES.confirm = i; FILES.yes = false; SFX.select(); }
-function answerDelete(yes) { if (yes) { deleteFile(FILES.confirm + 1); SFX.hit(); } else SFX.select(); FILES.confirm = -1; }
+function answerDelete(yes) { if (yes) { const ok=deleteFile(FILES.confirm + 1); FILES.error=ok?'':'DELETE FAILED. FILE KEPT. TRY AGAIN.'; if(ok)SFX.hit(); } else SFX.select(); FILES.confirm = -1; }
 function filesPress(k) {
   if (FILES.confirm >= 0) {
     if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D', 'ArrowUp', 'ArrowDown', 'w', 's', 'W', 'S', 'Tab'].includes(k)) { FILES.yes = !FILES.yes; SFX.select(); }
@@ -43,7 +43,7 @@ function renderTitle(dt) {
   text('2.0 THE REALM', W / 2 + 128, 92, '#c0cbdc', 8, 'center');
   if ((title.t * 2 | 0) % 2 === 0) text('PRESS ENTER OR TAP TO ENTER THE MAPLE GARDEN', W / 2, 126, '#c0cbdc', 8, 'center');
   text('WASD / ARROWS TO MOVE  -  AUTO ATTACK  -  V: SWORD AIM  -  M: MAP', W / 2, 148, '#8b9bb4', 6, 'center');
-  text('CASTLE LUMEN STANDS SEALED. CLEAR THE MEADOWS, THEN GO HOME RICH OR RISK IT ALL.', W / 2, 160, '#8b9bb4', 6, 'center');
+  text('CLEAR REGIONS TO GROW. CARRY WOODS DISCOVERIES HOME TO SECURE THEM.', W / 2, 160, '#8b9bb4', 6, 'center');
 }
 
 

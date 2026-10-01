@@ -28,6 +28,7 @@ function render() {
   ctx.save(); ctx.translate(-camx, -camy);
   drawEnvironment(camx,camy,false);
   drawGardenWind(camx,camy,false);
+  drawGatewayCircle();
   if(G.regionKey==='woods'&&M.errands?.tools.done) {
     for(const [i,a] of ['rope','stone','knife'].entries())sheets.ww_lost_tools.draw(a,0,(153+i)*TS+8,49*TS+8);
   }
@@ -41,10 +42,10 @@ function render() {
     propShadow(q);
     list.push({ sy: q.sy+(q.life&&!motionPreference?.matches?q.life.y-q.y:0), prop: q });
   }
-  for (const k of M.keepers) if (k.npc && keeperVisible(k) && !(k.shop==='apothecary'&&!META.story.morrel) && vis(k)) { sh.draw('idle', 0, k.x, k.y + 7); list.push({ sy: k.y + 8, keeper: k }); }
+  for (const k of M.keepers) if (k.npc && keeperVisible(k) && !(k.shop==='apothecary'&&!apothecaryOpen()) && vis(k)) { sh.draw('idle', 0, k.x, k.y + 7); list.push({ sy: k.y + 8, keeper: k }); }
   for (const e of G.enemies) { const d = ETYPES[e.type]; if (e.boss) sh.draw('idle', 0, e.x, e.y + 14, { scale: 2 }); else sh.draw('idle', 0, e.x, e.y + (d.fly ? 10 : 7), { alpha: d.fly ? 0.5 : 1 }); list.push({ sy: e.y, e }); }
   // Match the hero's planted feet to base-anchored props and keepers, even for taller hero art.
-  if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7); list.push({ sy: p.y + 8, player: true }); }
+  if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7, recallShadow()); list.push({ sy: p.y + 8, player: true }); }
   for (const pk of G.pickups) list.push({ sy: pk.kind === 'chest' ? pk.y + 6 : pk.y - 1000, pk });
   list.sort((a, b) => a.sy - b.sy);
   for (const it of list) {
@@ -67,17 +68,19 @@ function render() {
         sheets.ui_glyph.draw('star',0,e.x,e.y-23);
       }
       if (e.tele > 0) s.drawFrame(s.anim('walk').to, e.x, e.y + bob, { flip: e.flip, alpha: d.alpha });
-      else s.draw('walk', frozen ? 0 : e.at, e.x, e.y - (e.boss ? 4 : 0) + bob, { flip: e.flip, white: e.flash > 0, alpha: frozen ? 0.7 : d.alpha });
+      else s.draw('walk', frozen ? 0 : e.at, e.x, e.y - (e.boss ? 4 : 0) + bob, { flip: e.flip, white: e.flash > 0 && !e.aim, alpha: frozen ? 0.7 : d.alpha });
       if (e.slow > 0 || frozen) { ctx.fillStyle = 'rgba(44,232,245,0.35)'; ctx.fillRect(Math.round(e.x) - 6, Math.round(e.y) - 6, 12, 12); }
       if (e.burn > 0) { ctx.fillStyle = 'rgba(247,118,34,0.35)'; ctx.fillRect(Math.round(e.x) - 5, Math.round(e.y) - 7 + Math.round(Math.sin(G.time * 20)), 10, 12); }
       if (e.boss) { ctx.fillStyle = '#181425'; ctx.fillRect(Math.round(e.x) - 17, Math.round(e.y) + 14, 34, 4); ctx.fillStyle = e.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(Math.round(e.x) - 16, Math.round(e.y) + 15, Math.max(0, Math.round(32 * e.hp / e.maxHp)), 2); }
     } else if (it.player) {
-      const shown = p.inv <= 0 || (G.frame % 6) < 3;
+      const shown = true;
       const swings = G.projectiles.filter(pr => pr.type === 'slash' && !(pr.delay > 0));
       for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) < 0) drawSword(pr);
-      if (shown) sheets[G.hero.sheet].draw(p.anim, p.at, p.x, p.y-(sheets[G.hero.sheet].h-16)/2, { flip: p.flip });
+      const warp = recallWarp();
+      if (warp) drawWarpHero(p, warp);
+      else if (shown) sheets[G.hero.sheet].draw(p.anim, p.at, p.x, p.y-(sheets[G.hero.sheet].h-16)/2, { flip: p.flip, alpha:p.inv>0&&(G.frame%6)>=3?.55:1 });
+      if(gatewayActive())drawCovenantCandle(p.x+11,p.y-8);
       for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) >= 0) drawSword(pr);
-      if (G.mods.guardCd && p.guard <= 0) sheets.ui_glyph.draw('star', 0, p.x + 7, p.y - 9);
     } else if (it.pk) {
       const pk = it.pk, s = sheets[pk.kind];
       const by = pk.kind === 'chest' ? 0 : Math.sin(pk.t * 5) * 1.5;
@@ -87,8 +90,9 @@ function render() {
   for (const pr of G.projectiles) {
     if (pr.delay > 0 || pr.type === 'slash') continue;
     const s = sheets[pr.type];
+    ctx.save();ctx.globalAlpha=dist(pr,p)<44?.35:.7;
     drawWeaponTrail(pr);
-    drawWeaponAccent(pr);
+    drawWeaponAccent(pr);ctx.restore();
     if (pr.type === 'whip') s.draw('swing', pr.t * 1000, pr.x, pr.y, { flip: pr.flip, scale: pr.scale });
     else if (pr.type === 'ice_shard') drawSnowflake(pr.x, pr.y, 5 + 7 * clamp(pr.t / pr.bloomAt, 0, 1), pr.t * 2);
     else if (pr.type === 'fireball') s.draw('fly', pr.t * 1000, pr.x, pr.y, { rot: pr.rot });
@@ -97,14 +101,6 @@ function render() {
   }
   drawOrbitWeapons('star', G.starPos, 32, 3.2, 'fly');
   drawOrbitWeapons('holy_book', G.bookPos, 54, 2.1, 'idle');
-  for (const e of G.enemies) if (e.tele > 0) { ctx.strokeStyle = 'rgba(254,231,52,0.8)'; ctx.beginPath(); ctx.arc(e.bolt.x, e.bolt.y, 10 + Math.sin(G.time * 30) * 2, 0, 6.283); ctx.stroke(); }
-  for (const e of G.enemies) if (e.aim) {
-    const k = 1 - e.aimT / 0.4, ax = Math.round(e.aim.x), ay = Math.round(e.aim.y);
-    ctx.strokeStyle = 'rgba(228,59,68,' + (0.7 + k * 0.3) + ')'; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.lineDashOffset = -G.time * 40;
-    ctx.beginPath(); ctx.moveTo(Math.round(e.x), Math.round(e.y) + 3); ctx.lineTo(ax, ay + 3); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(ax, ay + 3, 12 - k * 5, 0, 6.283); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = 'rgba(228,59,68,' + (0.3 + k * 0.5) + ')'; ctx.beginPath(); ctx.arc(ax, ay + 3, 3, 0, 6.283); ctx.fill();
-  }
   // a cleared waystone glows: it is the way home
   if(META.waypoints[G.regionKey]){
     const wp=waypointPosition(G.regionKey);
@@ -118,7 +114,7 @@ function render() {
   for (const f of G.fx) {
     if (f.sheet === 'ice_bloom') {
       const u = clamp(f.t / 450, 0, 1), r = f.radius * (0.3 + 0.7 * Math.min(1, u * 3));
-      ctx.save(); ctx.globalAlpha = (1 - u) * 0.7;
+      ctx.save(); ctx.globalAlpha = (1 - u) * 0.22;
       ctx.fillStyle = '#2ce8f5'; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
       for (let i = 0; i < 6; i++) {
@@ -126,23 +122,24 @@ function render() {
         drawSnowflake(f.x + Math.cos(a) * r * 0.75, f.y + Math.sin(a) * r * 0.75, 4 * (1 - u) + 2, a);
       }
       ctx.restore();
-    } else sheets[f.sheet].draw(f.anim, f.t, f.x, f.y, { scale: f.scale, alpha: f.alpha });
+    } else sheets[f.sheet].draw(f.anim, f.t, f.x, f.y, { scale: f.scale, alpha: Math.min(f.alpha??1,dist(f,G.player)<44?.35:.7) });
   }
   drawGardenWind(camx,camy,true);
   drawEnvironment(camx,camy,true);
   drawServiceLabel();
   // Draw above foliage so an important conversation cannot disappear behind a tree.
   if(!HUB.menu)for(const k of M.keepers)if(vis(k)) {
-    const marker=keeperQuestMarker(k);if(!marker)continue;
+    const marker=keeperQuestMarker(k);if(!marker||k===HUB.near)continue;
     const x=Math.round(k.x),y=Math.round(k.y-(k.npc?Math.max(24,sheets[k.npc].h+4):28));
     ctx.fillStyle='#181425';ctx.fillRect(x-8,y-10,16,19);
     ctx.fillStyle=marker==='!'?'#fee761':'#a2e89a';ctx.fillRect(x-6,y-8,12,14);ctx.fillRect(x-2,y+6,4,2);
     text(marker,x,y-6,'#181425',10,'center');
   }
-  for (const t of G.texts) text(t.str, Math.round(t.x), Math.round(t.y), t.color, 8, 'center');
+  drawCombatFeedback();
   ctx.restore();
   if (curReg().night) { ctx.fillStyle = 'rgba(20,16,70,0.42)'; ctx.fillRect(0, 0, W, H); }
   else if (G.begun && curReg().state !== 'cleared' && curReg().T < 60) { ctx.fillStyle = `rgba(60,20,80,${(60 - curReg().T) / 60 * 0.3})`; ctx.fillRect(0, 0, W, H); }
+  ctx.save();ctx.translate(-camx,-camy);drawThreatWarnings();drawPlayerLocator();ctx.restore();
   if (G.bossIntro) {
     const { queue, t } = G.bossIntro, b = queue[0], def = BOSS_ENTRANCES[b.type] || { color: '#e43b44', line: 'A CROWN AWAKENS' };
     ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, W, 34); ctx.fillRect(0, H - 48, W, 48);
@@ -153,8 +150,12 @@ function render() {
   if (HUB.menu) drawMenu(HUB.menu, 1 / 60);
   else if (G.state === 'levelup') drawLevelUp();
   else if (G.state === 'choice') drawChoice();
+  else if (G.state === 'recallAsk') renderRecallAsk();
+  else if (G.state === 'journal') renderJournal();
   else if (G.state === 'map') drawMapOverlay();
-  else if (G.state === 'pause') { dim(); text('V / CLICK: SWORD AIM ' + (manualSwordAim ? 'MANUAL' : 'AUTO'), W / 2, H / 2 + 58, '#fee761', 7, 'center'); text('MANUAL: MOUSE TO AIM, WASD / ARROWS TO MOVE', W / 2, H / 2 + 72, '#c0cbdc', 6, 'center'); text('PAUSED', W / 2, H / 2 - 12, '#fee761', 16, 'center'); text('P TO RESUME   M FOR THE MAP', W / 2, H / 2 + 14, '#c0cbdc', 8, 'center'); text(G.risk ? 'Q TO GIVE UP. EVERYTHING AT STAKE IS LOST.' : 'Q TO GIVE UP AND WALK BACK TO THE WARD', W / 2, H / 2 + 30, G.risk ? '#e43b44' : '#8b9bb4', 6, 'center'); text(G.begun ? 'T TO GIVE UP AND RETURN TO THE TITLE AND YOUR FILES' : 'T FOR THE TITLE AND YOUR FILES', W / 2, H / 2 + 40, '#8b9bb4', 6, 'center'); }
+  else if (G.state === 'pause') renderPause();
+  else if (G.state === 'pressure') renderPressure();
+  else if (G.state === 'performance') renderPerformance();
   else if (G.state === 'over') drawOver();
   else if (G.state === 'clear') drawClear();
   if(G.openingThought&&G.state==='play')drawOpeningThought();

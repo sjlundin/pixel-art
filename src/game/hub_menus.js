@@ -1,4 +1,5 @@
 function menuItems(m) {
+  if(['gatewayLead','grandWizard','gatewayFarewell','alderTown'].includes(m.t.role))return [gatewayMenuItem(m.t.role)];
   const items = [];
   if(m.kind==='codex')return codexOpen()?Object.keys(EVOS).filter(formulaKnown).map(k=>({key:k,name:EVOS[k].name,weapon:k})):[];
   if(m.kind==='errand') {
@@ -6,24 +7,24 @@ function menuItems(m) {
     if(role==='woodsSide') {
       const e=G.map.errands[m.t.errand],tools=m.t.errand==='tools';
       const name=m.t.node>=0?(tools?'Collect the tool':'Light the lantern'):e.done?(tools?'The toolkit is restored':'Receive a spring blessing'):!e.started?(tools?'Look for the toolkit':'Restore the three lights'):e.found.length===3?(tools?'Return the toolkit':'Wake Mirror Spring'):`${e.found.length}/3 ${tools?'tools found':'lanterns lit'}`;
-      const desc=m.t.node>=0?(tools?'Carry this back to Rowan at Lanternrest.':'Kindle this light, then find the others around Mirror Spring.'):e.done?(tools?'Rowan can repair the camp again. Thank you for bringing his tools home.':'The spring restores all hearts once each expedition. Its blessing waits until you need it.'):!e.started?(tools?'Search beside the ranger lodge, south of the Root Archive and on the eastern side of the Spore Garden. Return all three for 12 carried acorns.':'Find the three lanterns around the spring. Return here for a full heal and 8 carried acorns.'):e.found.length===3?'All three are ready. Finish the errand here, then return home to preserve the discovery.':(tools?'The field atlas marks the missing tools. Return to Rowan when you have all three.':'The field atlas marks the unlit lanterns. Each waits on the walkable shore.');
-      return [{key:'errand',name,desc,icon:tools?'hammer':'potion',cost:0}];
+      const desc=m.t.node>=0?(tools?'Carry this back to Rowan at Lanternrest.':'Kindle this light, then find the others around Mirror Spring.'):e.done?(tools?'The toolkit is restored. Return safely home to keep this discovery. Its acorn reward banks when the expedition ends.':'The spring heals once this expedition. Return safely home to keep its lanterns restored. Its acorn reward banks when the expedition ends.'):!e.started?(tools?'Find three tools near the lodge, Root Archive and Spore Garden. Return them to Rowan for 12 acorns. Carry the restored toolkit home to secure it.':'Light three shore lanterns, then return here for a full heal and 8 acorns. Return home to preserve the spring restoration.'):e.found.length===3?'All three are ready. Finish the errand here, then return home to preserve the discovery.':(tools?'The field atlas marks the missing tools. Return to Rowan when you have all three.':'The field atlas marks the unlit lanterns. Each waits on the walkable shore.');
+      return [{key:'errand',name,desc:s['woods_'+m.t.errand]?(tools?'The toolkit is permanently restored.':'The lanterns are permanently restored. The spring offers a full heal once each expedition.'):desc,icon:tools?'hammer':'potion',cost:0}];
     }
-    if(role==='gateLead')return [{key:'errand',name:META.journey.owned?'Find Morrel':'Take your map and find Morrel',desc:'Follow the western road to Windmill Farm. Speak to Morrel beside the beacon to learn how to bring him home.',icon:'potion',cost:0}];
+    if(role==='gateLead')return [{key:'errand',name:META.journey.owned?'Find Morrel':'Take your map and find Morrel',desc:'Follow the western road to Morrel at Windmill Farm. Keep the map permanently; it marks your journey.',icon:'potion',cost:0}];
     if(role==='woodsLead')return [{key:'errand',name:'Find Lanternrest',desc:'Follow the western Fallen Oak trail into the Woods. Entering unlocks its waypoint; from town, press M to travel there again. Clear Lanternrest to open a way home.',icon:'fireball',cost:0}];
     if(role==='lanternrest') {
       const state=G.map.campState;
-      if(state==='restored')return [{key:'errand',name:'Return home or explore',desc:META.camps.lanternrest?'The route is secured. Bank your rewards here, or seek the Hollow Oak. Three beacons open the Root Archive; the Spore Garden holds another chest.':'Return home to secure Lanternrest as a starting point. Continuing puts this discovery and your carried rewards at risk.',icon:'waystone',cost:0}];
-      return [{key:'errand',name:state==='idle'?'Clear the roots':state==='fighting'?`Briarlings defeated: ${G.map.campKills}/6`:'Restore the waystone',desc:state==='idle'?'Disturb the roots to draw out six briarlings. Defeat them, then return to this stone.':state==='fighting'?'Defeat the remaining briarlings. Your weapons attack automatically; keep moving through the clearing.':'The roots have loosened. Restore the light to open a way home. The Woods guardian remains undefeated.',icon:'waystone',cost:0}];
+      if(state==='restored')return [{key:'errand',name:'Return home or explore',desc:META.camps.lanternrest?'The route is secured. Bank your rewards here, or seek the Hollow Oak. Three beacons open the Root Archive; the Spore Garden holds another chest.':'Return home to secure this restored camp. Acorns and clears also bank on death or title abandonment. A banked Woods clear unlocks this start too.',icon:'waystone',cost:0}];
+      return [{key:'errand',name:state==='idle'?'Clear the roots':state==='fighting'?`Briarlings defeated: ${G.map.campKills}/6`:'Restore the waystone',desc:state==='idle'?'Defeat six briarlings, then restore this waystone. It opens a way home; return safely to secure Lanternrest as a starting point.':state==='fighting'?'Defeat the remaining briarlings. Your weapons attack automatically; keep moving through the clearing.':'The roots have loosened. Restore the light to open a way home. The Woods guardian remains undefeated.',icon:'waystone',cost:0}];
     }
     if(role==='rangerLodge') {
       const state=G.map.lodgeState;
-      return [{key:'errand',name:state==='idle'?'Defend the lodge':state==='fighting'?`Lodge defenders: ${G.map.lodgeKills}/5`:state==='cleared'?'Recover the trail journal':'Return to Lanternrest',desc:state==='idle'?'Face the Briar Captain and four woodland creatures. Use the open clearing south of the lodge to dodge.':state==='fighting'?'Defeat all five attackers, then speak to Fern. The captain has an amber health bar.':state==='cleared'?'Bring Fern and her journal safely home to unlock her as a playable companion. Defeat loses this discovery.':'Take the road east across the bridge. Use the Lanternrest waystone and choose home to secure the rescue.',icon:'boomerang',cost:0}];
+      return [{key:'errand',name:state==='idle'?'Recover the Ranger Journal':state==='fighting'?`Lodge defenders: ${G.map.lodgeKills}/5`:state==='cleared'?'Collect the Ranger Journal':'Return to Lanternrest',desc:state==='idle'?'Defeat the Briar Captain and four creatures, then collect the journal at the lodge. Carry it safely home to unlock Fern as your guide.':state==='fighting'?'Defeat all five attackers, then collect the journal. The captain has an amber health bar.':state==='cleared'?'Carry the journal safely home to unlock Fern as a playable companion. Defeat loses this discovery.':'Take the road east across the bridge. Use the Lanternrest waystone and choose home to secure the journal.',icon:'holy_book',cost:0}];
     }
     if(role==='spring') return [{key:'errand',name:'Receive a blessing',desc:'Light the farm beacon for an optional full heal, once per run.',icon:'potion',cost:0}];
     if(role==='morrelTown') return [{key:'errand',name:heroOpen('violet')?'Our growing town':'Someone needs help',desc:heroOpen('violet')?'Violet is safe! Talk to your companions in the square to play as them.':'Violet held the creatures back while I escaped. Find her at Kingshill and help her defeat the King.',icon:'potion',cost:0}];
-    if(role==='violetRescue') return [{key:'errand',name:s.rescue?'Defeat the King':'Help Violet',desc:'Help me defeat the King. Then I will move to the town square and you can play as me.',icon:'fireball',cost:0}];
-    return [{key:'errand',name:s.beacons?'Return to town together':'Light the meadow beacons',desc:s.beacons?'The beacons are lit! Bring Morrel home. A free tonic awaits, and he has news to share by the fountain.':(s.errand?`Beacons lit: ${curReg().beacons}/${G.map.beacons.length}. `:'')+'Light all three meadow beacons, then return to Morrel at Windmill Farm.',icon:'potion',cost:0}];
+    if(role==='violetRescue') return [{key:'errand',name:s.rescue?'Defeat the King':'Help Violet',desc:'Help me defeat the King to unlock me permanently. I will join the town square immediately; you can play as me next expedition.',icon:'fireball',cost:0}];
+    return [{key:'errand',name:s.beacons?'Return to town together':'The Meadow Beacons',desc:s.beacons?'Send Morrel home and pack a free tonic for your next departure. His rescue is permanent; you may keep exploring.':(s.errand?`Beacons lit: ${curReg().beacons}/${G.map.beacons.length}. `:'')+'Light three meadow beacons, then return to Windmill Farm. Bring Morrel home permanently and receive a tonic for your next departure.',icon:'potion',cost:0}];
   }
   const unlockItem=u=>Object.assign({permanent:true,owned:!!META.unlocks[u.key],gated:(u.req||0)>clearedRegions(),icon:(x,y)=>{const s=sheets[u.weapon];s.drawFrame(iconFrame(u.weapon),x,y,{alpha:META.unlocks[u.key]?1:.5});}},u);
   if (m.kind === 'shrine') for (const k of STAT_ORDER) {
@@ -60,6 +61,9 @@ function menuConfirm() {
   }
   if(m.kind==='errand') {
     const s=META.story;
+    if(m.t.role==='gatewayLead')return acceptGatewayLead(m.t);
+    if(m.t.role==='grandWizard')return startGatewayRitual();
+    if(m.t.role==='alderTown')return claimAlderGrimoire();
     if(m.t.role==='woodsSide') {
       const id=m.t.errand,e=G.map.errands[id];
       if(m.t.node>=0){
@@ -67,7 +71,7 @@ function menuConfirm() {
         e.found.push(m.t.node);syncWoodsErrands(G.map);addFx('levelup','burst',m.t.x,m.t.y);closeMenu();
         return banner(`${e.found.length}/3 ${id==='tools'?'TOOLS FOUND':'LANTERNS LIT'}`,'#fee761');
       }
-      if(!e.started){e.started=true;return finishDialogue(id==='tools'?'QUEST ACCEPTED: THREE LOST TOOLS MARKED ON YOUR MAP.':'QUEST ACCEPTED: THREE SHORE LANTERNS MARKED ON YOUR MAP.');}
+      if(!e.started){e.started=true;s['woods_'+id+'_accepted']=true;saveMeta();return finishDialogue(id==='tools'?'QUEST ACCEPTED: THREE LOST TOOLS MARKED ON YOUR MAP.':'QUEST ACCEPTED: THREE SHORE LANTERNS MARKED ON YOUR MAP.');}
       if(!e.done&&e.found.length<3)return closeMenu();
       if(!e.done){e.done=true;G.acorns+=id==='tools'?12:8;syncWoodsErrands(G.map);}
       if(id==='lanterns'&&!e.blessed&&G.player.hp<G.player.maxHp){e.blessed=true;G.player.hp=G.player.maxHp;addFx('levelup','burst',G.player.x,G.player.y);}
@@ -76,7 +80,7 @@ function menuConfirm() {
     if(m.t.role==='rangerLodge') {
       const M=G.map;
       if(M.lodgeState==='idle') {
-        M.lodgeState='fighting';M.lodgeKills=0;closeMenu();
+        s.lodgeAccepted=true;saveMeta();M.lodgeState='fighting';M.lodgeKills=0;closeMenu();
         for(const [type,x,y,captain] of [['ww_briar_captain',112,52,true],['ww_briarling',105,48],['ww_briarling',119,48],['ww_lantern_moth',106,52],['ww_lantern_moth',118,52]]) {
           const e=spawnEnemy(type,x*TS+8,y*TS+8);e.lodgeGuard=true;
           if(captain){e.lodgeCaptain=true;e.hp=e.maxHp=100;e.speed=40;e.dmg=1;}
@@ -85,14 +89,14 @@ function menuConfirm() {
       }
       if(M.lodgeState==='fighting')return say('THE CLEARING IS NOT SAFE YET. DEFEAT ALL FIVE ATTACKERS.',true);
       if(M.lodgeState==='cleared'){M.lodgeState='rescued';addFx('levelup','burst',m.t.x,m.t.y);}
-      closeMenu();return banner('JOURNAL RECOVERED. BRING FERN HOME FROM LANTERNREST.','#2ce8f5');
+      closeMenu();return banner('RANGER JOURNAL RECOVERED. RETURN SAFELY HOME.','#2ce8f5');
     }
     if(m.t.role==='gateLead'){acceptMapLead();return;}
     if(m.t.role==='woodsLead'){s.woodsLead=true;saveMeta();openStoryRoutes();openKeeper({...m.t,menu:'hall',role:'townHero',title:'CHOOSE YOUR COMPANION',line:'Follow the western Fallen Oak trail into the Woods. My fire works well against the woodland roots.'});return;}
     if(m.t.role==='lanternrest') {
       const M=G.map;
       if(M.campState==='idle') {
-        M.campState='fighting';M.campKills=0;closeMenu();
+        s.campAccepted=true;saveMeta();M.campState='fighting';M.campKills=0;closeMenu();
         for(let i=0;i<6;i++) {const e=spawnAround('ww_briarling');e.campGuard=true;}
         banner('CLEAR THE ROOTS - DEFEAT SIX BRIARLINGS','#fee761');return;
       }
@@ -115,7 +119,7 @@ function menuConfirm() {
       if(curReg().state==='sleep') wakeBosses(false);
       return;
     }
-    if(s.beacons&&!s.morrel){s.morrel=true;META.boosts.tonic=(META.boosts.tonic||0)+1;saveMeta();closeMenu();HUB.near=null;G.notes.push('MORREL JOINS TOWN. TALK TO HIM BY THE FOUNTAIN.');goHome();return;}
+    if(s.beacons&&!s.morrel){s.morrel=true;META.boosts.tonic=(META.boosts.tonic||0)+1;saveMeta();closeMenu();HUB.near=null;G.notes.push('MORREL JOINS TOWN. TALK TO HIM BY THE FOUNTAIN.');openChoice(false);return;}
     s.errand=true;saveMeta();return finishDialogue('QUEST ACCEPTED: LIGHT THREE BEACONS, THEN RETURN TO MORREL.');
   }
   if (m.kind === 'shrine') {
@@ -124,7 +128,7 @@ function menuConfirm() {
     if (it.capped) return say(it.cap === 0 ? `CHART ${it.req} REGION${it.req > 1 ? 'S' : ''} BEFORE THE MEADOW GRANTS ${it.name.toUpperCase()}.` : `CHART ANOTHER REGION TO DEEPEN ${it.name.toUpperCase()}.`, true);
     if (!spend(it.cost)) return;
     META.stats[it.key] = it.lv + 1; saveMeta(); say(`THE MEADOW ANSWERS. ${it.name.toUpperCase()} IS NOW LV ${it.lv + 1}.`);
-    if (it.key === 'armor') { G.player.maxHp += 2; G.player.hp += 2; }
+    syncShrineStats();
   } else if (m.kind === 'shop' && !it.permanent) {
     if (it.owned >= 3) return say('YOU CAN ONLY CARRY THREE OF THOSE.', true);
     if (!spend(it.cost)) return;
@@ -135,7 +139,7 @@ function menuConfirm() {
     if (!spend(it.cost)) return;
     META.unlocks[it.key] = true; saveMeta(); say(`${it.name.toUpperCase()} JOINS THE POWER POOL.`);
   } else if (m.kind === 'setout') {
-    if (!it.open) return say(it.key==='lanternrest'?'RESTORE LANTERNREST AND RETURN HOME SAFELY.':it.key==='woodsTrail'?'RESCUE VIOLET AND ASK HER ABOUT THE WOODS.':it.key === 'camp' ? 'LIGHT THE FORD CAMP OUT IN THE FIELD FIRST.' : 'CLEAR KINGSHILL AND CARRY IT HOME FIRST.', true);
+    if (!it.open) return say(it.key==='lanternrest'?'RESTORE LANTERNREST AND GO HOME, OR BANK A WOODS CLEAR.':it.key==='woodsTrail'?(META.gatewayLegacy?'RESCUE VIOLET AND ASK HER ABOUT THE WOODS.':"COMPLETE ALDER'S COVENANT CANDLE AND CLAIM ITS CHEST."):it.key === 'camp' ? 'LIGHT THE FORD CAMP OUT IN THE FIELD FIRST.' : 'CLEAR KINGSHILL, THEN END THE EXPEDITION.', true);
     HUB.menu = null; startRun(it.key);
   } else if (m.kind === 'hall') {
     const k = hallHeroes(m)[m.sel];

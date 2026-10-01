@@ -136,6 +136,7 @@ function wakeBosses(enraged) {
   for (let i = 0; i < 6; i++) spawnAround(pick(S.pool(99)));
 }
 function updateSpawns(dt) {
+  if(gatewayActive()){updateGatewayRitual(dt);return;}
   const m = (G.time-curReg().enterT) / 60, S = REGION_DEFS[G.regionKey], R = curReg(), M = G.map, p = G.player;
   if (!G.begun) return;
   G.spawnT -= dt;
@@ -161,7 +162,7 @@ function updateSpawns(dt) {
     SFX.pickup(); addFx('levelup', 'burst', bc.x, bc.y - 4);
     if (R.beacons >= M.beacons.length && M.runegate && !M.runegate.open) {
       if(G.regionKey==='meadow'){META.story.beacons=true;saveMeta();}
-      openGate(M.runegate); banner('ALL BEACONS LIT. THE VAULT OPENS!', '#2ce8f5'); SFX.clear();
+      openGate(M.runegate); banner(M.key==='woods'?'BEACON GATE OPEN. THE ARCHIVE IS ACCESSIBLE.':META.gatewayLegacy?'BEACON GATE OPEN. VAULT TREASURE ACCESSIBLE.':'BEACON GATE OPEN. RITUAL UNLOCKS THE CHEST.', '#2ce8f5'); SFX.clear();
     } else banner(`BEACON ${R.beacons} / ${M.beacons.length} LIT`, '#fee761');
   }
   // the ford camp: lighting it unlocks it as a spawn point for good
@@ -174,4 +175,3 @@ function updateSpawns(dt) {
   G.nearHome = R.state === 'cleared' && dm < 40;
 }
 function banner(msg, color) { G.banner = { msg, color, t: 2.8 }; }
-

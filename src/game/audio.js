@@ -22,6 +22,8 @@ const SFX = {
   clear: () => { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'square', 0.05), i * 120)); },
   night: () => { [220, 196, 174, 146, 110].forEach((f, i) => setTimeout(() => beep(f, 0.35, 'triangle', 0.07), i * 200)); },
   guard: () => beep(1400, 0.1, 'square', 0.05, -600),
+  warp: () => { [330, 494, 659, 988].forEach((f, i) => setTimeout(() => beep(f, 0.3, 'triangle', 0.05, 900), i * 130)); },
+  land: () => { beep(140, 0.22, 'triangle', 0.07, -70); setTimeout(() => beep(880, 0.1, 'square', 0.035, 300), 60); },
   freeze: () => beep(1800, 0.3, 'triangle', 0.05, -1200),
 };
 

@@ -38,7 +38,7 @@ function atlasSidebar() {
   g.fillStyle='#3b4255';g.fillRect(708,348,228,1);
   if(selected) {
     atlasDetailText(selected.label,708,362,226,selected.color||ATLAS_COL.gold,11,2);
-    atlasDetailText(selected.detail,708,403,226,ATLAS_COL.pale,9,worldAtlas.mode==='world'&&worldAtlas.tab==='waypoints'?2:3);
+    atlasButton('Read objective / details',708,403,228,()=>{atlas.reading=true;},false,ATLAS_COL.gold,false,30);
     const isTravel=worldAtlas.mode==='world'&&worldAtlas.tab==='waypoints';
     if(isTravel) {
       const tracked=G.navigation?.region===selected.region&&G.navigation?.id==='waypoint';
@@ -88,7 +88,12 @@ function renderLocalMap() {
     atlas.hits.push({id:e.id,x,y});
     if(on){g.strokeStyle=ATLAS_COL.gold;g.strokeRect(Math.round(x)-12.5,Math.round(y)-12.5,26,26);}
   }
-  if(selected?.target&&atlas.labels){const h=atlas.hits.find(h=>h.id===selected.id);if(h)atlasLabel(selected.target.label||selected.label,h.x,h.y+17,ATLAS_COL.gold,8);}
+  const selectedHit=atlas.hits.find(h=>h.id===selected?.id);
+  const nearSelected=M===G.map&&selectedHit&&Math.abs(t.x+G.player.x*t.s-selectedHit.x)<110&&Math.abs(t.y+G.player.y*t.s-selectedHit.y)<48;
+  if(selected?.target&&atlas.labels&&selectedHit){
+    const labelY=nearSelected?Math.min(selectedHit.y,t.y+G.player.y*t.s)-29:selectedHit.y+17;
+    atlasLabel(selected.target.label||selected.label,selectedHit.x,clamp(labelY,v.y+2,v.y+v.h-14),ATLAS_COL.gold,8);
+  }
   if(M===G.map) {
     const px=t.x+G.player.x*t.s,py=t.y+G.player.y*t.s;
     if(px>=v.x+12&&px<=v.x+v.w-12&&py>=v.y+12&&py<=v.y+v.h-12){

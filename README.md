@@ -39,24 +39,46 @@ parallel sessions: exact-match patches, own paths only, derived files, session n
 API), [`tests/README.md`](tests/README.md), [`PLAN.md`](PLAN.md) (milestones and rules; the dated log up to
 2026-09-14), [`docs/log/`](docs/log/) (one note per session since).
 
-**Design of record** (`docs/design/`): [Art direction](docs/design/ART_DIRECTION.md) (palette, drawing
+**Current direction** (`docs/design/`): [Quality review](docs/design/QUALITY_REVIEW.md) (strengths,
+weaknesses and evidence), [Game direction](docs/design/GAME_DIRECTION.md) (player promise, current
+journey, progress lifetimes and agent delivery rules), [Art quality guide](docs/design/ART_QUALITY_GUIDE.md)
+(approved baseline, composition, combat readability and acceptance gates),
+[Must fixes before expansion](docs/design/MUST_FIXES.md) (prioritized, checkable stabilization queue).
+Read these first; the references below contain explicitly superseded historical descriptions.
+
+[Final stabilization acceptance](docs/log/2026-09-16-final-stabilization-acceptance.md): complete
+fresh-save journey, deaths/retries, verified fixes, test reports and pending unfamiliar-player script.
+
+**Detailed references** (`docs/design/`): [Art direction](docs/design/ART_DIRECTION.md) (palette, drawing
 rules, animation and category specs, backlog), [Game design](docs/design/GAME_DESIGN.md) (the realm and its
 gates, the go-home choice, beacons and vaults, slots, rerolls, evolutions, resonance, economy, debug tools,
 backlog with BUILT / PLACEHOLDER / PLANNED tags), [The realm](docs/design/WORLD.md) (how a region is
 authored, the rules that make a map read, region 1 in full, build order), [World map and
-waypoints](docs/design/MAP.md).
+waypoints](docs/design/MAP.md), [Weapon and character sweep](docs/design/WEAPON_CHARACTER_SWEEP.md)
+(planned roles, progression, techniques, expedition performance panel, artist/developer guidelines
+and evidence gates).
 
 **Guides** (`docs/guides/`): [Adding art](docs/guides/ADDING_ART.md): author, build, preview, export and
 wire new sprites into the game.
 
 **Feature notes** (`docs/features/`, what shipped and how it was verified):
+[Combat performance panel: per-source damage and utility](docs/features/COMBAT_PERFORMANCE.md),
+[Escape menu, settings, controls, shared UI and combat readability](docs/features/STABILIZATION_UX.md),
 [Illustrated map atlas and destination navigation](docs/features/MAP_ATLAS.md),
 [First map and farm introduction](docs/features/MAP_ONBOARDING.md),
 [Quest dialogue and markers](docs/features/QUEST_DIALOGUE.md),
+[Quest journal and persistent acceptance](docs/features/QUEST_JOURNAL.md),
+[Violet's Covenant Candle, Alder's grimoire and quest map markers](docs/features/GATEWAY_RITUAL.md),
+[Voluntary return and continued expeditions](docs/features/EXPEDITION_RETURN.md),
+[Queued upgrade rewards and consumed healing](docs/features/UPGRADE_REWARDS.md),
+[Shrine preparation and expedition-wide Sand Glass](docs/features/PREPARATION_BONUSES.md),
+[Luck drop probabilities and regression evidence](docs/features/LUCK_DROPS.md),
+[Progression lifetimes and expedition outcomes](docs/features/PROGRESSION_CONTRACT.md),
+[Local save failures, recovery and file protection](docs/features/STORAGE_RELIABILITY.md),
 [Responsive environmental life](docs/features/LIVING_LANDSCAPE.md),
 [Lost book and Codex](docs/features/BOOK_CODEX.md),
 [Woodland refinements and side quests](docs/features/WOODS_SIDE_QUESTS.md),
-[The Heart of the Woods](docs/features/HEART_OF_THE_WOODS.md),
+[The Ranger Journal and Heart of the Woods](docs/features/HEART_OF_THE_WOODS.md),
 [Farm, spring and garden progression](docs/features/FARM_STORY.md),
 [Weapon polish and balance](docs/features/WEAPON_BALANCE.md),
 [The Maple Garden](docs/features/GARDEN.md) ([live review page](demo/garden-review.html)),
@@ -71,6 +93,7 @@ plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 **Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
 [Arcana animated catalog](export/arcana/index.html) ([all frames at 6×](export/arcana/all-frames-6x.png)),
 [World and local map concept](art/inspiration/2026-09-14/07-world-and-local-map.md) (proposed Quests / Waypoints sidebar and destination navigation),
+[Playable-character density standard and production builds](docs/features/HERO_DENSITY.md),
 [Pip’s approved 48px design and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
 [Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
 [Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
@@ -119,7 +142,8 @@ npm run test:all
 The original pack, by family (the asset packs above add the farm, garden, Living Landscape, Woods and
 Lumenwild sheets):
 
-* **Hero** 16x16 – idle (2), walk (4), hurt (1). Flip horizontally for left.
+* **Playable heroes** 48x48 source at density 2 (24x24 logical footprint), with approved individual
+  poses and timings; see [hero density](docs/features/HERO_DENSITY.md). The old 16x16 skins are legacy assets.
   Skins with the same silhouette: `hero_ranger` (green hood, brown tunic), `hero_witch` (pointed hat, plum robe).
 * **Enemies** 16x16, 2-frame walk: shroomp, slime, bat, ghost, skeleton, spiny,
   crab (scuttler), cactus (stationary), stormcloud (flyer, bolt telegraph on frame 2), beetle (tank), imp (fire hopper).

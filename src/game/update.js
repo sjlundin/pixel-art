@@ -36,11 +36,14 @@ function update(dt) {
   if (HUB.menu) { HUB.t += dt; return; }
   HUB.t += dt;
   if (G.state === 'clear') { G.clearT += dt; return; }
+  if (G.state === 'recall') { updateRecallFlight(dt); return; }
   if (G.state !== 'play') return;
+  if (G.landing) { updateRecallLanding(dt); return; }   // the drop into town runs before any first-run prompt
   if (G.waypointTutorial || G.openingThought) return;
+  if(G.gatewayThought){G.gatewayThought=false;openKeeper({hero:'violet',menu:'errand',role:'gatewayLead',who:'VIOLET',npc:HEROES.violet.sheet,title:'A FLAME BEFORE THE WOODS'});return;}
   if (G.bossIntro) { updateBossIntro(dt); return; }
   updateEnvironment(dt);
-  const p = G.player, M = G.map;
+  const p = G.player, M = G.map, wasInWard = inWard(G.player.x,G.player.y);
   { const R = curReg(); G.night = R.night; G.questT = R.T; G.bossesUp = R.state !== 'sleep'; }
   G.questShow = Math.max(0, G.questShow - dt);
   // stepping out of the Ward is what begins a run
@@ -84,12 +87,14 @@ function update(dt) {
     if(Math.abs(p.x-g.x)<20&&Math.abs(p.y-g.y)<24&&travelGate(g))return;
   }
   if(inWard(p.x,p.y)){
+    if(G.begun && !wasInWard) { goHome(); return; }
     G.nearGate=null;G.nearHome=false;
     if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
     return;
   }
   updateSpawns(dt);
   if (G.bossIntro) return;
+  advanceCombatStats(dt);
   if (!inWard(p.x, p.y) || G.enemies.length) updateWeapons(dt);
   updateProjectiles(dt);
   if (G.state !== 'play') return;
@@ -102,7 +107,8 @@ function update(dt) {
     const dx = p.x - e.x, dy = p.y - e.y, dd = Math.hypot(dx, dy) || 1;
     if (G.freeze > 0 && !e.boss) { if (dd < e.r + 5) hurtPlayer(e.dmg, e.x, e.y); continue; }
     e.at += dt * 1000; e.slow = Math.max(0, e.slow - dt);
-    if (e.burn > 0) { e.burn -= dt; e.burnT -= dt; if (e.burnT <= 0) { e.burnT = 0.5; damageEnemy(e, e.burnDmg, 0, 0, 'fire', true); if (e.dead) continue; } }
+    if (e.burn > 0) { e.burn -= dt; e.burnT -= dt; if (e.burnT <= 0) { e.burnT = 0.5; damageEnemy(e, e.burnDmg, 0, 0, 'fire', true, e.combatBurnSource); if (e.dead) continue; } }
+    recordCombatSlow(e, dt);
     const spd = e.speed * (e.slow > 0 ? 0.5 : 1);
     let vx = dx / dd * spd, vy = dy / dd * spd;
     if (d.still) { vx = vy = 0; }
@@ -183,15 +189,17 @@ function update(dt) {
       else if (pk.kind === 'acorn') { G.acorns++; addText('+ACORN', p.x, p.y - 14, '#b86f50'); }
       else if (pk.kind === 'magnet') { for (const o of G.pickups) if (o.kind.startsWith('gem')) o.pull = true; addText('MAGNET!', p.x, p.y - 14, '#2ce8f5'); }
       else if (pk.kind === 'clock') { G.freeze = 4; addText('FREEZE!', p.x, p.y - 14, '#2ce8f5'); SFX.freeze(); }
-      else if (pk.kind === 'bomb_crate') { explode(p.x, p.y, Math.max(10, Math.round(30 * G.mods.dmg)), 70); addText('KABOOM!', p.x, p.y - 14, '#f77622'); }
+      else if (pk.kind === 'bomb_crate') { explode(p.x, p.y, Math.max(10, Math.round(30 * G.mods.dmg)), 70, false, 'fire', 0, combatSource('pickup:bomb_crate')); addText('KABOOM!', p.x, p.y - 14, '#f77622'); }
       else if (pk.kind === 'chest') { addText('TREASURE!', p.x, p.y - 14, '#fee761'); G.acorns += 3; openChest(false); addFx('levelup', 'burst', pk.x, pk.y); }
     }
   }
   G.pickups = G.pickups.filter(pk => !pk.got);
+  if (G.state !== 'play') return; // Finish queued pickup rewards before approaching world chests.
   // the chest in the orchard and the vault behind the rune gate: walk into them
   for (const q of G.map.props) {
     if (q.taken || (q.name !== 'chest' && q.name !== 'vault')) continue;
     if (Math.abs(p.x - q.x) > 16 || Math.abs(p.y - q.y) > 18) continue;
+    if(claimGatewayChest(q))continue;
     if(q.name==='vault' && G.map.runegate && !G.map.runegate.open)continue;
     q.taken = true; q.d = Object.assign({}, q.d, { a: 'open' });
     const vault = q.name === 'vault';
@@ -231,5 +239,5 @@ function bossBrain(e, dt, dx, dy, dd) {
 }
 function gainXp(v) {
   G.xp += v * G.player.xpMul;
-  if (G.xp >= G.xpNext) { G.xp -= G.xpNext; levelUp(); }
+  while (G.xp >= G.xpNext) { G.xp -= G.xpNext; levelUp(); }
 }

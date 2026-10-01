@@ -5,13 +5,20 @@ const menuCanvas=document.createElement('canvas');menuCanvas.width=MENU_W;menuCa
 const menuCtx=menuCanvas.getContext('2d');
 let menuReady=false,menuHitRegions=[];
 const MENU_INK={white:'#ffffff',body:'#e4ebf3',gold:'#fee761',muted:'#bbcbdc',good:'#a2e89a',bad:'#ffb4a3'};
+const UI_TYPE={title:22,heading:18,body:14,status:12,action:14};
+function uiSurface(x,y,w,h,selected=false,frame=false){
+  menuCtx.fillStyle=selected?'#313951':frame?'#131626':'#20263b';menuCtx.fillRect(x,y,w,h);
+  menuCtx.strokeStyle=selected?MENU_INK.gold:frame?'#8b6f47':'#5a6988';menuCtx.strokeRect(x+.5,y+.5,w-1,h-1);
+}
 function uiText(str,x,y,color=MENU_INK.white,size=16,align='left'){
+  str=progressText(str);
   if(TRACE.text)TRACE.text.push({str:String(str),x,y,size,align,state:G?G.state:screen});
   menuCtx.font=`${size}px "Press Start 2P", monospace`;menuCtx.textAlign=align;menuCtx.textBaseline='top';
   menuCtx.fillStyle='#181425';menuCtx.fillText(String(str),Math.round(x)+1,Math.round(y)+2);
   menuCtx.fillStyle=color;menuCtx.fillText(String(str),Math.round(x),Math.round(y));
 }
 function uiLines(str,width,size=16){
+  str=progressText(str||'');
   const n=Math.max(1,Math.floor(width/size)),out=[];
   for(const para of String(str||'').split('\n')){
     let line='';
@@ -29,9 +36,7 @@ function uiParagraph(str,x,y,width,color=MENU_INK.body,size=16,lineHeight=22){
   return y+lines.length*lineHeight;
 }
 function uiPanel(x,y,w,h,selected=false,wood=false){
-  const s=sheets[wood?'ui_panel_gold':'ui_panel'],anim=wood?'wood':selected?'selected':'normal',sx=s.anim(anim).from*24;
-  const cols=[[0,4,x,8],[4,16,x+8,w-16],[20,4,x+w-8,8]],rows=[[0,4,y,8],[4,16,y+8,h-16],[20,4,y+h-8,8]];
-  for(const r of rows)for(const c of cols)menuCtx.drawImage(s.img,sx+c[0],r[0],c[1],r[1],c[2],r[2],c[3],r[3]);
+  uiSurface(x,y,w,h,selected,wood);
 }
 function uiSprite(name,anim,x,y,box=40){
   const s=sheets[name];if(!s)return;
@@ -52,7 +57,7 @@ function menuItemState(m,it){
     if(it.automatic)return {allowed:false,status:'GRANTED',reason:it.maxed?'All three rerolls refill each run.':'Unlock a new zone for +1 reroll.'};
     if(it.maxed)return {allowed:false,status:'MAX',reason:'This blessing is fully upgraded.'};
     if(it.capped)return {allowed:false,status:'LOCKED',reason:it.cap===0?`Chart ${it.req} region${it.req===1?'':'s'} to unlock.`:'Chart another region to raise this cap.'};
-  }else if(m.kind==='setout')return it.open?{allowed:true,status:'OPEN',action:'ENTER: SET OUT'}:{allowed:false,status:'LOCKED',reason:it.key==='camp'?'Light the Ford Camp first.':'Clear Kingshill and return home first.'};
+  }else if(m.kind==='setout')return it.open?{allowed:true,status:'OPEN',action:'ENTER: SET OUT'}:{allowed:false,status:'LOCKED',reason:it.key==='camp'?'Light the Ford Camp first.':it.key==='woodsTrail'?(META.gatewayLegacy?'Rescue Violet and ask her about the Woods.':"Complete Alder's Covenant Candle and claim its chest."):it.key==='lanternrest'?'Restore Lanternrest and return home, or bank a Woods clear.':'Clear Kingshill, then end the expedition.'};
   else if(it.permanent){
     if(it.owned)return {allowed:false,status:'LEARNED',reason:'Already in your power pool.'};
     if(it.gated)return {allowed:false,status:'LOCKED',reason:`Chart ${it.req} regions to learn this weapon.`};
@@ -67,8 +72,8 @@ function keeperPageMove(d){const m=HUB.menu,n=keeperCount(m);if(n<=MENU_PAGE_SIZ
 function uiButton(label,x,y,w,h,fn,enabled=true){uiPanel(x,y,w,h,enabled);uiText(label,x+w/2,y+(h-14)/2,enabled?MENU_INK.gold:MENU_INK.muted,14,'center');menuHitRegions.push({x,y,w,h,fn});}
 function keeperCanvasClick(p){const x=p.x*2,y=p.y*2;for(const hit of menuHitRegions)if(x>=hit.x&&x<hit.x+hit.w&&y>=hit.y&&y<hit.y+hit.h){hit.fn();return;}}
 function keeperRecords(){
-  const b=META.best,entries=[['Runs',META.runs,'Adventures started beyond the garden.'],['Deaths',META.deaths,'Runs that ended before you made it home.'],['Longest run',fmtTime(b.time),'Your longest adventure so far.'],['Most kills',b.kills,'The most enemies defeated in one run.'],['Total kills',META.kills,'Enemies defeated across all your runs.'],['Acorns earned',META.earned,'All acorns you have brought home.'],['Acorns lost',META.lost,'Unbanked acorns lost while pressing on.'],['Camps lit',Object.keys(META.camps).length,'Lit camps provide new starting points.']];
-  for(const k of REGION_ORDER){const r=META.regions[k];entries.push([REGION_DEFS[k].name,r?`CLEARED ${r.clears}x`:'NOT CHARTED',r?`Best time: ${fmtTime(r.best)}. Return safely to bank your progress.`:'Clear this region and return home to chart it.']);}
+  const b=META.best,entries=[['Runs',META.runs,'Adventures started beyond the garden.'],['Deaths',META.deaths,'Runs that ended before you made it home.'],['Longest run',fmtTime(b.time),'Your longest adventure so far.'],['Most kills',b.kills,'The most enemies defeated in one run.'],['Total kills',META.kills,'Enemies defeated across all your runs.'],['Acorns earned',META.earned,'Acorns banked on home, death or title abandonment.'],['Acorns lost',META.lost,'Historical losses from the retired risk system.'],['Camps lit',Object.keys(META.camps).length,'Lit camps provide new starting points.']];
+  for(const k of REGION_ORDER){const r=META.regions[k];entries.push([REGION_DEFS[k].name,r?`CLEARED ${r.clears}x`:'NOT CHARTED',r?`Best time: ${fmtTime(r.best)}. Clears bank on home, death or title abandonment.`:'Clear this region, then end the expedition to chart it. Reload does not bank a clear.']);}
   return entries;
 }
 function keeperRows(m){
@@ -83,7 +88,7 @@ function drawKeeperList(m,rows){
   for(let i=start;i<Math.min(rows.length,start+MENU_PAGE_SIZE);i++){
     const it=rows[i],r=keeperRow(i),sel=i===m.sel;uiPanel(r.x,r.y,r.w,r.h,sel);
     if(it.sprite)uiSprite(it.sprite,it.anim,r.x+28,r.y+27,36);else itemSprite(m,it,r.x+28,r.y+27);
-    uiText(it.name.toUpperCase(),r.x+58,r.y+10,sel?MENU_INK.gold:MENU_INK.white,Math.min(16,Math.floor(348/it.name.length)));
+    uiParagraph(it.name,r.x+58,r.y+8,348,sel?MENU_INK.gold:MENU_INK.white,14,16);
     uiText(it.sub,r.x+58,r.y+33,MENU_INK.body,12);
     if(it.state){const state=it.state;uiText(state.status,r.x+r.w-14,r.y+32,it.automatic?MENU_INK.good:state.allowed?MENU_INK.gold:MENU_INK.bad,14,'right');if(/^\d+$/.test(state.status))uiSprite('acorn','idle',r.x+r.w-28-state.status.length*14,r.y+39,16);}
     if(sel)uiSprite('ui_cursor','bounce',r.x-8,r.y+26,20);
@@ -113,7 +118,7 @@ function drawKeeperDetail(m,it){
     uiText(h.passiveName,x,y,MENU_INK.gold,14);y+=24;
     uiParagraph(h.passiveDesc,x,y,width,MENU_INK.body,16,22);
     const rank=masteryRank(it.key),next=rank>=4?'MASTERED':rank===0?WEAPONS[h.exclusive].name:rank===1?h.perk:rank===3?h.perk2:MASTERY[rank];
-    footer=`Mastery ${rank}/4. Next: ${next}. Earn stars by clearing regions and returning home with this hero.`;
+    footer=`Mastery ${rank}/4. Next: ${next}. Clear regions with this hero; stars bank on home, death or title abandonment.`;
     uiButton(META.hero===it.key?'ENTER: KEEP HERO':'ENTER: CHOOSE',510,356,376,40,()=>menuConfirm());
   }else if(m.kind==='bestiary'){
     const b=beast(it.key),d=ETYPES[it.key];uiText(b.met?(d.boss?'BOSS':'CREATURE'):'UNDISCOVERED',x,y,MENU_INK.muted,12);
@@ -145,7 +150,7 @@ function drawQuestDialogue(m,it){
   uiText(m.t.role==='woodsSide'?'OPTIONAL':'',878,108,MENU_INK.muted,12,'right');
   const y=uiParagraph(it.name.toUpperCase(),80,140,800,MENU_INK.white,20,26)+18;
   uiParagraph(it.desc,80,y,800,MENU_INK.body,16,22);
-  uiParagraph(state.hint,80,298,800,MENU_INK.muted,12,16);
+  // Actions below already explain accept/close; avoid repeating those instructions here.
   uiButton(state.action,56,352,408,44,()=>menuConfirm());
   uiChoice(state.mode==='accept'?'ESC: LATER':'ESC: CLOSE',496,352,408,44,false,()=>closeMenu());
   return null;
@@ -153,7 +158,7 @@ function drawQuestDialogue(m,it){
 function renderKeeperMenu(m,dt){
   menuReady=true;menuHitRegions=[];menuCtx.clearRect(0,0,MENU_W,MENU_H);menuCtx.imageSmoothingEnabled=false;
   menuCtx.fillStyle='rgba(24,20,37,.65)';menuCtx.fillRect(0,0,MENU_W,MENU_H);
-  uiPanel(32,20,896,398);uiText(m.t.title,54,42,MENU_INK.gold,20);
+  uiPanel(32,20,896,398);uiText(m.kind==='errand'?m.t.who:m.t.title,54,42,MENU_INK.gold,20);
   if(m.kind==='codex')uiText(`${menuItems(m).length} FORMULAS`,856,43,MENU_INK.good,12,'right');
   else if(m.kind!=='errand'){uiSprite('acorn','idle',786,52,24);uiText(META.acorns,856,43,MENU_INK.gold,18,'right');}
   uiButton('X',878,34,34,34,()=>closeMenu());
@@ -174,8 +179,9 @@ function renderPixelLevelUp(){
   menuReady=true;menuHitRegions=[];menuCtx.clearRect(0,0,MENU_W,MENU_H);menuCtx.imageSmoothingEnabled=false;
   menuCtx.fillStyle='rgba(24,20,37,.75)';menuCtx.fillRect(0,0,MENU_W,MENU_H);
   uiPanel(44,16,872,500);
-  uiText(G.vaultRoll?'VAULT TREASURE!':'LEVEL UP!',480,34,MENU_INK.gold,28,'center');
+  uiText(G.vaultRoll?'Vault treasure':'Level up',480,30,MENU_INK.gold,UI_TYPE.title,'center');
   uiText(`CHOOSE A POWER   WEAPONS ${Object.keys(G.weapons).length}/${maxWeapons()}   ITEMS ${Object.keys(G.passives).length}/${MAX_PASSIVES}`,480,78,MENU_INK.body,14,'center');
+  uiText('Selected powers last this expedition',480,94,MENU_INK.muted,12,'center');
   G.choices.forEach((c,i)=>{
     const base=choiceRect(i),r={x:base.x*2,y:base.y*2,w:base.w*2,h:base.h*2},sel=i===G.sel;
     const def=c.type==='evo'?EVOS[c.key]:c.type==='weapon'?WEAPONS[c.key]:PASSIVES[c.key];
@@ -187,7 +193,7 @@ function renderPixelLevelUp(){
     uiText(def.name.toUpperCase(),x,r.y+12,sel?MENU_INK.gold:MENU_INK.white,18);
     uiText(tag,r.x+r.w-22,r.y+14,MENU_INK.good,14,'right');
     const description=c.type==='weapon'&&def.upgrades?def.upgrades[c.lv]:def.desc;
-    uiParagraph(description,x,r.y+40,width,MENU_INK.white,Math.min(16,Math.floor(width/description.length)),22);
+    uiParagraph(description,x,r.y+38,width,MENU_INK.white,UI_TYPE.body,18);
     const hints=[];
     if(c.type!=='passive'){
       const w=WEAPONS[c.key],el=ELEMENTS[w.elem||'steel'];hints.push(el.name);
@@ -195,7 +201,7 @@ function renderPixelLevelUp(){
     }else{
       if(def.vault)hints.push('VAULT TREASURE');
     }
-    if(hints.length)uiParagraph(hints.join(' / '),x,r.y+64,width,MENU_INK.body,14,18);
+    if(hints.length)uiParagraph(hints.join(' / '),x,r.y+84,width,MENU_INK.muted,12,16);
     if(sel)uiSprite('ui_cursor','bounce',r.x-10,r.y+52,20);
   });
   const rr=rerollRect();uiButton(G.rerolls>0?`R: REROLL (${G.rerolls}/${G.rerollCapacity})`:'NO REROLLS THIS RUN',rr.x*2,rr.y*2,rr.w*2,rr.h*2,()=>reroll(),G.rerolls>0);
@@ -221,13 +227,15 @@ function renderFileSelect(dt){
       const n=String(s.acorns);uiText(n,r.x+r.w-26,r.y+18,MENU_INK.gold,16,'right');uiSprite('acorn','idle',r.x+r.w-40-n.length*16,r.y+26,20);
       uiButton('X: DELETE',r.x+r.w-170,r.y+62,146,32,()=>askDelete(i));
     }else{
-      uiText('EMPTY',r.x+104,r.y+50,MENU_INK.body,14);
-      uiText('A NEW GARDEN. PIP WAITS AT THE GATE.',r.x+104,r.y+76,MENU_INK.muted,12);
+      const known=store.known(fileKey(i+1));
+      uiText(known?'EMPTY':'UNAVAILABLE',r.x+104,r.y+50,MENU_INK.body,14);
+      uiText(known?'A NEW GARDEN. PIP WAITS AT THE GATE.':'PLAY A TEMPORARY GARDEN. EXISTING SAVE PROTECTED.',r.x+104,r.y+76,MENU_INK.muted,12);
     }
     if(sel)uiSprite('ui_cursor','bounce',r.x-10,r.y+52,20);
     menuHitRegions.push({...r,fn:()=>{if(FILES.sel===i)pickFile(i+1);else{FILES.sel=i;SFX.select();}}});
   }
-  uiText(fileUsed(FILES.sel+1)?'UP/DOWN: SELECT   ENTER: PLAY   X: DELETE   ESC: BACK':'UP/DOWN: SELECT   ENTER: START A NEW GARDEN   ESC: BACK',480,506,MENU_INK.body,12,'center');
+  if(FILES.error)uiText(FILES.error,480,478,MENU_INK.bad,12,'center');
+  uiText(fileUsed(FILES.sel+1)?'UP/DOWN: SELECT   ENTER: PLAY   X: DELETE   ESC: BACK':'UP/DOWN: SELECT   ENTER: PLAY   ESC: BACK',480,506,MENU_INK.body,12,'center');
 }
 function renderDeleteQuestion(){   // the second question takes the list's place; only its two answers are clickable
   const s=fileSummary(FILES.confirm+1);

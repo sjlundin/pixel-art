@@ -10,6 +10,10 @@ async function setup(){
  ms.G.player.inv=1000;ms.G.spawnT=1000;ms.G.weapons={};return ms;
 }
 function rescue(ms){
+ const lodge=ms.G.map.keepers.find(k=>k.role==='rangerLodge');
+ assert.equal(lodge.who,'RANGER JOURNAL');assert.equal(lodge.npc,'holy_book');
+ talk(ms,'rangerLodge',false);assert.equal(ms.G.map.lodgeState,'idle','Examining the journal must not start combat');
+ ms.press('Escape');assert(!ms.META.story.lodgeAccepted);
  talk(ms,'rangerLodge');assert.equal(ms.G.map.lodgeState,'fighting');
  const guards=ms.G.enemies.filter(e=>e.lodgeGuard);assert.equal(guards.length,5);
  assert.equal(guards.filter(e=>e.lodgeCaptain).length,1);
@@ -23,6 +27,7 @@ function rescue(ms){
  ms.damageEnemy(guards[0],1e6);assert.equal(ms.G.map.lodgeKills,5);
  assert.equal(ms.G.map.lodgeState,'cleared');assert(!ms.META.story.fern);
  talk(ms,'rangerLodge');assert.equal(ms.G.map.lodgeState,'rescued');
+ ms.tick(1);assert.notEqual(ms.HUB.near?.role,'rangerLodge','Collected journal leaves no ghost interaction');
  assert(!ms.META.story.fern);assert(!ms.G.cleared.includes('woods'));assert.equal(ms.G.reg.woods.state,'sleep');
 }
 (async()=>{

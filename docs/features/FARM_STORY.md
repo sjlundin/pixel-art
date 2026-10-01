@@ -1,6 +1,6 @@
 # Completion update (2026-09-11)
 
-Press On is disabled for now. Completing Lanternrest offers only Go Home, banking the camp as a permanent starting point. Begin a fresh expedition there to seek the boss. Earlier descriptions of risking the discovery or continuing through regional gates below are superseded.
+Superseded on 2026-09-15: completing Lanternrest or rescuing Morrel offers Go Home or Keep Exploring. Players can continue with their current build, walk back into town, or recall home with H. Returning banks Lanternrest as a permanent starting point; continuing does not enable the old all-or-nothing risk mode. See [Expedition return](EXPEDITION_RETURN.md).
 
 # Meadow quests and town companions
 
@@ -14,7 +14,8 @@ his escape.
 
 Quest 1 is lighting all three meadow beacons. Morrel waits at Windmill Farm.
 Once the beacons are lit, talk to him to return to town together. This completes
-the outing without a death, opens the apothecary and grants one free Red Tonic.
+the outing without a death and grants one free Red Tonic. The apothecary stays
+closed, with a note directing the player to Morrel, until Violet is rescued.
 Beacon completion persists if the player dies or reloads before returning to him.
 There is no required fountain visit or water collection.
 
@@ -27,11 +28,13 @@ Violet stays hidden until quest 1 is complete and Morrel gives his town lead.
 Both her town appearance and the meadow boss require the completed first quest,
 even when a save contains later rescue or hero unlock flags.
 
-Defeating the King recruits Violet permanently. Return home through the normal
+Defeating the King recruits Violet permanently. Morrel leaves the fountain and
+returns to his apothecary, reopening it with potions and supplies on display. Return home through the normal
 post-boss choice or waystone and find her in the square. Talk directly to Violet
 or another unlocked companion to select that hero. The currently played hero has
 no duplicate standing in the square. Greta at the dojo points players to their
-companions. Established saves retain previously unlocked heroes and shop access.
+companions. Established saves retain previously unlocked heroes; a prior meadow clear also
+counts as Violet being rescued for reopening the shop.
 
 The Fairy Spring remains optional: lighting the farm beacon enables one full heal
 per run. Visiting at full health preserves the heal. Quest progress, recruitment
@@ -44,12 +47,15 @@ save-file isolation. Screenshots are in `scratch/farm-story/`.
 
 ## Beyond the meadow: Lanternrest
 
-After recruitment, Violet's first town conversation explains that the creatures
-came from Whispering Woods. Accepting her lead opens the Fallen Oak trail in the
-town gate's departure menu, then offers her usual character selection. Any hero
-can take the trail; Violet's fire is an advantage rather than a requirement.
+After recruitment, Violet explains that the creatures came from Whispering Woods,
+but the southeast gateway must be stabilized first. Her lead offers Violet's
+character selection and sends her to Grand Wizard Alder. Complete the ring-filling
+[Covenant Candle ritual](GATEWAY_RITUAL.md), then open the chest to unlock the
+Duplicator and Fallen Oak departure. Violet carries the candle; any hero can
+take the Woods trail afterward. Existing saves retain their earlier travel access.
 This starts a fresh Woods expedition without repeating King Shroomp. Continuing
-through the meadow's western gate still preserves the existing run and its risk.
+through the meadow's western gate preserves the existing expedition and build; carried discoveries
+still require safe return, without activating the retired all-or-nothing risk mode.
 
 At Lanternrest, examine the overgrown waystone to begin a six-briarling encounter.
 Only those six enemies count; ordinary spawns pause during the encounter. Defeat

@@ -1,10 +1,10 @@
-"""Author the isolated 48px hero experiment; never replace production sheets.
+"""Author the 48px hero studies; optionally export production Fern and Violet.
 
 Integer pixel shapes, fixed production palette, layered Aseprite sources.
 Run: python tools/build_character_density.py
 """
 from pathlib import Path
-import json
+import argparse, json, os
 import subprocess
 from PIL import Image, ImageDraw, ImageFont
 
@@ -237,7 +237,7 @@ def build():
                    for r,g,b,a in sheet.get_flattened_data())
         assert all(sheet.crop((i*48,0,(i+1)*48,48)).getbbox() for i in range(9))
     (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    subprocess.run(['C:/dev/aseprite/build/bin/aseprite.exe','-b','--script',
+    subprocess.run([os.environ.get('ASEPRITE','C:/dev/aseprite/build/bin/aseprite.exe'),'-b','--script',
                     str(ROOT/'tools/import_character_density.lua')],check=True,cwd=ROOT)
     # Comparison: equal 192px bounding boxes, all resizing by integer factors.
     preview=Image.new('RGB',(900,760),'#181e2a'); draw=ImageDraw.Draw(preview)
@@ -258,4 +258,22 @@ def build():
     print(f'Built 3 layered 48px heroes with 9 frames each: {OUT}')
 
 
-if __name__=='__main__':build()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--production',action='store_true',help='Export Fern and Violet through the production pipeline and bundle the game')
+    args=parser.parse_args()
+    build()
+    if args.production:
+        exe=os.environ.get('ASEPRITE','C:/dev/aseprite/build/bin/aseprite.exe')
+        subprocess.run([exe,'-b','--script-param','only=14_hero_density.lua',
+                        '--script',str(ROOT/'tools/build.lua')],check=True,cwd=ROOT)
+        for who in ('fern','violet'):
+            name=who+'_density'
+            subprocess.run([exe,'-b',str(ROOT/'aseprite'/f'{name}.aseprite'),
+                            '--sheet-type','horizontal','--sheet',str(ROOT/'export'/f'{name}.png'),
+                            '--data',str(ROOT/'export'/f'{name}.json'),'--list-tags',
+                            '--format','json-array'],check=True)
+            metadata=ROOT/'export'/f'{name}.json'
+            metadata.write_bytes(metadata.read_bytes().replace(b'\r\n',b'\n'))
+        import build_demo
+        build_demo.main([])

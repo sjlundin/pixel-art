@@ -46,7 +46,7 @@ const noop=()=>{};
  if(Math.floor(ms.G.player.x/16)!==85)throw Error('Hero cannot cross the garden bridge');
  const wizard=m.keepers.find(k=>k.menu==='unlocks');
  if(wizard.npc!=='garden_elwin'||wizard.s!=='zen_wizard_house')throw Error('Wizard role not wired');
- for(const hero of ['pip','fern','violet']){ms.G.hero=ms.HEROES[hero];ms.render();const s=ms.sheets[ms.G.hero.sheet];if(s.w!==24||s.h!==24||s.sourceW!==(hero==='pip'?48:24))throw Error('Hero art or logical size missing');}
+ for(const hero of ['pip','fern','violet']){ms.G.hero=ms.HEROES[hero];ms.render();const s=ms.sheets[ms.G.hero.sheet];if(s.w!==24||s.h!==24||s.sourceW!==48||s.sourceH!==48)throw Error('Hero art or logical size missing');}
  for(const menu of ['hall','shrine','shop','unlocks','records','bestiary','setout']){ms.menu(menu);ms.render();ms.press('Escape');}
  // Verify real text extents for every entry, including late-game/locked content.
  const checkMenuText=label=>{

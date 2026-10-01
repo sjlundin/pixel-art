@@ -19,13 +19,18 @@ future expeditions and the reward cannot be farmed by talking again.
 Examine the offering place on Mirror Spring's southern shore. Light three lanterns
 on its walkable banks and return to the offering place for 8 carried acorns and a
 full heal. The blessing waits if health is full and can be used once per expedition.
+The third lantern stands on the open north bank, across the pond from the offering
+place; follow either bank around the water to reach it. Its former southern position
+was obscured by the forest canopy.
 After a safe return, the spring remembers completion: all three lanterns stay lit,
 and the healing service is available on later outings without repeating the quest.
 
 Both errands are optional and leave the guardian, gates, beacons and Fern story
 independent. Unfinished discoveries and completion are lost on death. Acorns follow
 the game's existing expedition banking rules. No new save file or reset is required;
-the additive story flags are `woods_tools` and `woods_lanterns`.
+the completion flags are `woods_tools` and `woods_lanterns`. Acceptance is saved
+immediately in `woods_tools_accepted` and `woods_lanterns_accepted`, so retries and
+reloads never require picking up the errand again. J opens the quest journal.
 
 ## Visual refinement
 

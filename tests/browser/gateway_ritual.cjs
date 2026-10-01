@@ -1,0 +1,71 @@
+const path=require('node:path'),assert=require('node:assert/strict');
+const {launch,openGame,shotDir}=require('../browser.cjs');
+(async()=>{
+  const browser=await launch();
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));await openGame(page,'gateway-ritual');
+    await page.evaluate(()=>document.fonts.ready);const dir=shotDir('gateway-ritual');
+    const shot=async name=>{await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(dir,name+'.png')});};
+    await page.evaluate(()=>{__MS.start('ward');if(__MS.G.waypointTutorial)__MS.press('Enter');__MS.META.gatewayLegacy=false;Object.assign(__MS.META.story,{morrel:true,violet:true});__MS.ward();__MS.warp(91,36);__MS.tick(1);});
+    await page.keyboard.press('Enter');await shot('01-violet-before-the-woods');
+    assert.equal(await page.evaluate(()=>__MS.HUB.menu.t.role),'gatewayLead');
+    await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>__MS.G.heroKey),'violet');
+    await page.keyboard.press('j');await shot('02-journal');
+    await page.keyboard.press('m');assert.equal(await page.evaluate(()=>__MS.atlasSelected().id),'gateway');
+    await shot('03-gateway-map');await page.keyboard.press('Escape');
+    await page.evaluate(()=>{__MS.warp(148,86);__MS.G.spawnT=1000;__MS.tick(1);});
+    await shot('04-wizard-at-the-arch');await page.keyboard.press('Enter');await shot('05-candle-offer');
+    await page.keyboard.press('Escape');assert(!await page.evaluate(()=>__MS.META.story.gatewayAccepted));
+    await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+    assert(await page.evaluate(()=>__MS.gatewayActive()));
+    // Actual keyboard movement through the now-open arch into the ritual hollow.
+    const before=await page.evaluate(()=>__MS.G.player.y);
+    await page.keyboard.down('ArrowDown');await page.evaluate(()=>__MS.tick(90));await page.keyboard.up('ArrowDown');
+    assert(await page.evaluate(y=>__MS.G.player.y>y+60,before));await shot('06-first-spark');
+    await page.evaluate(()=>{__MS.G.player.inv=1000;__MS.warp(148,92);__MS.tick(3900);});
+    await shot('07-middle-waves');
+    assert(await page.evaluate(()=>{
+      const drawn=[],ctx=__MS.ctx,original=ctx.fillText;
+      ctx.fillText=function(str,...args){drawn.push(String(str));return original.call(this,str,...args);};
+      try{__MS.render();}finally{ctx.fillText=original;}
+      return drawn.includes('FILL THE RING')&&!drawn.some(t=>/\d:\d\d/.test(t));
+    }),'Active ritual HUD has no numerical timers');
+    await page.setViewportSize({width:640,height:360});await shot('07b-middle-compact');await page.setViewportSize({width:1440,height:810});
+    const time=await page.evaluate(()=>__MS.G.map.ritual.elapsed);
+    await page.keyboard.press('j');await page.evaluate(()=>__MS.tick(120));await shot('08-live-journal');
+    assert.equal(await page.evaluate(()=>__MS.G.map.ritual.elapsed),time);await page.keyboard.press('j');
+    await page.evaluate(()=>{__MS.G.player.inv=0;__MS.hurtPlayer(1);__MS.warp(135,92);__MS.updateGatewayRitual(4);});
+    await shot('09-flame-warning');await page.evaluate(()=>__MS.updateGatewayRitual(4));
+    assert.equal(await page.evaluate(()=>__MS.G.map.ritual.state),'failed');
+    await page.evaluate(()=>{__MS.G.enemies=[];__MS.warp(148,86);__MS.tick(1);});
+    await page.keyboard.press('Enter');await shot('10-retry');await page.keyboard.press('Enter');
+    await page.evaluate(()=>{__MS.G.player.inv=1000;__MS.warp(145,92);__MS.tick(8102);});
+    assert(await page.evaluate(()=>__MS.META.story.gatewayPowered));
+    await shot('11-gateway-powered');
+    await page.evaluate(()=>{__MS.warp(148,92);__MS.tick(1);});await shot('12-duplicator-and-woods');
+    assert(await page.evaluate(()=>__MS.META.unlocks.amount&&__MS.META.story.woodsLead));
+    await page.keyboard.press('Enter');await page.setViewportSize({width:960,height:540});await shot('13-reward-in-world');
+    await page.reload();await page.waitForFunction(()=>window.__MS&&document.getElementById('loading').hidden);
+    assert(await page.evaluate(()=>{__MS.start('ward');return __MS.META.story.gatewayReward&&__MS.spawnPoints().find(p=>p.key==='woodsTrail').open;}));
+    await page.evaluate(()=>{if(__MS.G.waypointTutorial)__MS.press('Enter');__MS.warp(92,33);__MS.tick(1);});
+    await shot('14-alder-town-minimap');
+    await page.keyboard.press('j');
+    await page.evaluate(()=>{__MS.journal.sel=__MS.journalEntries().findIndex(e=>e.id==='grimoire');});
+    await shot('15-grimoire-journal');await page.keyboard.press('m');
+    assert.equal(await page.evaluate(()=>__MS.atlasSelected().id),'grimoire');await shot('16-alder-town-map');
+    await page.keyboard.press('Escape');await page.evaluate(()=>{__MS.warp(94,33);__MS.tick(1);});
+    await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>__MS.HUB.menu.t.role),'alderTown');await shot('17-grimoire-gift');
+    await page.keyboard.press('Escape');assert(!await page.evaluate(()=>__MS.META.story.alderGrimoire));
+    await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>__MS.HUB.menu.kind),'codex');await shot('18-gifted-recipes');
+    await page.keyboard.press('Escape');await page.keyboard.press('c');assert.equal(await page.evaluate(()=>__MS.menuItems(__MS.HUB.menu).length),7);
+    await page.setViewportSize({width:640,height:360});await shot('19-recipes-compact');
+    await page.keyboard.press('Escape');await page.keyboard.press('m');await page.keyboard.press('e');
+    await page.evaluate(()=>__MS.atlasSelect(__MS.atlasEntries().find(e=>e.id==='alderTown')));await shot('20-alder-waypoint-after-gift');
+    await page.reload();await page.waitForFunction(()=>window.__MS&&document.getElementById('loading').hidden);
+    assert(await page.evaluate(()=>{__MS.start('ward');return __MS.META.story.alderGrimoire&&__MS.codexOpen();}));
+    assert.deepEqual(errors,[]);console.log('PASS: real input lead, hero selection, arch traversal, journal pause, candle failure/retry, power/reward and reload.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const {launch,openGame,shotDir}=require('../browser.cjs');
+(async()=>{const browser=await launch();try{
+ const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await openGame(page,'expedition-return');
+ const setup=()=>{const ms=__MS;ms.start('ward');if(ms.G.waypointTutorial)ms.press('Enter');ms.warp(88,60);ms.G.spawnT=1000;ms.G.player.inv=1000;ms.G.weapons={};ms.G.choiceAt=.01;ms.tick(2);ms.render();};
+ await page.evaluate(setup);const out=shotDir('expedition-return');await page.screenshot({path:path.join(out,'01-completion-choice.png')});
+ await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>__MS.G.state),'play');
+ await page.keyboard.press('p');await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(out,'02-pause-recall.png')});
+ await page.keyboard.press('h');await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(out,'03-recall-question.png')});
+ await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>__MS.G.state),'pause','No returns to where the question was asked');
+ await page.keyboard.press('Escape');
+ await page.keyboard.press('m');await page.keyboard.press('h');await page.keyboard.press('Enter');
+ await page.evaluate(()=>{__MS.tick(45);__MS.render();});await page.screenshot({path:path.join(out,'04-spinning-home.png')});
+ await page.keyboard.down('d');await page.evaluate(()=>__MS.tick(1));await page.keyboard.up('d');assert(await page.evaluate(()=>!!__MS.G.recall),'The flight cannot be interrupted');
+ await page.evaluate(()=>__MS.tick(181));assert.equal(await page.evaluate(()=>__MS.G.state),'clear');
+ await page.evaluate(()=>{__MS.G.clearT=2;__MS.render();});await page.screenshot({path:path.join(out,'05-home-safe.png')});
+ await page.keyboard.press('Enter');assert(await page.evaluate(()=>!!__MS.G.landing),'The hero drops back into town');
+ await page.evaluate(()=>{__MS.tick(24);__MS.render();});await page.screenshot({path:path.join(out,'06-landing.png')});
+ await page.evaluate(()=>__MS.tick(90));assert.equal(await page.evaluate(()=>__MS.G.landing),null);
+ await page.evaluate(setup);const canvas=await page.locator('#game').boundingBox();await page.mouse.click(canvas.x+345/480*canvas.width,canvas.y+188/270*canvas.height);assert.equal(await page.evaluate(()=>__MS.G.state),'play');
+ assert.deepEqual(errors,[]);console.log('PASS: keyboard and pointer continue, the recall question, cancelling it, the uninterruptible flight, the landing in town and safe return.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

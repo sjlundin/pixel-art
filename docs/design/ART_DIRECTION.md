@@ -1,5 +1,12 @@
 # Art Direction – Meadow Survivors
 
+> **Current production standard:** read [ART_QUALITY_GUIDE.md](ART_QUALITY_GUIDE.md) first.
+> It resolves the legacy 16px-hero, recolor-only skin, cap-emblem and uniform animation rules below.
+> Playable heroes use their approved 48px/density-2 designs, including Pip's plain cap. Established
+> scenery/UI palette families, large production landmarks and the illustrated atlas are explicit
+> exceptions; preserve their scope. The tables below remain detailed palette/pipeline references,
+> not permission to revert current artwork. See [the review](QUALITY_REVIEW.md).
+
 The look: a bright, friendly 8/16-bit Nintendo-style overworld under attack. Saturday-morning
 cartoon, not gothic horror. Enemies are cute-menacing (grumpy, fanged, googly-eyed), never gory.
 Everything must read at a glance while 150 things move on screen. Original characters only:
@@ -9,7 +16,8 @@ evoke the Nintendo feel through palette, proportion and charm, never by copying 
 
 | Thing | Size | Notes |
 |---|---|---|
-| Hero, enemies, props, large pickups | 16x16 | Default. Everything must read at this size. |
+| Playable heroes | 48x48 source, density 2 | Approved designs; 24x24 logical footprint. |
+| Enemies, props, large pickups | 16x16 baseline | Preserve approved larger production assets. |
 | Small pickups, UI icons, orb | 8x8 | Gems, coins, hearts. |
 | Boss, tree, big FX (explosion, level-up) | 32x32 | The only routine exception. |
 | Sword arc | 24x24 | One-off; a 16px arc was too cramped. |
@@ -18,8 +26,8 @@ evoke the Nintendo feel through palette, proportion and charm, never by copying 
 | Title logo | 96x32 | UI only. |
 | Landmark architecture | any | Castle pieces, great trees, cathedrals. See below. |
 
-Rule: stay at 16x16 unless something genuinely cannot read there. Actors and props stay within
-32x32: hero, enemies, trees, buildings, weapons, FX.
+The old universal 16px default / 32px cap is retired. Preserve current production sizes;
+use ART_QUALITY_GUIDE.md for approved hero, scenery, landmark and UI exceptions.
 
 **The landmark exception.** Architecture that the world is arranged around may be as large as it
 needs to be, because a castle drawn at 32x32 is a cottage. Authorised on 2026-09-09 for landmarks,
@@ -39,12 +47,16 @@ characters and bosses that the smaller cap would not do justice. Current landmar
   as banners.
 Sheets are horizontal strips (frame `i` at `x = i * w`), one sprite per sheet.
 
-**Approved Pip exception (2026-09-14).** Pip now uses the refined Star Scout artwork at
-48 × 48 source pixels and `pixelDensity = 2`, retaining the existing 24 × 24 world footprint.
-The renderer preserves that detail in a 960 × 540 buffer with 480 × 270 logical coordinates.
-The folded blue cap, gold star, turned face, red scarf and eight-frame walk set the direction
-for future main-character work. Fern and Violet retain their current production sprites.
-Pip's source and animation timings are documented in `art/prototypes/pip-refinement/README.md`.
+**Playable-character standard (2026-09-15).** Pip, Fern and Violet use 48 × 48 source
+pixels with `pixelDensity = 2`, retaining a 24 × 24 world footprint. New playable heroes
+must use this density, the fixed palette, hard transparency and a 1-source-pixel `K` outline.
+Author detail at 48px; enlarging an old 24px sprite does not meet the standard.
+The renderer preserves the detail in a 960 × 540 buffer with 480 × 270 logical coordinates.
+Use the same hero sheet for gameplay, town, rescue encounters and full-body menu previews.
+Animation lengths may differ; preserve authored per-frame timing and a non-looping hurt pose.
+Pip keeps the refined Star Scout artwork and eight-frame walk. Fern uses the Wayfinder
+and Violet the Bent-Hat Witch artwork from the existing density studies, with four-frame walks.
+Sources and rebuilding: `docs/features/HERO_DENSITY.md`.
 
 ## 2. Palette (fixed)
 
@@ -69,8 +81,8 @@ a 18142566 soft shadow (alpha)   A ffffff80 soft glow (alpha)
 Established colour roles, keep them consistent:
 
 * Grass ground `G` with `g` marks. Dirt `t` with `s` specks; `s` is also the dirt/grass edge line.
-* Hero: cap `B`/`b`, star emblem `Y` with `W` centre, tunic `R`/`r`, belt `n` with `o` buckle,
-  boots `n`, hair `O`, blush `p`.
+* Historical hero palette: blue cap, red tunic, brown boots. Playable heroes now use their approved
+  independent designs; Pip's cap is plain. The old star-emblem requirement is retired.
 * XP gems: blue (`c B b`) = 1 xp, green (`G g h`) = 3 xp, red (`p R r`) = 10 xp.
 * Danger and boss UI = `R`. Rewards, level-up, selection = `Y`. Magic and the XP bar = `c B b`.
 * Bones and ghosts `W`/`w`. Shadows use `a`.
@@ -97,6 +109,9 @@ Established colour roles, keep them consistent:
 
 ## 4. Animation conventions
 
+The table records legacy small-sprite conventions. For playable heroes, the production standard
+in section 1 overrides frame counts, poses and timings; use named animations, never numeric offsets.
+
 | Anim name | Used by | Frames | Timing |
 |---|---|---|---|
 | `idle` | hero, pickups | 2 (pose + blink or sparkle) | 900 ms then 150 ms |
@@ -114,8 +129,9 @@ Flying things bob in code, so keep their frames at the same height. Death is alw
 
 ## 5. Category specs
 
-**Hero.** 16x16, `idle` / `walk` / `hurt`. New hero skins keep the exact silhouette and change only
-colours or hat, so hitboxes and shadows stay valid.
+**Playable hero.** Approved 48x48/density-2 design, named `idle` / `walk` / `hurt` / `talk`
+animations and original timing. Keep the established logical collision and shadow placement;
+the retired recolor-only skin restriction does not apply.
 
 **Enemies.** 16x16, one `walk` anim of 2 frames, 3/4 view facing right, feet on the bottom row
 (flyers: keep 4 empty rows below so the shadow offset works). One dominant hue per enemy; never
@@ -139,11 +155,11 @@ characterful puffs. FX never have shadows. Impact `W Y`, fire `O Y W R`, smoke `
 **Tiles.** 16x16, seamless, no outlines. Ground is 90% flat colour with sparse 1 to 2px marks so
 the field doesn't shimmer when scrolling. Autotile set = centre, 4 edges, 4 outer corners, 4 inner
 corners; author only the N edge, NE corner and inner-NE, derive the rest with `rot90`. Props are
-transparent-background decals with outlines, drawn in the y-sorted layer. New biomes should start
-as recolours of the meadow set (`recolor(grass1, {G="t", g="s"})` gives desert).
+transparent-background decals with outlines, drawn in the y-sorted layer. Recolor-based biome
+construction is historical pipeline guidance, not the current region quality or expansion policy.
 
-**UI.** NES style: `K` outline, `W` bevel, `k`/`b` fill, `Y` when selected. The 24x24 panel is
-9-sliced with a 4px border; keep any new panel to the same border so `drawPanel` works.
+**UI.** Current main-flow panels use the shared slate/gold hierarchy in STABILIZATION_UX.md.
+The legacy 24x24 sprite panel is 9-sliced with a 4px border; preserve that geometry where used.
 
 ## 6. Do and don't
 
@@ -154,7 +170,10 @@ as recolours of the meadow set (`recolor(grass1, {G="t", g="s"})` gives desert).
 * Don't copy Mario, Zelda or Kirby designs. Mushrooms, ghosts, turtles and stars are fine as
   folklore shapes; specific faces, colour schemes and poses of Nintendo characters are not.
 
-## 7. Backlog of wanted art
+## 7. Historical art waves and proposals (not the active queue)
+
+The following conventions describe their original delivery. Current production designs and
+ART_QUALITY_GUIDE.md override them. New art scope waits on MUST_FIXES.md.
 
 Done in wave 2 (see `art/*_wave2.lua`, `art/11_hero_skins.lua`): crab, cactus, storm cloud, beetle,
 fire imp; Grand Spook and Bone Knight; whip, ice shard, holy book, hammer; key, clock, bomb crate;
@@ -168,8 +187,8 @@ Conventions set by wave 2:
   snow = `G->W g->w` (mud path stays). Pond edges follow the path autotile naming (`pond_n`, `pond_ne`,
   `pond_in_ne`, ...) with grass outside, 1px `t` lip, 1px `c` foam.
 * Wide weapons (whip 32x16) put the HUD icon in a dedicated `icon` anim as frame 0.
-* Hero skins are derived from `10_hero.lua` at build time (`dofile`), never redrawn; only colours
-  and rows 0-5 (hat) change.
+* Historical hero skins were derived from `10_hero.lua` at build time (`dofile`), changing colours
+  and rows 0-5 (hat). This restriction is retired for the approved playable heroes.
 * The title logo is the one deliberate exception to "no text in sprites".
 
 Done in wave 3, the village hub (`art/90_village_tiles.lua` .. `93_hub_ui.lua`): the between-runs
@@ -192,7 +211,7 @@ through the portal to start a run. Conventions set:
   fills. Low walls and hedges are seamless left-right and outlined top and bottom only.
 * **Hub UI**: stat icons are 8x8 with a `K` outline, one hue each. Pips are 6x6 inside an 8x8
   cell (`k` empty, `Y` full, `c` max). `ui_panel_gold` keeps the 4px border of `ui_panel`.
-  Acorns (`t`/`n`) are the meta currency; coins stay the in-run one. Speech bubbles put the
+  Originally coins were a separate in-run currency; this is retired and acorns are now the sole currency. Speech bubbles put the
   tail bottom-left and use symbols only (dots, `!`, coin), never text.
 * Portraits (`portrait`) are 16x16 busts derived from Pip's; `locked` is the `k` silhouette,
   so `ui_lock` can be drawn over it in code.

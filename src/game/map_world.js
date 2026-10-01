@@ -40,5 +40,6 @@ function renderWorldMap() {
   uiText('ARROWS: SELECT',242,498,ATLAS_COL.muted,8);
   // Keep the game's actual bank-and-rest action; do not invent camp fast travel.
   if(inWard(G.player.x,G.player.y)&&G.begun)atlasButton('Bank & rest',506,488,182,()=>{if(inWard(G.player.x,G.player.y)&&G.begun)goHome();});
+  else if(G.begun)atlasButton('Recall home [H]',506,488,182,startRecall);
   else uiText('Q / E: SWITCH LIST',470,498,ATLAS_COL.muted,8);
 }

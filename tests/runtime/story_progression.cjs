@@ -18,20 +18,27 @@ function clearCamp(ms){
 }
 (async()=>{
  const ms=await load();
+ for(const legacy of [false,true]){
+  const locked=await load({onboarding:!legacy}),menu={kind:'setout',t:{}};
+  const trail=locked.menuItems(menu).find(i=>i.key==='woodsTrail');assert(trail&&!trail.open);
+  assert.match(locked.menuItemState(menu,trail).reason,legacy?/Rescue Violet/:/Covenant Candle.*chest/);
+ }
  assert.match(ms.worldObjective(),/TAM/);talk(ms,'gateLead');assert(ms.META.story.gateLead);assert.equal(ms.HUB.menu,null);
  assert.match(ms.worldObjective(),/FIND MORREL/);talk(ms,'morrel');assert.equal(ms.HUB.menu,null);
  for(const b of ms.G.map.beacons){ms.warp(b.tx,b.ty);ms.G.enemies=[];ms.tick(1);}
- talk(ms,'morrel');assert.equal(ms.G.state,'clear');assert(ms.META.story.morrel);
+ talk(ms,'morrel');assert.equal(ms.G.state,'choice');ms.press('Enter');assert.equal(ms.G.state,'clear');assert(ms.META.story.morrel);
  ms.ward();talk(ms,'morrelTown');assert.equal(ms.HUB.menu,null);talk(ms,'violetRescue');
  ms.G.player.inv=1000;ms.tick(235);for(const b of ms.G.enemies.filter(e=>e.boss))ms.damageEnemy(b,1e6);
  assert(ms.META.story.violet);ms.ward();
  const v=ms.G.map.keepers.find(k=>k.hero==='violet');ms.warp((v.x-8)/16,(v.y-8)/16);ms.tick(1);ms.press('Enter');
- assert.equal(ms.HUB.menu.t.role,'woodsLead');ms.press('Enter');assert(ms.META.story.woodsLead);
- assert(ms.G.map.gates.find(g=>g.to==='woods').open,'Violet must open the western gate immediately');
+ assert.equal(ms.HUB.menu.t.role,'gatewayLead');ms.press('Enter');assert(ms.META.story.gatewayLead);
+ assert(!ms.META.story.woodsLead,'The summoning comes before Violet grants the Woods lead');
  assert.equal(ms.HUB.menu.kind,'hall');ms.press('Enter');assert.equal(ms.G.heroKey,'violet');
+ talk(ms,'grandWizard');ms.warp(148,92);ms.G.player.inv=1000;ms.tick(8102);
+ assert(ms.META.story.gatewayReward);ms.press('Enter');
  assert(ms.spawnPoints().find(p=>p.key==='woodsTrail').open);
  // Follow the on-foot quest route from town, without repeating Kingshill or risking the run.
- ms.ward();
+ ms.ward();talk(ms,'alderTown');assert(ms.META.story.alderGrimoire);ms.press('Escape');
  const west=ms.G.map.gates.find(g=>g.to==='woods');assert(west.open,'Route must persist on the next outing');
  ms.warp(west.tx,west.ty);ms.tick(1);
  assert.match(ms.worldObjective(),/WESTERN GATE/);
@@ -41,8 +48,8 @@ function clearCamp(ms){
  ms.G.player.inv=1000;ms.G.weapons={};ms.G.spawnT=1000;
  ms.toStone();ms.tick(1);assert.equal(ms.G.reg.woods.state,'sleep','Boss must wait for camp');
  ms.G.reg.woods.T=0;ms.tick(1);assert(!ms.G.reg.woods.night);ms.G.reg.woods.T=480;
- clearCamp(ms);ms.render();ms.choose('on');ms.press('ArrowRight');ms.press('Escape');assert.equal(ms.G.state,'choice');assert.equal(ms.G.risk,false);assert(ms.G.map.gates.filter(g=>g.to!=='meadow').every(g=>!g.open),'Camp opened unfinished regions');
- ms.press('Enter');assert(ms.META.camps.lanternrest);assert(!ms.META.regions.woods);
+ clearCamp(ms);ms.render();ms.press('ArrowRight');ms.press('Enter');assert.equal(ms.G.state,'play');assert.equal(ms.G.risk,false);assert(ms.G.map.gates.filter(g=>g.to!=='meadow').every(g=>!g.open),'Camp opened unfinished regions');
+ ms.press('h');ms.press('Enter');ms.G.enemies=[];ms.G.spawnT=1000;ms.tick(181);assert(ms.META.camps.lanternrest);assert(!ms.META.regions.woods);
  ms.ward();ms.start('lanternrest');assert.equal(ms.G.regionKey,'woods');assert.equal(ms.G.map.campState,'restored');
  assert.equal(ms.G.risk,false);ms.G.player.inv=1000;ms.toStone();ms.tick(1);assert.equal(ms.G.reg.woods.state,'awake');
  const locked=await load();locked.start('lanternrest');assert.equal(locked.G.regionKey,'meadow');

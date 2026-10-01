@@ -8,27 +8,29 @@ let G = null;
 function newGame(spawnKey) {
   if(regionClears('woods')>0&&!META.camps.lanternrest){META.camps.lanternrest=1;saveMeta();}
   // Older saves may already have Violet selected, with no NPC duplicate to visit.
-  if(META.hero==='violet'&&heroOpen('violet')&&!META.story.woodsLead){META.story.woodsLead=true;saveMeta();}
+  if(META.hero==='violet'&&heroOpen('violet')&&!META.story.woodsLead&&(META.gatewayLegacy||regionClears('woods'))){META.story.woodsLead=true;saveMeta();}
   const hd = HEROES[META.hero] || HEROES.pip, hk = HEROES[META.hero] ? META.hero : 'pip', rank = masteryRank(hk);
-  const hp = hd.hp + statLv('armor') * 2 + (hk === 'pip' && rank >= 2 ? 2 : 0);
+  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0);
   G = {
     regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, acorns: 0,
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
     reg: {}, cleared: [], risk: false, begun: false, night: false, questT: 0, bossesUp: false,
     choice: null, choiceAt: 0, questShow: 0, objectiveShown: null, nearHome: false, nearGate: null, sealedNear: null,
     ended: false, lost: null, rerolls: rerollLimit(), rerollCapacity: rerollLimit(), res: {}, holyKills: 0, vaultRoll: false,
-    player: { x: 0, y: 0, hp, maxHp: hp, speed: (hd.speed + (hk === 'fern' && rank >= 2 ? 10 : 0)) * (1 + statLv('haste') * 0.05),
+    shrineStats: {},
+    player: { x: 0, y: 0, hp, maxHp: hp, speed: hd.speed + (hk === 'fern' && rank >= 2 ? 10 : 0),
       flip: false, anim: 'idle', at: 0, inv: 0, face: { x: 1, y: 0 },
-      magnet: 30 + hd.magnet + statLv('magnet') * 8, xpMul: 1 + statLv('xp') * 0.07, guard: 0, haste: 0 },
-    mods: { dmg: (1 + statLv('might') * 0.08) * (hk === 'violet' && rank >= 2 ? 1.35 : hd.dmgMul), cd: (1 - statLv('cooldown') * 0.05) * (hd.cd || 1),
-      area: (1 + statLv('area') * 0.07) * (hd.area || 1), amount: statLv('amount') + (hd.amount || 0), kb: hd.kb || 1,
-      luck: statLv('luck') * 0.005, greed: 1 + statLv('greed') * 0.15, revives: statLv('revive'),
+      magnet: 30 + hd.magnet, xpMul: 1, guard: 0, haste: 0 },
+    mods: { dmg: hk === 'violet' && rank >= 2 ? 1.35 : hd.dmgMul, cd: hd.cd || 1,
+      area: hd.area || 1, amount: hd.amount || 0, kb: hd.kb || 1,
+      luck: 0, greed: 1, revives: 0,
       guardCd: hk === 'pip' ? (rank >= 4 ? 14 : 20) : 0, quickstep: hk === 'fern' ? (rank >= 4 ? 4 : 2) : 0, hex: hk === 'violet' ? (rank >= 4 ? 0.18 : 0.10) : 0 },
-    carriedBook: false, pendingLevels: 0, boosts: [], earned: 0, bonus: 0, notes: [],
+    carriedBook: false, pendingLevels: 0, pendingChoices: [], boosts: [], earned: 0, bonus: 0, notes: [],
     enemies: [], projectiles: [], pickups: [], fx: [], texts: [], weapons: {}, passives: {},
     cds: {}, spawnT: 1.5, choices: null, sel: 0, banner: null, shake: 0, orbitA: 0, nextId: 1,
     starPos: null, bookPos: null, freeze: 0, bolts: [],
   };
+  syncShrineStats();
   G.map = buildWorld('meadow'); G.maps={meadow:G.map};
   for (const k of REGION_ORDER) G.reg[k] = { state: 'sleep', T: REGION_DEFS[k].limit, night: false, entered: k==='meadow', enterT: 0, bossesLeft: 0, beacons: 0, clearT: 0 };
   if(['woodsTrail','lanternrest'].includes(G.spawnKey)) {
@@ -42,9 +44,29 @@ function newGame(spawnKey) {
   recomputeRes();
   unlockWaypoint(G.regionKey);
   G.openingThought=!META.journey.owned&&!META.journey.thoughtSeen;
+  G.gatewayThought=G.heroKey==='violet'&&gatewayAvailable()&&!META.story.gatewayLead&&!META.story.gatewayReward;
+}
+// Apply only the change in shrine ranks, retaining hero/mastery and temporary modifiers.
+// Armor keeps its immediate heart grant; re-syncing cannot heal or refill spent revives.
+function syncShrineStats() {
+  const before = G.shrineStats, p = G.player, m = G.mods;
+  for (const [target, field, key, step, multiply] of [
+    [p, 'maxHp', 'armor', 2], [p, 'hp', 'armor', 2],
+    [p, 'speed', 'haste', .05, true], [p, 'magnet', 'magnet', 8], [p, 'xpMul', 'xp', .07],
+    [m, 'dmg', 'might', .08, true], [m, 'cd', 'cooldown', -.05, true],
+    [m, 'area', 'area', .07, true], [m, 'amount', 'amount', 1],
+    [m, 'luck', 'luck', .005], [m, 'greed', 'greed', .15], [m, 'revives', 'revive', 1],
+  ]) {
+    const old = before[key] || 0, now = statLv(key);
+    if (old === now) continue;
+    if (multiply) target[field] *= (1 + now * step) / (1 + old * step);
+    else target[field] += (now - old) * step;
+  }
+  G.shrineStats = {...META.stats};
+  // Growth is queued by beginRun, Arsenal is read by maxWeapons, and rerolls by syncRerolls.
 }
 // where a sortie can start. The Ward is always open; a camp opens the moment it is lit, and stays
-// open even if that run is lost; a waystone opens once its region has been cleared and carried home.
+// open after death too; a waystone opens once its region clear is banked at expedition end.
 function spawnPoints() {
   const M = G ? G.map : null, out = [{ key: 'ward', name: 'THE MAPLE GARDEN', desc: 'Safe ground. Full quest clock.', open: true }];
   out.push({ key: 'camp', name: 'THE FORD CAMP', desc: 'East, by the river. Straight into the field.', open: !!META.camps.ford });
@@ -65,6 +87,7 @@ function spawnPoint(key) {
 function beginRun() {
   if (G.begun) return;
   if(!canAdventure()){banner(journeyReminder(),'#fee761');return;}
+  syncShrineStats();
   G.begun = true;
   const used = [], boost = k => { if ((META.boosts[k] || 0) > 0) { META.boosts[k]--; used.push(k); return true; } return false; };
   const tonic = boost('tonic'), brew = boost('brew'), salve = boost('salve');
@@ -73,7 +96,9 @@ function beginRun() {
   if (tonic) { p.maxHp += 2; p.hp += 2; }
   if (brew) p.xpMul += 0.3;
   if (salve) p.magnet += 50;
-  if (glass) G.reg[G.regionKey].T += 60;
+  // Regional clocks all exist before departure. Extend them once here, never on entry/revisit.
+  // The Covenant Candle uses its own encounter timer and is not a regional quest clock.
+  if (glass) for (const k of REGION_ORDER) G.reg[k].T += 60;
   if (whet) G.weapons[G.hero.weapon] = Math.max(2, G.weapons[G.hero.weapon] || 1);
   if (spare) { const pool = Object.keys(WEAPONS).filter(k => k !== G.hero.weapon && k !== 'star' && k !== 'holy_book' && weaponOpen(k, G.heroKey)); if (pool.length) G.weapons[pick(pool)] = 1; }
   if (charm) G.weapons.star = (G.weapons.star || 0) + 1;
@@ -84,6 +109,7 @@ function beginRun() {
   banner(worldObjective(), '#fee761');
   if (used.length) saveMeta();
   recomputeRes();
+  beginCombatStats();
 }
 const curReg = () => G.reg[G.regionKey];
 const clearedThisRun = k => G.reg[k].state === 'cleared';
@@ -95,8 +121,11 @@ function runStake() {
 }
 // `home` = the hero walked back in through the gate or stepped into a cleared waystone.
 function endRun(home) {
+  if(gatewayActive())stopGatewayRitual(false);
+  endCombatStats(home ? 'home' : G.state === 'over' ? 'death' : 'abandoned');
   if (G.ended) return; G.ended = true;
   if (!G.begun) return;                    // never left the Ward: nothing happened
+  G.outcomeDiscoveries=carriedDiscoveries();
   const before = HERO_ORDER.filter(heroOpen), stake = runStake(), clearedBefore = clearedRegions();
   if(home && G.carriedBook && !META.story.bookRecovered && !META.story.bookHandedIn) {
     META.story.bookRecovered=true;
@@ -107,7 +136,7 @@ function endRun(home) {
   }
   if(home && G.maps.woods?.lodgeState==='rescued' && !META.story.fern) {
     META.story.fern=true;
-    G.notes.push('FERN JOINS THE TOWN SQUARE. THE RANGER JOURNAL IS SAFE.');
+    G.notes.push('RANGER JOURNAL SECURED. FERN JOINS AS YOUR GUIDE.');
   }
   if(home && G.maps.woods?.campState==='restored' && !META.camps.lanternrest) {
     META.camps.lanternrest=1;
@@ -134,11 +163,16 @@ function endRun(home) {
   saveMeta();
 }
 function gameOver() { G.state = 'over'; endRun(false); }
-function goHome() { G.state = 'clear'; G.clearT = 0; G.choice = null; endRun(true); SFX.clear(); }
+function continueExpedition() {
+  G.choice = null; G.choiceAt = 0; G.state = 'play'; touch = null; SFX.select();
+}
+// startRecall and the flight home live in recall.js.
+function goHome() { G.recall = null; HUB.menu = null; G.state = 'clear'; G.clearT = 0; G.choice = null; endRun(true); SFX.clear(); }
 function woodsRouteOpen() { return !!META.story.morrel && heroOpen('violet') && !!META.story.woodsLead; }
 function openStoryRoutes() {
   syncRerolls();
-  for (const g of G.map.gates) if (REGION_DEFS[g.to] && !REGION_DEFS[g.to].future && window.__REGIONS[g.to] && !g.open) openGate(g);
+  if(G.regionKey==='meadow'&&META.story.gatewayPowered&&!G.map.runegate.open)openGate(G.map.runegate);
+  for (const g of G.map.gates) if (REGION_DEFS[g.to] && !REGION_DEFS[g.to].future && window.__REGIONS[g.to] && !g.open && (g.to!=='woods'||META.gatewayLegacy||woodsRouteOpen()||META.waypoints.woods)) openGate(g);
 }
 const REGION_ENTITY_LISTS=['enemies','projectiles','pickups','fx','texts','bolts'];
 function unlockWaypoint(key) {
@@ -157,6 +191,8 @@ function waypointPosition(key) {
   return {x:p.x*TS+8,y:p.y*TS+8};
 }
 function enterRegion(key,arrival) {
+  if(gatewayActive())stopGatewayRitual(false);
+  G.recall = null;
   const old=G.regionKey;
   curReg().leftAt=G.time;
   G.map.entities=Object.fromEntries(REGION_ENTITY_LISTS.map(k=>[k,G[k]]));
@@ -177,6 +213,7 @@ function enterRegion(key,arrival) {
   }
   G.night=r.night;G.questT=r.T;G.bossesUp=r.state!=='sleep';
   banner(REGION_DEFS[key].name,'#83cec5');markSolidDirty();unlockWaypoint(key);
+  combatCheckpoint('region');
 }
 function canFastTravel(key) {
   return !!G && canAdventure() && !G.ended && !G.bossIntro && inWard(G.player.x,G.player.y) && META.waypoints[key]===true && REGION_ORDER.includes(key) && !!window.__REGIONS[key];
@@ -200,4 +237,5 @@ function startRun(spawnKey) { if(!canAdventure() || spawnKey && !spawnPoints().s
 function returnToWard() {
   touch = null; HUB.menu = null; HUB.near = null;
   newGame('ward'); screen = 'run';
+  startRecallLanding();               // a recalled hero drops out of the sky instead of just standing there
 }

@@ -16,12 +16,13 @@ Keep this reward independent of Fern's journal and the archive's trail seals.
 ## Chapter one: The Ranger Journal — BUILT
 
 Restore Lanternrest. Cross its western timber bridge and follow the short northern
-spur to the Old Ranger Lodge. Speak to Fern, defeat the Briar Captain and its four
-companions, then speak to her again to recover the journal. Return to Lanternrest
-and choose home. Fern becomes playable in the town square.
+spur to the Old Ranger Lodge. Examine the Ranger Journal, explicitly accept the lodge
+defense, defeat the Briar Captain and its four companions, then collect the journal.
+Return to Lanternrest and choose home. Fern studies the recovered trails and becomes
+playable as your guide in the town square. No Fern actor or captive appears at the lodge.
 
-The captain is an encounter leader, not a regional boss: this rescue does not clear
-the Woods, open the Lych Gate, or grant guardian mastery. The journal and recruitment
+The captain is an encounter leader, not a regional boss: recovering the journal does not clear
+the Woods, open the Lych Gate, or grant guardian mastery. The journal and its companion unlock
 are carried discoveries. Death before returning home loses them, including on a
 normal expedition without the press-on risk flag. Retry starts the encounter fresh.
 Existing Haunted Hollow clears continue to unlock Fern.
@@ -54,8 +55,13 @@ offline renderer to avoid harsh full-tile boundaries. The map now checks ten nam
 approaches, including the lodge, with every floor tile still connected.
 
 The field atlas names the lodge, displays encounter/recovery guidance, and marks the
-captain during combat. HUD guidance follows the rescue stage. The return screen names
-Fern's unbanked recruitment. Live review includes a Ranger lodge shortcut.
+captain during combat. HUD guidance follows the recovery stage. The return screen names
+the carried Ranger Journal and its Fern unlock. Live review includes a Ranger lodge shortcut.
+
+The September 17 redesign reuses the existing book sheet as a collectible at the lodge;
+it disappears after collection. Internal `rescued` and `story.fern` flags are retained for
+compatibility. Encounter balance and reward lifetime are unchanged. See
+[redesign and interaction evidence](../log/2026-09-17-ranger-journal-interaction.md).
 
 ## Remaining campaign — PLANNED
 

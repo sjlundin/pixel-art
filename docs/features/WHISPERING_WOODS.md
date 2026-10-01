@@ -1,16 +1,18 @@
 # Whispering Woods — playable vertical slice
 
 The first **[Heart of the Woods chapter](HEART_OF_THE_WOODS.md)** is now playable:
-restore Lanternrest, cross the western bridge to the Old Ranger Lodge, help Fern defeat
-the Briar Captain's group, recover her journal and return home to recruit her.
+restore Lanternrest, cross the western bridge to the Old Ranger Lodge, defeat
+the Briar Captain's group, recover the Ranger Journal and return home to unlock Fern as your guide.
 The pack now has 41 sheets; the region checks ten named approaches. The live review
 includes a Ranger lodge shortcut. See the chapter document for save rules and tests.
 
 The western Fallen Oak now leads from the Meadows to an authored **176×100** Woods region.
-Defeat King Shroomp, choose **Press on**, approach the open Fallen Oak and press **Enter**
-(or tap the travel prompt). The run keeps health, weapons, passives, currency, level, rerolls,
-elapsed time and cleared-region rewards. Regional enemies, projectiles and loose pickups are
-discarded at the crossing; the Meadows world object and its objective states remain cached.
+For fresh saves, follow Morrel's Kingshill lead, rescue Violet, meet Alder as Violet, complete
+the Covenant Candle and claim its chest. Walk into the open Fallen Oak to cross automatically;
+**Enter** or the travel prompt also works nearby. Older saves retain their earlier access.
+The run keeps health, weapons, passives, currency, level, rerolls,
+elapsed time and cleared-region rewards. Each region caches its enemies, projectiles, loose pickups,
+encounters and clocks while away, alongside its world object and objective states.
 Uncollected drops do not become banked rewards. Travel does not create a save checkpoint.
 
 The Woods has three beacons, a sealed Root Archive with a three-tile barrier, a free Spore Garden
@@ -19,7 +21,8 @@ Lych Gate. Its quest lasts eight minutes. Briarlings walk, acorns hop, moths fly
 Hollow Oak calls three briarlings every eight seconds. These first encounter values still need
 full player-driven balance testing. The large tree scenery remains separate from the mobile boss.
 
-Clearing the Woods offers the usual bank-or-risk choice. Banking through its cleared waystone
+Clearing the Woods offers **Go Home / Keep Exploring**; continuing adds no all-or-nothing loss mode.
+Banking through its cleared waystone
 credits both region clears and the carried rewards. The Lych Gate names Haunted Hollow but does
 not enter it; that destination and Reedmarsh remain unbuilt. Lanternrest now has a six-briarling
 reclamation quest and a return waystone. Restore it and return safely to unlock it as a starting
