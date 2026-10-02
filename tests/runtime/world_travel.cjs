@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),load=require('../harness.cjs');
   ms.press('m');assert.equal(g.state,'map');assert.equal(ms.worldAtlas.mode,'local','The map opens on the local atlas');
   const t=g.time;ms.tick(100);assert.equal(g.time,t);
   ms.press('r');assert.equal(ms.worldAtlas.mode,'world');ms.press('Escape');
-  ms.press('m');assert.equal(ms.worldAtlas.mode,'world','The map remembers the scale you last looked at');ms.press('r');ms.press('Escape');
+  ms.press('m');assert.equal(ms.worldAtlas.mode,'local','The map always opens local, even after viewing the world');ms.press('Escape');
   const gate=meadow.gates.find(p=>p.to==='woods');assert(gate.open);
   ms.warp(gate.tx+3,gate.ty);g.spawnT=1000;g.player.inv=1000;
   g.acorns=7;g.level=3;g.weapons={slash:2};

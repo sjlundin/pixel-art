@@ -1,5 +1,5 @@
 // Shared world/local atlas state, terrain cache, and input.
-const worldAtlas={mode:'local',selected:'meadow',tab:'waypoints'};   // the scale is kept from run to run; local is where the map opens first
+const worldAtlas={mode:'local',selected:'meadow',tab:'waypoints'};   // opening the map always starts local
 const ATLAS_VIEW={x:16,y:62,w:672,h:414};
 const ATLAS_COL={ink:'#181425',gold:'#fee761',cyan:'#2ce8f5',pale:'#c0cbdc',green:'#63c74d',red:'#e43b44',muted:'#8b9bb4'};
 const atlas={run:null,region:'meadow',map:null,terrain:null,zoom:1,x:0,y:0,labels:true,selected:null,hits:[],buttons:[],views:{},previews:{},selections:{},page:0,drag:null};
@@ -11,7 +11,8 @@ function atlasSession() {
 function openWorldMap(){
   if(!META.journey.owned){banner(journeyReminder(),'#fee761');return;}
   atlasSession();atlasRemember();
-  // A new region snaps both scales to where you stand; otherwise the map opens at the scale and place you last looked at.
+  worldAtlas.mode='local';   // the map always opens on the local atlas (R switches to the world); each scale keeps its own place
+  // A new region snaps both scales to where you stand; otherwise each scale opens where you last looked.
   if(atlas.lastRegion!==G.regionKey){worldAtlas.selected=G.regionKey;atlas.region=G.regionKey;atlas.lastRegion=G.regionKey;}
   atlasRestore();G.state='map';touch=null;
   prepareMapGuide();

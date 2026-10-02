@@ -35,7 +35,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     await page.evaluate(()=>{__MS.warp(88,44);__MS.G.enemies=[];__MS.G.spawnT=1000;});
     await page.keyboard.down('w');await page.waitForFunction(()=>__MS.G.state==='clear');await page.keyboard.up('w');
     await page.waitForFunction(()=>__MS.G.clearT>1);await page.keyboard.press('Enter');
-    await page.keyboard.press('m');await page.keyboard.press('r');   // the map remembers the local atlas from 04; fast travel lives in the world view
+    await page.keyboard.press('m');await page.keyboard.press('r');   // the map always opens local; fast travel lives in the world view
     // Select Woods with the real pointer, then use the visible fast-travel button.
     await page.evaluate(()=>__MS.render());
     await clickButton('Whispering Woods');await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(out,'05-town-fast-travel.png')});
@@ -49,7 +49,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
     assert.equal(await page.evaluate(()=>__MS.G.regionKey),'woods');
     await page.keyboard.press('m');await page.setViewportSize({width:960,height:540});await page.screenshot({path:path.join(out,'06-compact.png')});
     await page.keyboard.press('Escape');
-    await page.evaluate(()=>{__MS.travelGate(__MS.G.map.gates.find(g=>g.to==='meadow'));__MS.warp(88,40);__MS.G.acorns=12;__MS.press('m');__MS.render();});
+    await page.evaluate(()=>{__MS.travelGate(__MS.G.map.gates.find(g=>g.to==='meadow'));__MS.warp(88,40);__MS.G.acorns=12;__MS.press('m');__MS.press('r');__MS.render();});
     const bank=await page.evaluate(()=>__MS.META.acorns);
     await clickButton('Bank & rest');assert.equal(await page.evaluate(()=>__MS.G.state),'clear');
     assert((await page.evaluate(()=>__MS.META.acorns))>=bank+12);
