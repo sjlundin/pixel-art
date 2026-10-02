@@ -137,7 +137,7 @@ npm run build
 npm run test:all
 ```
 
-## Contents (283 sheets in `export/manifest.json`)
+## Contents (297 sheets in `export/manifest.json`)
 
 The original pack, by family (the asset packs above add the farm, garden, Living Landscape, Woods and
 Lumenwild sheets):
@@ -163,6 +163,11 @@ Lumenwild sheets):
   `menhir` 16x32, `tiles_farm` (wheat x2, young crop, ploughed, hedge).
 * **Realm props** (`art/95_realm.lua`): `gate` 16x16 (`closed` bramble with a golden lock, `open` vines drawn to the sides) walls the regions off; `rune_gate` is the same shape in stone with cyan runes and seals each region's vault; `beacon` 16x16 brazier (`unlit`, `lit` 2-frame flame); `ui_stat2` 8x8 shrine glyphs `reroll` and `arsenal`.
 * **FX** hit 16x16x3, poof 16x16x4, levelup 32x32x4, explosion 32x32x4, shadow 16x8.
+* **Sunken Crypt** (`art/99_crypt.lua`): `crypt_tiles` (floor x3, floor_shadow, floor_rune, wall_top, wall_face x2),
+  `crypt_door_h` 32x32 and `crypt_door_v` 16x32 (open/closed/locked), `crypt_torch` (3-frame burn), `crypt_pot`
+  (idle/broken), `crypt_bigchest` 32x32, `crypt_statue` 16x32 (owl warden), `crypt_stairs`, `crypt_entrance` 32x32,
+  `crypt_heart` (Heart Container), `crypt_sigil` (4-frame summoning tell). [Feature note](docs/features/SUNKEN_CRYPT.md).
+* **Long grass** (`art/99_long_grass.lua`): `long_grass` tuft_a/b/c + stubble, the cuttable grass of terrain `'`.
 * **Arcana** (`art/61_arcana_fx.lua`, `82_arcana_ui.lua`, `99_arcana_world.lua`): 18 optional sheets / 62 frames;
   rune seal, frost/ember/leaf bursts, comet, crescent, spell glints; six enchanted props; nine-slice panels,
   loadout slots, six spell icons, dialogue bubbles and markers. Rebuild with `python tools/build_arcana.py`.
