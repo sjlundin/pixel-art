@@ -3,22 +3,22 @@ function buildWorld(key) {
   if (!src) throw new Error('region data missing: ' + key);
   const T = src.terrain, tw = src.w, th = src.h, N = tw * th;
   const get = (x, y) => (x >= 0 && y >= 0 && x < tw && y < th) ? T[y][x] : 'F';
-  const gs = new Uint8Array(N), gf = new Uint16Array(N), solid = new Uint8Array(N), deco = new Int16Array(N).fill(-1);
-  const M = { key, def: REGION_DEFS[key], tw, th, pw: tw * TS, ph: th * TS, gs, gf, solid, deco, get,
+  const gs = new Uint8Array(N), gf = new Uint16Array(N), solid = new Uint8Array(N), deco = new Int16Array(N).fill(-1), grass = new Int8Array(N).fill(-1);
+  const M = { key, def: REGION_DEFS[key], tw, th, pw: tw * TS, ph: th * TS, gs, gf, solid, deco, grass, get,
     props: [], objects: src.objects || {}, keepers: [], beacons: [], gates: [], name: src.name };
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
     const i = y * tw + x, ch = get(x, y);
-    const [s, f] = key==='woods'?woodsGround(ch,get,x,y):groundTile(ch, get, x, y);
+    const [s, f] = key==='woods'?woodsGround(ch,get,x,y):key==='crypt'?cryptGround(ch,get,x,y):groundTile(ch, get, x, y);
     gs[i] = s; gf[i] = f;
     if (SOLID_CH.has(ch)) solid[i] = 1;
-    if (ch === "'") deco[i] = tframe('tiles', 'tallgrass');
+    if (ch === "'") { if (LONG_GRASS_FRAMES()) grass[i] = Math.floor(hash(x, y, 91) * 3); else deco[i] = tframe('tiles', 'tallgrass'); }
   }
   M.landscape = new Map();
   for(const [x,y,s,a] of src.landscape||[]) {
     const i=y*tw+x;
     if(!M.landscape.has(i))M.landscape.set(i,[]);
     M.landscape.get(i).push({s,f:tframe(s,a),alpha:s==='ww_ground'?.35:a.startsWith('grass_meadow_')||s==='life_edges'&&a.startsWith('grass_')?.4:1});
-    deco[i]=-1;
+    deco[i]=-1;grass[i]=-1;
   }
   // props: resolve art, block what should block, and pull the gameplay ones out into their own lists
   const placed=src.props.slice();
@@ -102,6 +102,10 @@ function buildWorld(key) {
     M.keepers.push({x:M.camp.x,y:M.camp.y+TS,at:0,field:true,menu:'errand',role:'lanternrest',who:'LANTERNREST WAYSTONE',title:'A FOOTHOLD IN THE WOODS',line:'Roots smother the old waystone. Clear the briarlings, restore its light, and carry the route home.'});
   }
   if(key==='woods')syncWoodsErrands(M);
+  if(key==='crypt')setupCrypt(M);
+  // the Sunken Crypt's stair, out on the river bank east of Kingshill
+  const crypt=M.objects.crypt;
+  if(crypt&&window.__REGIONS.crypt)M.gates.push({tx:crypt.x,ty:crypt.y,x:crypt.x*TS+8,y:crypt.y*TS+4,to:'crypt',label:'THE SUNKEN CRYPT',open:true,d:{},arrive:{dx:0,dy:30}});
   M.props.sort((a, b) => a.sy - b.sy);
   M.foliage=M.props.filter(p=>['zen_maple','zen_cherry','zen_pine','zen_bamboo','blossom'].includes(p.name));
   // the way out of the ward: the two named gates carry what lies beyond them

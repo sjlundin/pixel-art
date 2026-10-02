@@ -14,13 +14,14 @@ Terrain legend (one char per tile; solidity lives in SOLID):
   w deep water     ~ shallow water    = bridge deck
   X cliff (solid)  R bare rock        M masonry (solid)    h hedge (solid)
   f crop field     F forest floor (solid, canopy above)    s sand
+  D crypt floor    u crypt rune floor B crypt wall (solid)
 Props are anchored by name at a tile: prop(x, y, "oak").
 """
 import json, math, os, sys
 
-SOLID = set('XMhFw#')          # blocks walking
+SOLID = set('XMhFw#B')         # blocks walking
 WATER = set('w~')
-LEGEND = set("G,'opcqSw~=XRMhfFsd#")
+LEGEND = set("G,'opcqSw~=XRMhfFsd#DBu")
 
 # preview colours, roughly what the real tiles will read as at 1:1
 COL = {
@@ -29,7 +30,7 @@ COL = {
     'w': (18, 78, 137), '~': (0, 153, 219), '=': (184, 111, 80),
     'X': (90, 105, 136), 'R': (139, 155, 180), 'M': (192, 203, 220), 'h': (38, 92, 66),
     'f': (254, 231, 97), 'F': (26, 62, 46), 's': (245, 203, 160), 'd': (116, 63, 57),
-    '#': (58, 68, 102),
+    '#': (58, 68, 102), 'D': (90, 105, 136), 'u': (44, 232, 245), 'B': (38, 43, 68),
 }
 PROP_COL = {   # preview dots; the game draws real sprites
     'oak': (38, 92, 66), 'willow': (62, 137, 72), 'blossom': (246, 117, 122), 'pine': (26, 62, 46),

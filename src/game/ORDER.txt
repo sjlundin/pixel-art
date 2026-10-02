@@ -39,6 +39,9 @@ spawning.js
 combat_stats.js
 combat.js
 weapons.js
+roll.js
+cuttables.js
+crypt.js
 update.js
 
 # drawing
@@ -47,6 +50,7 @@ environment.js
 render_props.js
 render_weapons.js
 render_readability.js
+render_crypt.js
 render.js
 hud.js
 ui_outcomes.js

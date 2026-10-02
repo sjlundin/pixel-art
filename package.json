@@ -11,7 +11,7 @@
     "test:browser": "node tests/run.cjs --browser",
     "test:all": "node tests/run.cjs --all",
     "test:tools": "python -m unittest discover -s tests/tooling -p *_test.py && node --test tests/tooling/runner.test.cjs",
-    "regions": "python tools/regions/meadow.py && python tools/regions/woods.py",
+    "regions": "python tools/regions/meadow.py && python tools/regions/woods.py && python tools/regions/crypt.py",
     "serve": "python tools/serve.py 8765"
   },
   "engines": {

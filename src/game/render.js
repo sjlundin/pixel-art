@@ -21,6 +21,7 @@ function render() {
     camy = Math.round(camy + (clamp(b.y - H / 2 + 18, 0, M.ph - H) - camy) * blend);
     if (impact && t < 1.95 && !motionPreference?.matches) camy += Math.round(Math.sin(t * 90) * 3 * (1.95 - t) / .3);
   }
+  if (M.rooms) { const c = cryptCamera(); if (c) { camx = c.x; camy = c.y; } }   // the crypt's camera holds one room
   if (G.shake > 0) { camx += irnd(-2, 2); camy += irnd(-2, 2); }
   aimCamera = { x: camx, y: camy };
   ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, W, H);
@@ -29,6 +30,7 @@ function render() {
   drawEnvironment(camx,camy,false);
   drawGardenWind(camx,camy,false);
   drawGatewayCircle();
+  drawCryptFloor(camx, camy);
   if(G.regionKey==='woods'&&M.errands?.tools.done) {
     for(const [i,a] of ['rope','stone','knife'].entries())sheets.ww_lost_tools.draw(a,0,(153+i)*TS+8,49*TS+8);
   }
@@ -46,10 +48,12 @@ function render() {
   for (const e of G.enemies) { const d = ETYPES[e.type]; if (e.boss) sh.draw('idle', 0, e.x, e.y + 14, { scale: 2 }); else sh.draw('idle', 0, e.x, e.y + (d.fly ? 10 : 7), { alpha: d.fly ? 0.5 : 1 }); list.push({ sy: e.y, e }); }
   // Match the hero's planted feet to base-anchored props and keepers, even for taller hero art.
   if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7, recallShadow()); list.push({ sy: p.y + 8, player: true }); }
+  if (M.rooms) list.push(...cryptSortables());
   for (const pk of G.pickups) list.push({ sy: pk.kind === 'chest' ? pk.y + 6 : pk.y - 1000, pk });
   list.sort((a, b) => a.sy - b.sy);
   for (const it of list) {
-    if (it.prop) drawProp(it.prop);
+    if (it.crypt) drawCryptFurniture(it.crypt);
+    else if (it.prop) drawProp(it.prop);
     else if (it.keeper) {
       const k=it.keeper;
       if(k.role==='morrel') {sheets.farm_supplies.draw('flour_sack',0,k.x-18,k.y+3);sheets.potion.draw('idle',HUB.t*1000,k.x-18,k.y-6);}
@@ -78,6 +82,7 @@ function render() {
       for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) < 0) drawSword(pr);
       const warp = recallWarp();
       if (warp) drawWarpHero(p, warp);
+      else if (shown && (drawItemGetHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2) || drawRollingHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2))) {}
       else if (shown) sheets[G.hero.sheet].draw(p.anim, p.at, p.x, p.y-(sheets[G.hero.sheet].h-16)/2, { flip: p.flip, alpha:p.inv>0&&(G.frame%6)>=3?.55:1 });
       if(gatewayActive())drawCovenantCandle(p.x+11,p.y-8);
       for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) >= 0) drawSword(pr);
@@ -99,6 +104,7 @@ function render() {
     else if (pr.type === 'lightning') s.draw('strike', pr.t * 1000, pr.x, pr.y);
     else s.draw(s.first.name, pr.t * 1000, pr.x, pr.y, { white: pr.type === 'bomb' && pr.life < 0.3 && Math.floor(pr.t * 20) % 2 === 0 });
   }
+  drawBits();
   drawOrbitWeapons('star', G.starPos, 32, 3.2, 'fly');
   drawOrbitWeapons('holy_book', G.bookPos, 54, 2.1, 'idle');
   // a cleared waystone glows: it is the way home
@@ -137,6 +143,7 @@ function render() {
   }
   drawCombatFeedback();
   ctx.restore();
+  if (M.rooms) drawCryptLight(camx, camy);
   if (curReg().night) { ctx.fillStyle = 'rgba(20,16,70,0.42)'; ctx.fillRect(0, 0, W, H); }
   else if (G.begun && curReg().state !== 'cleared' && curReg().T < 60) { ctx.fillStyle = `rgba(60,20,80,${(60 - curReg().T) / 60 * 0.3})`; ctx.fillRect(0, 0, W, H); }
   ctx.save();ctx.translate(-camx,-camy);drawThreatWarnings();drawPlayerLocator();ctx.restore();
@@ -158,6 +165,7 @@ function render() {
   else if (G.state === 'performance') renderPerformance();
   else if (G.state === 'over') drawOver();
   else if (G.state === 'clear') drawClear();
+  else if (G.state === 'itemget') drawItemGet();
   if(G.openingThought&&G.state==='play')drawOpeningThought();
   if(G.waypointTutorial&&G.state==='play'){
     dim(.8);drawPanel(32,56,416,164,true);

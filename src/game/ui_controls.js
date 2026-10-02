@@ -6,7 +6,7 @@ function fieldControls() {
     // A single local cue and a generous 24px target share the same camera transform.
     list.push({bubble:true,marker:keeperQuestMarker(k),x:Math.round(k.x-aimCamera.x)-12,
       y:Math.round(k.y-aimCamera.y-(k.npc?Math.max(24,sheets[k.npc].h+4):28))-12,w:24,h:24,key:'e'});
-  }else if(G.nearHome||G.nearGate)list.push({label:G.nearHome?'Home [E]':'Trail [E]',x:182,y:242,w:116,h:24,key:'e'});
+  }else if(G.nearHome||G.nearGate)list.push({label:G.nearHome?'Home [E]':REGION_DEFS[G.nearGate.to]?.interior?'Enter [E]':G.map.rooms?'Stair [E]':'Trail [E]',x:182,y:242,w:116,h:24,key:'e'});
   return list;
 }
 function minimapRect(){return {x:5,y:31,w:Math.round(G.map.tw/3)+2,h:Math.round(G.map.th/3)+2};}
@@ -86,9 +86,9 @@ function renderPause(){
   uiText(G.focusPaused?'Focus lost. Resume when ready.':'Combat and clocks paused.',56,82,MENU_INK.muted,14);
   if(page==='controls'){
     pauseButton(actions[0],0,724,70,180,34);
-    const bindings=[['WASD / Arrow keys','Move'],['E / Enter / Space','Talk or interact'],['M / Tab','Map'],['J','Quest journal'],['C','Codex (once unlocked)'],['H','Recall home'],['Esc / P','Pause or resume'],['V','Toggle sword aim'],['?','Pressure and clocks'],['F','Fullscreen'],['K','Performance']];
-    bindings.forEach(([key,label],i)=>{uiText(key,56,124+i*26,MENU_INK.gold,14);uiText(label,420,124+i*26,MENU_INK.body,14);});
-    uiParagraph('Attacks fire automatically. Manual sword aim follows the mouse. On touch screens, drag to move and tap buttons to interact.',56,426,848,MENU_INK.body,14,22);
+    const bindings=[['WASD / Arrow keys','Move'],['Shift / Space','Roll (double-tap on touch)'],['E / Enter / Space','Talk or interact'],['M / Tab','Map'],['J','Quest journal'],['C','Codex (once unlocked)'],['H','Recall home'],['Esc / P','Pause or resume'],['V','Toggle sword aim'],['?','Pressure and clocks'],['F','Fullscreen'],['K','Performance']];
+    bindings.forEach(([key,label],i)=>{uiText(key,56,124+i*24,MENU_INK.gold,14);uiText(label,420,124+i*24,MENU_INK.body,14);});
+    uiParagraph('Attacks fire automatically. Manual sword aim follows the mouse. Space talks when someone is near, otherwise it rolls. On touch screens, drag to move and tap buttons to interact.',56,426,848,MENU_INK.body,14,22);
   }else{
     actions.forEach((action,i)=>pauseButton(action,i,i===8?568:56+(i%2)*436,i===8?360:118+Math.floor(i/2)*62,i===8?336:412,i===8?34:48));
     if(page==='settings'){

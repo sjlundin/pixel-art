@@ -105,12 +105,16 @@ by name).
 | `combat.js` | banners, fx and floating text, `damageEnemy`/`interruptEnemy`/`killEnemy`, drops, `nearestEnemies` |
 | `combat_stats.js` | observational expedition/region damage and utility totals, explicit effect ownership helpers, build checkpoints, session-only last result and detached debug snapshots; see `docs/features/COMBAT_PERFORMANCE.md` |
 | `weapons.js` | `shoot`, the Star Sword (aim, swing, swept hits), orbiters, `updateWeapons` (firing), `updateProjectiles` (motion and hit rules), `explode`, `hurtPlayer` |
+| `roll.js` | the Pegasus roll: `tryRoll`, `updateRoll` (tumble, wall bonk), `rollDodges` (invulnerable opening, asked by `hurtPlayer`), its drawing |
+| `cuttables.js` | long grass and soft plants cut by blade and roll (`cutAt`, `cutIndex`, `CUT_PROPS`), their drops, the shared `G.bits` debris |
+| `crypt.js` | the Sunken Crypt's rules: rooms and the room camera slide, shutters, trials and sigils, keys and locks, pots, chests, the Warden's Heart Container, the item-get state |
 | `update.js` | `moveDir`/`botDir` (debug autopilot), `update(dt)` (the simulation step), `bossBrain`, `gainXp` |
 | `render_map.js` | `drawMap` (visible terrain), prop shadows |
 | `environment.js` | ambient life: animals, koi, butterflies, ripples, spores; pause and reduced-motion aware |
 | `render_props.js` | `drawProp` (y-sorted props, keepers, labels), `drawServiceLabel` |
 | `render_weapons.js` | sword, trails, accents and orbiter drawing |
 | `render_readability.js` | spatial damage samples, preserved threat paths and player locator; presentation only |
+| `render_crypt.js` | crypt ground autotiling (`cryptGround`), wall edges, doors, ritual circles, furniture, banded torchlight, crypt HUD and corner map, the item-get pose and panel |
 | `render.js` | `render()`: camera, layers, entities, overlays |
 | `hud.js` | HUD, icons and wrappers for level-up and expedition outcome screens |
 | `ui_outcomes.js` | presentation-only carried-discovery snapshot, completion/death/home panels; separates banked progress, carry-home discoveries and temporary power |

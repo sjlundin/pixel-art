@@ -20,6 +20,9 @@ const REGION_DEFS = {
     pool:m=>m<1?['ww_briarling','ww_acorn_hopper']:m<3?['ww_briarling','ww_acorn_hopper','ww_lantern_moth']:['ww_briarling','ww_acorn_hopper','ww_lantern_moth','beetle'] },
   hollow:{name:'HAUNTED HOLLOW',tier:3,future:true,hint:'THE MAUSOLEUM LIES BEYOND THE LYCH GATE'},
   marsh: { name: 'REEDMARSH', tier: 2, future: true, hint: 'THE MARSH HAG SINGS AT THE SUNKEN CHAPEL' },
+  // An interior, entered by its stair in Willow Meadows: no clock, no roaming spawns, no waypoint (crypt.js).
+  crypt: { name: 'THE SUNKEN CRYPT', quest: 'Take the big key to the Warden', tier: 2, hpMul: 1.5, interior: true,
+    limit: 9999, bonus: [0, 0], bosses: [], pool: () => [] },
 };
 const REGION_ORDER = ['meadow','woods'];
 

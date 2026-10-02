@@ -34,16 +34,20 @@ function drawHud() {
   const cleared = R.state === 'cleared';
   const qc = !G.begun ? '#8b9bb4' : cleared ? '#63c74d' : R.night ? '#b55088' : R.T < 60 ? '#e43b44' : '#fee761';
   const pressure=pressureSnapshot();
+  if(M.rooms)drawCryptHud();
+  else {
   text(pressure.clock,W/2,2,qc,6,'center');
   text(gatewayActive()?'FILL THE RING':!G.begun ? '--:--' : cleared ? 'DAWN' : R.night ? 'NIGHT' : fmtTime(R.T),W/2,12,qc,gatewayActive()?7:10,'center');
-  if(!gatewayActive())text(G.begun?'PRESSURE '+fmtTime(G.time)+(pressure.extraDamage?' +HIT':''):'SAFE IN TOWN',W/2,25,'#c0cbdc',6,'center');
+  }
+  if(!gatewayActive()&&!M.rooms)text(G.begun?'PRESSURE '+fmtTime(G.time)+(pressure.extraDamage?' +HIT':''):'SAFE IN TOWN',W/2,25,'#c0cbdc',6,'center');
   if (G.risk && (G.frame / 20 | 0) % 2 === 0) text('ALL AT STAKE', W / 2 + 40, 10, '#e43b44', 6);
   sheets.ui_icons.draw('skull', 0, W - 60, 12); text(String(G.kills), W - 52, 8, '#ffffff');
   // the bank is always the number you own; what this run has picked up rides underneath until the expedition ends (active runs cannot resume after reload)
   sheets.acorn.draw('idle', G.time * 1000, W - 60, 24); text(String(META.acorns), W - 52, 20, '#b86f50');
   if (G.acorns > 0) text('+' + G.acorns, W - 52, 32, '#fee761', 6);
   // the corner map: the region at one pixel per tile, with where you are and what matters
-  if(META.journey.owned){
+  if(M.rooms)drawCryptMini();
+  else if(META.journey.owned){
   const mw = Math.round(M.tw / 3), mh = Math.round(M.th / 3), gx = 6, gy = 32;
   ctx.fillStyle = 'rgba(24,20,37,0.65)'; ctx.fillRect(gx - 1, gy - 1, mw + 2, mh + 2);
   ctx.drawImage(M.mini, 0, 0, M.tw, M.th, gx, gy, mw, mh);
@@ -95,7 +99,7 @@ function drawHud() {
   else if (G.nearHome) { prompt = 'ENTER: STEP INTO THE WAYSTONE AND GO HOME'; pc = (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff'; }
   else if (G.nearGate) {
     const g = G.nearGate, r = REGION_DEFS[g.to];
-    prompt = g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND`;
+    prompt = g.open && r?.interior ? `DESCEND INTO ${r.name}` : g.open && G.map.rooms ? 'CLIMB THE STAIR BACK TO THE MEADOW' : g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND`;
     pc = '#8b9bb4';
     if (r && r.future) text('(NOT BUILT YET: ' + r.hint + ')', W / 2, H - 40, '#5a6988', 5, 'center');
   }

@@ -77,7 +77,8 @@ function killEnemy(e) {
     const R = G.reg[e.region]; R.bossesLeft--; G.shake = 0.5; addFx('explosion', 'boom', e.x, e.y);
     for (let i = 0; i < 6; i++) dropGem(e.x + rnd(-14, 14), e.y + rnd(-10, 10), 'gem_red', 10);
     for (let i = 0; i < 8; i++) G.pickups.push({ kind: 'acorn', x: e.x + rnd(-20, 20), y: e.y + rnd(-14, 14), t: 0 });
-    if (R.bossesLeft <= 0) {   // region cleared: dawn breaks there, and the way home opens in a moment
+    if (e.region === 'crypt') cryptBossFell(e);
+    else if (R.bossesLeft <= 0) {   // region cleared: dawn breaks there, and the way home opens in a moment
       R.state = 'cleared'; R.night = false; R.clearT = G.time; if (!G.cleared.includes(e.region)) G.cleared.push(e.region);
       if(e.region==='meadow'&&META.story.rescue&&!META.story.violet){META.story.violet=true;saveMeta();G.notes.push('VIOLET IS SAFE! MEET HER IN THE TOWN SQUARE.');}
       banner(G.risk ? 'QUEST COMPLETE! DAWN BREAKS.' : 'QUEST COMPLETE!', '#fee761'); G.choiceAt = G.time + 2.2;

@@ -39,6 +39,7 @@ const PROPS = {
   duck: { s: 'chicken', a: 'idle', anchor: 'tile', shadow: 0.6 },
   board: { s: 'tiles_village', a: 'notice_board', anchor: 'tile', shadow: 1, menu: 'bestiary', who: 'NOTICE BOARD', title: 'BESTIARY', line: 'Every beast the realm has met is pinned here. Hit them with everything you have and learn what they fear.' },
   waystone: { s: 'mw_elder_waystone', a: 'glow', anchor: 'base', shadow: 1.2 },
+  crypt_entrance: { s: 'crypt_entrance', a: 'idle', anchor: 'base', shadow: 0 },
   beacon: { s: 'beacon', a: 'unlit', anchor: 'base', scale: 2, shadow: 1.6 },
   campfire: { s: 'beacon', a: 'lit', anchor: 'tile', shadow: 1.2 },
   vault: { s: 'chest', a: 'closed', anchor: 'tile', shadow: 1.2 },

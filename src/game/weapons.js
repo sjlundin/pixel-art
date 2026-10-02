@@ -218,7 +218,7 @@ function explode(x, y, dmg, r, quiet, elem = 'fire', cluster = 0, source = null)
 }
 function hurtPlayer(dmg, fromX, fromY) {
   if (G.bossIntro) return;
-  const p = G.player; if (p.inv > 0) return;
+  const p = G.player; if (p.inv > 0 || rollDodges()) return;
   if (G.mods.guardCd && p.guard <= 0) { recordCombatUtility(combatSource('hero:' + G.heroKey), 'guards'); p.guard = G.mods.guardCd; p.inv = 0.6; addText('GUARD!', p.x, p.y - 16, '#2ce8f5'); addFx('levelup', 'burst', p.x, p.y, { follow: true }); SFX.guard(); return; }
   p.hp -= dmg; p.inv = 0.8; p.anim = 'hurt'; p.at = 0; G.shake = 0.2; SFX.hurt();
   hurtGatewayCandle();

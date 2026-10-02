@@ -1,6 +1,6 @@
 // ------------------------------------------------------------ input
 const keys = {};
-let touch = null;
+let touch = null, lastTap = 0;
 let manualSwordAim = false, aimPointer = null, aimCamera = { x: 0, y: 0 };
 manualSwordAim = store.get('meadow-manual-sword-aim') === 'true';
 function toggleSwordAim() {
@@ -51,6 +51,7 @@ canvas.addEventListener('pointerdown', e => {
   if (G.state === 'play') { const key=fieldControlAt(p); if(key){onPress(key);return;} }
   if (G.state !== 'play') { onPress('Enter'); return; }
   readAimPointer(e);
+  if (e.pointerType === 'touch') { const now = performance.now(); if (now - lastTap < 260 && tryRoll()) { lastTap = 0; } else lastTap = now; }
   if (manualSwordAim && e.pointerType !== 'touch') return;
   touch = { ox: p.x, oy: p.y, x: p.x, y: p.y, id: e.pointerId, t: 0 }; canvas.setPointerCapture(e.pointerId);
 });
@@ -82,6 +83,7 @@ function routePress(k) {
   if (screen === 'files') { filesPress(k); return; }
   if (HUB.menu) { hubPress(k); return; }
   if (G.state === 'recall') return;                    // nothing interrupts the flight home
+  if (G.state === 'itemget') { if (['Enter', ' ', 'e', 'E', 'Escape'].includes(k)) closeItemGet(); return; }
   if (G.state === 'recallAsk') { recallAskPress(k); return; }
   if (G.state === 'performance') { performancePress(k); return; }
   if (k.toLowerCase() === 'k') { openPerformance(); return; }
@@ -118,6 +120,7 @@ function routePress(k) {
     if (G.nearHome) { openChoice(true); return; }
     if (G.nearGate && travelGate(G.nearGate)) return;
   }
+  if ((k === 'Shift' || k === ' ') && G.state === 'play') { tryRoll(); return; }
   if (lk === 'p' || k === 'Escape') { if (G.state === 'play') { G.state = 'pause';pausePage(); } else if (G.state === 'pause' || G.state === 'map') G.state = 'play'; }
   else if ((G.state === 'pause' || G.state === 'map') && (k === 'Enter' || k === ' ')) G.state = 'play';
   else if (G.state === 'pause' && lk === 'q') startRecall();

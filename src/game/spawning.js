@@ -137,6 +137,7 @@ function wakeBosses(enraged) {
 }
 function updateSpawns(dt) {
   if(gatewayActive()){updateGatewayRitual(dt);return;}
+  if(G.map.rooms){updateCrypt(dt);return;}
   const m = (G.time-curReg().enterT) / 60, S = REGION_DEFS[G.regionKey], R = curReg(), M = G.map, p = G.player;
   if (!G.begun) return;
   G.spawnT -= dt;

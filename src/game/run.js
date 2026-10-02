@@ -10,7 +10,7 @@ function newGame(spawnKey) {
   // Older saves may already have Violet selected, with no NPC duplicate to visit.
   if(META.hero==='violet'&&heroOpen('violet')&&!META.story.woodsLead&&(META.gatewayLegacy||regionClears('woods'))){META.story.woodsLead=true;saveMeta();}
   const hd = HEROES[META.hero] || HEROES.pip, hk = HEROES[META.hero] ? META.hero : 'pip', rank = masteryRank(hk);
-  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0);
+  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0) + (META.story.cryptHeart ? 2 : 0);   // the crypt's Heart Container
   G = {
     regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, acorns: 0,
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
@@ -33,6 +33,7 @@ function newGame(spawnKey) {
   syncShrineStats();
   G.map = buildWorld('meadow'); G.maps={meadow:G.map};
   for (const k of REGION_ORDER) G.reg[k] = { state: 'sleep', T: REGION_DEFS[k].limit, night: false, entered: k==='meadow', enterT: 0, bossesLeft: 0, beacons: 0, clearT: 0 };
+  G.reg.crypt = { state: 'sleep', T: REGION_DEFS.crypt.limit, night: false, entered: false, enterT: 0, bossesLeft: 0, beacons: 0, clearT: 0 };
   if(['woodsTrail','lanternrest'].includes(G.spawnKey)) {
     G.regionKey='woods';G.map=G.maps.woods=buildWorld('woods');G.reg.woods.entered=true;
   }
@@ -204,7 +205,7 @@ function enterRegion(key,arrival) {
   const pos=arrival?arrival(G.map,old):waypointPosition(key);
   G.player.x=pos.x;G.player.y=pos.y;G.player.inv=Math.max(G.player.inv,2);
   G.starPos=G.bookPos=null;G.nearGate=null;G.nearHome=false;G.questShow=6;HUB.near=null;HUB.menu=null;
-  G.gateCooldown=1;G.state='play';touch=null;
+  G.gateCooldown=1;G.state='play';touch=null;G.player.roll=G.player.bonk=null;G.bits=[];
   const r=curReg();
   if(!r.entered){r.entered=true;r.enterT=G.time;}
   else if(r.leftAt!=null){
@@ -212,6 +213,7 @@ function enterRegion(key,arrival) {
     if(G.choiceAt)G.choiceAt+=away;
   }
   G.night=r.night;G.questT=r.T;G.bossesUp=r.state!=='sleep';
+  G.roomShift=null;if(key==='crypt')enterCrypt();
   banner(REGION_DEFS[key].name,'#83cec5');markSolidDirty();unlockWaypoint(key);
   combatCheckpoint('region');
 }
@@ -228,7 +230,7 @@ function travelGate(g){
   const def=REGION_DEFS[g.to];if(!def||def.future||!window.__REGIONS[g.to])return false;
   enterRegion(g.to,(M,from)=>{
     const back=M.gates.find(q=>q.to===from);
-    return back?{x:back.x+(back.tx<M.tw/2?40:-40),y:back.y}:waypointPosition(g.to);
+    return back?(back.arrive?{x:back.x+back.arrive.dx,y:back.y+back.arrive.dy}:{x:back.x+(back.tx<M.tw/2?40:-40),y:back.y}):waypointPosition(g.to);
   });return true;
 }
 function openChoice(atStone) { G.state = 'choice'; G.choice = { sel: 0, atStone: !!atStone }; SFX.select(); }

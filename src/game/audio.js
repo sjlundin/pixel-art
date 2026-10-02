@@ -25,5 +25,16 @@ const SFX = {
   warp: () => { [330, 494, 659, 988].forEach((f, i) => setTimeout(() => beep(f, 0.3, 'triangle', 0.05, 900), i * 130)); },
   land: () => { beep(140, 0.22, 'triangle', 0.07, -70); setTimeout(() => beep(880, 0.1, 'square', 0.035, 300), 60); },
   freeze: () => beep(1800, 0.3, 'triangle', 0.05, -1200),
+  roll: () => { beep(300, 0.08, 'triangle', 0.05, 260); setTimeout(() => beep(420, 0.06, 'triangle', 0.03, 200), 70); },
+  bonk: () => { beep(150, 0.12, 'square', 0.07, -60); setTimeout(() => beep(1200, 0.05, 'square', 0.03), 40); },
+  cut: () => beep(1900 + Math.random() * 500, 0.04, 'sawtooth', 0.018, -1200),
+  slam: () => { beep(90, 0.3, 'sawtooth', 0.09, -40); setTimeout(() => beep(70, 0.25, 'square', 0.06, -30), 120); },
+  solved: () => { [392, 523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.11, 'triangle', 0.05), i * 75)); },
+  locked: () => beep(196, 0.12, 'square', 0.05, -40),
+  unlock: () => { beep(660, 0.06, 'square', 0.05); setTimeout(() => beep(990, 0.12, 'square', 0.05), 70); },
+  chest: () => beep(330, 0.25, 'triangle', 0.06, 330),
+  key: () => { [988, 1318, 1760].forEach((f, i) => setTimeout(() => beep(f, 0.08, 'square', 0.04), i * 60)); },
+  shatter: () => { beep(1500, 0.06, 'sawtooth', 0.03, -900); setTimeout(() => beep(900, 0.05, 'square', 0.02, -500), 40); },
+  fanfare: () => { [[392, 0], [523, 140], [659, 280], [784, 420], [1046, 640]].forEach(([f, t], i) => setTimeout(() => beep(f, i === 4 ? 0.7 : 0.16, 'square', 0.05), t)); setTimeout(() => beep(523, 0.7, 'triangle', 0.05), 640); },
 };
 

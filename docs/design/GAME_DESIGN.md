@@ -30,6 +30,15 @@ still follow the expedition rules. Lanternrest and lodge retries retain acceptan
 and offer a retry action at the encounter instead of a new quest offer.
 See [QUEST_JOURNAL.md](../features/QUEST_JOURNAL.md).
 
+## The Zelda layer: roll, long grass, the Sunken Crypt [BUILT 2026-10-01, not yet playtested]
+
+**Roll** (Shift; Space when nothing is in reach; double tap on touch): a short tumble with an invulnerable
+opening and a wall bonk, shared by every hero. **Long grass** fields in Willow Meadows and soft plants
+are cut by the blade and the roll, with small drops; this expedition only. **The Sunken Crypt**, a stair
+east of Kingshill: five one-screen rooms with a locked camera, shutter trials (survive the summoning,
+finish the rest), a small key, a big chest's big key and the Bone Knight as its Warden, whose Heart
+Container is unlocked permanently. Not a region clear. See [SUNKEN_CRYPT.md](../features/SUNKEN_CRYPT.md).
+
 ## 1. The loop  (BUILT)
 
 **2026-09-15 expedition update:** Boss, camp and Morrel rescue completion offer Go Home or Keep Exploring. Continuing preserves the build and expedition without activating the old all-or-nothing risk mode. Walking into town ends and banks the expedition. H during play, pause or map browsing asks Recall home?; answering yes flies the hero out of the field at once and nothing interrupts it. Q on pause also recalls home. Returning resets the temporary build on entering town. Existing discovery banking and death rules still apply. See [Expedition return](../features/EXPEDITION_RETURN.md).

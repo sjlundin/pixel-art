@@ -77,7 +77,7 @@ function atlasEntriesFor(M,tab,details=false) {
 function atlasEntries() {
   if(worldAtlas.mode==='local')return atlasEntriesFor(atlasMap(),worldAtlas.tab,atlas.details);
   if(worldAtlas.tab==='quests')return REGION_DEFS[worldAtlas.selected]?.future||!META.waypoints[worldAtlas.selected]?[]:atlasEntriesFor(atlasMap(),'quests');
-  return Object.entries(REGION_DEFS).map(([region,def])=>({
+  return Object.entries(REGION_DEFS).filter(([,def])=>!def.interior).map(([region,def])=>({
     id:region,region,label:atlasTitle(def.name),disabled:def.future||!META.waypoints[region],
     detail:def.future?'This trail is not open yet.':META.waypoints[region]?'Waypoint discovered.':'Visit this region on foot to discover its waypoint.',
     color:META.waypoints[region]?ATLAS_COL.cyan:ATLAS_COL.muted,

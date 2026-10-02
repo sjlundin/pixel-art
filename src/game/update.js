@@ -37,11 +37,13 @@ function update(dt) {
   HUB.t += dt;
   if (G.state === 'clear') { G.clearT += dt; return; }
   if (G.state === 'recall') { updateRecallFlight(dt); return; }
+  if (G.state === 'itemget') { G.itemGet.t += dt; return; }
   if (G.state !== 'play') return;
   if (G.landing) { updateRecallLanding(dt); return; }   // the drop into town runs before any first-run prompt
   if (G.waypointTutorial || G.openingThought) return;
   if(G.gatewayThought){G.gatewayThought=false;openKeeper({hero:'violet',menu:'errand',role:'gatewayLead',who:'VIOLET',npc:HEROES.violet.sheet,title:'A FLAME BEFORE THE WOODS'});return;}
   if (G.bossIntro) { updateBossIntro(dt); return; }
+  if (updateCryptShift(dt)) return;   // the camera sliding between crypt rooms holds the world still
   updateEnvironment(dt);
   const p = G.player, M = G.map, wasInWard = inWard(G.player.x,G.player.y);
   { const R = curReg(); G.night = R.night; G.questT = R.T; G.bossesUp = R.state !== 'sleep'; }
@@ -64,7 +66,8 @@ function update(dt) {
   const { mx: mx0, my: my0 } = moveDir(); let mx = mx0, my = my0;
   let ml = Math.hypot(mx, my);
   if (ml > 1) { mx /= ml; my /= ml; ml = 1; }
-  if (ml > 0.01) {
+  if (updateRoll(dt)) { /* the tumble (roll.js) moved the hero this frame */ }
+  else if (ml > 0.01) {
     const sp = p.speed * (p.haste > 0 ? 1.45 : 1), nx = p.x + mx * sp * dt, ny = p.y + my * sp * dt;
     const blocked=(x,y)=>{
       if(inWard(p.x,p.y)&&!inWard(x,y)&&!canAdventure()){
@@ -97,6 +100,7 @@ function update(dt) {
   advanceCombatStats(dt);
   if (!inWard(p.x, p.y) || G.enemies.length) updateWeapons(dt);
   updateProjectiles(dt);
+  updateCuttables(dt);
   if (G.state !== 'play') return;
   // enemies
   const grid = new Map();
@@ -160,6 +164,7 @@ function update(dt) {
       else if (e.detour > 0 && !solidAt(e.x + dx / dd * 10, e.y + dy / dd * 10 + 3)) e.detour = 0;
     }
     e.x = clamp(e.x, 20, M.pw - 20); e.y = clamp(e.y, 20, M.ph - 20);
+    if (M.rooms) cryptConfine(e);
     e.kx *= Math.pow(0.02, dt); e.ky *= Math.pow(0.02, dt);
     e.flip = vx < -1 ? true : vx > 1 ? false : e.flip;
     if (dd < e.r + 5) hurtPlayer(e.dmg, e.x, e.y);
@@ -190,6 +195,7 @@ function update(dt) {
       else if (pk.kind === 'magnet') { for (const o of G.pickups) if (o.kind.startsWith('gem')) o.pull = true; addText('MAGNET!', p.x, p.y - 14, '#2ce8f5'); }
       else if (pk.kind === 'clock') { G.freeze = 4; addText('FREEZE!', p.x, p.y - 14, '#2ce8f5'); SFX.freeze(); }
       else if (pk.kind === 'bomb_crate') { explode(p.x, p.y, Math.max(10, Math.round(30 * G.mods.dmg)), 70, false, 'fire', 0, combatSource('pickup:bomb_crate')); addText('KABOOM!', p.x, p.y - 14, '#f77622'); }
+      else if (pk.kind === 'key' || pk.kind === 'crypt_heart') cryptPickup(pk);
       else if (pk.kind === 'chest') { addText('TREASURE!', p.x, p.y - 14, '#fee761'); G.acorns += 3; openChest(false); addFx('levelup', 'burst', pk.x, pk.y); }
     }
   }

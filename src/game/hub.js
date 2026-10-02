@@ -33,6 +33,7 @@ function meadowBossReady() { return !!META.story.morrel && ((!!META.story.bossLe
 function hallHeroes(m) { return m.t.hero ? [m.t.hero] : [...HERO_ORDER,null]; }
 function farmBeaconLit() { return !!G.maps.meadow?.beacons.find(b=>b.tx===43&&b.ty===60)?.lit; }
 function worldObjective() {
+  if(G.map?.rooms)return cryptObjective();
   if(G.regionKey==='meadow'&&META.story.gatewayReward&&!META.story.alderGrimoire)return 'MEET ALDER EAST OF THE TOWN FOUNTAIN - A GRIMOIRE GIFT - M: MAP';
   if(G.regionKey==='meadow'&&gatewayAvailable()&&!META.story.gatewayReward)return gatewayActive()?'KEEP THE COVENANT CANDLE ALIVE - STAY INSIDE THE RUNES':META.story.gatewayPowered?'GATEWAY KINDLED - OPEN THE CHEST BEHIND THE ARCH':META.story.gatewayLead?'VIOLET: MEET ALDER AT THE SOUTHEAST GATEWAY - M: MAP':'TALK TO VIOLET - A FLAME BEFORE THE WOODS';
   if(!canAdventure())return META.journey.owned?'TALK TO TAM BESIDE THE SOUTH GATE':'FETCH YOUR MAP FROM TAM BY THE SOUTH GATE';

@@ -225,7 +225,7 @@ PROPS = {
     'fountain': ('mw_court_fountain', 'idle', 'base'), 'statue': ('tiles_village', 'dummy', 'tile'),
     'barrel': ('tiles_village', 'barrel', 'tile'), 'crate': ('tiles_village', 'crate', 'tile'),
     'board': ('tiles_village', 'notice_board', 'tile'), 'duck': ('chicken', 'idle', 'tile'),
-    'waystone': ('mw_elder_waystone', 'glow', 'base'), 'beacon': ('beacon', 'unlit', 'base'),
+    'waystone': ('mw_elder_waystone', 'glow', 'base'), 'crypt_entrance': ('crypt_entrance', 'idle', 'base'), 'beacon': ('beacon', 'unlit', 'base'),
     'campfire': ('beacon', 'lit', 'tile'), 'vault': ('chest', 'closed', 'tile'),
     'runegate': ('mw_vault_arch', 'closed', 'base'), 'chest': ('chest', 'closed', 'tile'),
     'gate': ('mw_trail_gate', 'closed', 'base'),
@@ -286,8 +286,8 @@ def render(key, crop=None, scale=1, layers_dir=None):
             t = woods_ground(get(x,y),get,x,y) if key=='woods' else ground(get(x, y), get, x, y)
             if t:
                 im.alpha_composite(t, ((x - x0) * 16, (y - y0) * 16))
-            if get(x, y) == "'":
-                d = frame('tiles', 'tallgrass')
+            if get(x, y) == "'":   # the game's long grass (cuttables.js), the old tuft if that sheet is not built
+                d = frame('long_grass', ('tuft_a', 'tuft_b', 'tuft_c')[int(hsh(x, y, 91) * 3)]) if os.path.exists(os.path.join(ROOT, 'export', 'long_grass.png')) else frame('tiles', 'tallgrass')
                 if d: im.alpha_composite(d, ((x - x0) * 16, (y - y0) * 16))
     for x,y,s,a in reg.get('landscape',[]):
         if x0<=x<x0+cw and y0<=y<y0+chh:

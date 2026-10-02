@@ -38,6 +38,7 @@ if (DBG) window.__MS = {
   reset: () => { store.del(fileKey(FILE || lastFile() || 1)); location.reload(); },
   title: () => toTitle(), files: () => { openFiles(); dbgRender(); }, useFile, deleteFile, fileSummary, fileUsed, get file() { return FILE; }, FILES,
   ENEMY_DROP_BANDS, enemyDropKind,
+  ROLL, tryRoll, rollReady, cutAt, cutIndex, CRYPT, cryptRoomAt, cryptCamera, solveTrial, smashPot, closeItemGet, killEnemy, atlasEntries,
   spawnSpot, relocate, compAt, clearWalk, offScreen, spawnEnemy, spawnBoss, damageEnemy, hurtPlayer, markSolidDirty,
   choose: c => { if (G && G.state === 'choice' && c === 'home') goHome(); },
   warp: (x, y) => { G.player.x = x * TS + 8; G.player.y = y * TS + 8; if (!G.begun && !inWard(G.player.x, G.player.y)) beginRun(); },

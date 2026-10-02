@@ -90,6 +90,11 @@ Four more rules learned building it, each one from a render that looked wrong:
   top, the cliff looks like a floor.
 * **Every natural prop needs a shadow.** Without one, trees and stones float.
 
+**Interiors.** A dungeon is a region too (`tools/regions/crypt.py`), registered as `interior` in
+`REGION_DEFS`: its rooms are one screen each (30x17 tiles) on a grid, the camera holds one room at a time, and
+walls are `B` with a two-tile top wall so its face shows. It is entered by a stair placed in its host region's
+script (the Sunken Crypt's is in Willow Meadows, section 12). See `docs/features/SUNKEN_CRYPT.md`.
+
 ## 4. Historical region-one snapshot: Castle Lumen, the Outer Ward, Willow Meadows
 
 176 x 100 tiles (2816 x 1600 px), 5.9 x 5.9 screens. Source: `tools/regions/meadow.py`.

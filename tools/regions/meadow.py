@@ -570,6 +570,23 @@ r.set(43,62,'p')
 from living_landscape import plant_meadow
 plant_meadow(r)
 
+# ================================================================ 11. long grass
+# Fields of long grass the blade and the roll cut through (src/game/cuttables.js), placed where a fight already
+# happens so cutting is part of moving: the lawns south of the town gate, Kingshill's outer ring (never the stone
+# circle itself), the orchard edge and the river bank east of the stones. Only plain and flowery grass takes it.
+LONG_GRASS = [(78, 50, 5, 2, 801), (99, 50, 5, 2, 802), (70, 80, 5, 2, 803), (99, 80, 6, 2, 804),
+              (118, 81, 7, 2, 805), (62, 60, 4, 3, 806), (114, 62, 4, 3, 807), (140, 64, 5, 2, 808),
+              (52, 78, 4, 2, 809), (126, 74, 4, 1, 810)]
+for x, y, rx, ry, s in LONG_GRASS: r.blob(x, y, rx, ry, "'", seed=s, wobble=.3, only='G,')
+
+# ================================================================ 12. the Sunken Crypt
+# A stair down into the river bank east of Kingshill, half hidden in the long grass: the meadow's dungeon
+# (tools/regions/crypt.py). Its doorway is a passage gate the game adds from this object.
+r.set(118, 80, 'G'); r.prop(118, 80, 'crypt_entrance')
+r.obj('crypt', x=118, y=80, to='crypt', name='THE SUNKEN CRYPT')
+r.props = [p for p in r.props if not (p[2] != 'crypt_entrance' and abs(p[0] - 118) <= 1 and 79 <= p[1] <= 81)]
+r.landscape = [c for c in r.landscape if r.get(c[0], c[1]) != "'"]
+
 if __name__ == '__main__':
     scale = 4
     if '--scale' in sys.argv:
@@ -577,6 +594,6 @@ if __name__ == '__main__':
     targets = {'waystone': (HX, HY + 2), 'chest orchard': (126, 58), 'chest farm': (44, 70), 'beacon farm': (43, 60), 'beacon orchard': (132, 50),
                'beacon pond': (26, 80), 'camp': (160, 76), 'west gate': (12, 82), 'east gate': (168, 72),
                'spring': (17, 64), 'vault gate': (148, 90), 'great gate': (AX, CLIFF0 + 2),
-               'windmill': (55, 66), 'barn': (30, 71), 'fork west': (66, 80), 'fork east': (110, 80)}
+               'windmill': (55, 66), 'barn': (30, 71), 'fork west': (66, 80), 'fork east': (110, 80), 'crypt': (118, 81)}
     ok = report(r, (AX, WARD_Y1 + 3), targets, ROOT, scale)
     sys.exit(0 if ok else 1)
