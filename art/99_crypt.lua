@@ -110,7 +110,7 @@ local function wallFace(x, y)
   return "L"
 end
 local wall_face = mk(16, 16, wallFace)
--- variant: a moss drip from the cap and one cracked brick
+-- variant: a moss drip from the cap and a moss tuft at the foot (no crack-like mark: a secret wall's hairline must be the only one)
 local wall_face_b = over(wall_face, [[
 ................
 ........gGGgg...
@@ -122,11 +122,11 @@ local wall_face_b = over(wall_face, [[
 ................
 ................
 ................
-....k...........
-....kk..........
-.....k..........
 ................
 ................
+...........g....
+..........ghg...
+.........hgGgh..
 ................
 ]], 0, 0)
 
@@ -653,6 +653,26 @@ entrance = over(entrance, [[
 GgGgG.......................gGgG
 .g.g........................g.g.
 ]], 0, 0)
+-- The sealed stair (until the King falls, src/game/field.js): a plank door at the foot of the steps, two iron
+-- bands, and the King's spores grown over the join as a purple crust with a keyhole, a few specks creeping out.
+local entrance_sealed = over(entrance, [[
+KKKKKKKKKKKKKK
+KtttntttttnttK
+KNNNnNNNNnNNNK
+KkEEEEEEEEEEkK
+KNNNnvPPvnNNNK
+KNNNvPuuPvNNNK
+KkEEvPuPPvEEkK
+KNNNvPPKPvNNNK
+KNNNnvPKvnNNNK
+KNNNnNvvNnNNNK
+KkEEEEEEEEEEkK
+KNNNnNNNNnNNNK
+KnnnnnnnnnnnnK
+KKKKKKKKKKKKKK
+]], 9, 8)
+entrance_sealed = dots(entrance_sealed, { { 7, 12, "P" }, { 6, 13, "v" }, { 7, 14, "u" }, { 24, 10, "P" }, { 25, 9, "v" },
+  { 15, 5, "P" }, { 16, 5, "u" }, { 12, 24, "v" }, { 19, 26, "P" } })
 
 -- ================================================================ heart container (16x16)
 local heart1 = [[
@@ -766,6 +786,7 @@ return {
   } },
   { name = "crypt_entrance", kind = "prop", w = 32, h = 32, anims = {
       { name = "idle", frames = { entrance }, dur = 1 },
+      { name = "sealed", frames = { entrance_sealed }, dur = 1 },
   } },
   { name = "crypt_heart", kind = "pickup", w = 16, h = 16, anims = {
       { name = "idle", frames = { heart1, heart2 }, dur = 0.4 },
