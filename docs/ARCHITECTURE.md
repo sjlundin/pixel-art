@@ -101,13 +101,18 @@ by name).
 | `recall.js` | the Recall home question, the spin-out flight, the landing back in town, and their drawing helpers |
 | `onboarding.js` | first-map thought, saved map possession and departure prerequisite, Tam's map/lead acceptance, interactive atlas guide |
 | `levelup.js` | `rollChoices`/`applyChoice`/`reroll`, `levelUp`, `openChest`, `evoReady`, resonance recompute |
-| `spawning.js` | `spawnEnemy`/`spawnSpot`/`relocate`, `spawnBoss`, boss entrances, `wakeBosses`, `updateSpawns` (pools by region minutes) |
+| `spawning.js` | `spawnEnemy`/`spawnSpot`/`relocate`, `spawnBoss`, boss entrances, `wakeBosses`, `updateSpawns` (pools by region minutes), `banner`/`tickBanner` (banners take turns on the message row: the newest shows at once, one it cut short comes back) |
 | `combat.js` | banners, fx and floating text, `damageEnemy`/`interruptEnemy`/`killEnemy`, drops, `nearestEnemies` |
 | `combat_stats.js` | observational expedition/region damage and utility totals, explicit effect ownership helpers, build checkpoints, session-only last result and detached debug snapshots; see `docs/features/COMBAT_PERFORMANCE.md` |
 | `weapons.js` | `shoot`, the Star Sword (aim, swing, swept hits), orbiters, `updateWeapons` (firing), `updateProjectiles` (motion and hit rules), `explode`, `hurtPlayer` |
 | `roll.js` | the Pegasus roll: `tryRoll`, `updateRoll` (tumble, wall bonk), `rollDodges` (invulnerable opening, asked by `hurtPlayer`), its drawing |
 | `cuttables.js` | long grass and soft plants cut by blade and roll (`cutAt`, `cutIndex`, `CUT_PROPS`), their drops, the shared `G.bits` debris |
-| `crypt.js` | the Sunken Crypt's rules: rooms and the room camera slide, shutters, trials and sigils, keys and locks, pots, chests, the Warden's Heart Container, the item-get state |
+| `crypt.js` | the Sunken Crypt's rules (two floors, fourteen rooms, `docs/features/CRYPT_DEPTHS.md`): the live terrain grid (`M.get`/`cryptSetTile`), rooms and the room camera slide, shutters, trials and sigils, hand-placed packs, keys and locks, chests by `contents`, puzzle groups (`cryptSolve`), the `CRYPT_MECH` registry and `cryptHit(x, y, r, by)`, bosses and the Warden's Heart Container, the item-get state |
+| `crypt_floors.js` | the crypt's floors: `roomCam` (one fixed screen per room, following the hero inside a bigger one), stairs and their fade, `cryptFall` (arena defeat: wake at the floor's checkpoint, everything solved kept), which rooms the corner map shows |
+| `crypt_blocks.js`, `crypt_fire.js`, `crypt_pegs.js`, `crypt_traps.js`, `crypt_pits.js`, `crypt_gravekeeper.js` | room mechanics that register in `CRYPT_MECH`: sarcophagi and plates; braziers, the dark and each room's gloom (`cryptGloom`); orb and pegs; blade traps; the Sinking Gallery's crumbling slabs and pit falls; the Gravekeeper's patterns (registered into `BOSS_MOVES` when a crypt is built) |
+| `crypt_water.js`, `crypt_secrets.js` | the cistern's lever and its animated drain (it waits for the hero), B2's puddle drips; the Forgotten Spring; cracked walls (a roll or the ember breaks a secret door), tablets read with E, the secrets count |
+| `field.js` | field and arena, the default game (`SLICE`; `?classic=1` turns it off and plays the old blend): field packs (`packSteer`), no waves/clock/XP in the meadow and the Woods, the clean arena kit (`G.kit`, `arenaBegin`/`arenaEnd`, `arenaDefeat` from `gameOver`) for the crypt, the boss rings and the Covenant Candle, the gated order (crypt after the King, the Fallen Oak trail's thorns), halved shrine blessings (`SLICE_SHRINE`), the Ember Lantern (Q), brambles and caches; [feature note](features/FIELD_SLICE.md) |
+| `boss_patterns.js` | the slice's pattern bosses (`patternBoss` from `bossBrain`): telegraphed hazards (circle, lane, arc, wave) through `hurtPlayer`, three phases for the Warden, the King and the Hollow Oak, and the Warden's Oath riposte (`oathRiposte` from a roll's dodge) |
 | `update.js` | `moveDir`/`botDir` (debug autopilot), `update(dt)` (the simulation step), `bossBrain`, `gainXp` |
 | `render_map.js` | `drawMap` (visible terrain), prop shadows |
 | `environment.js` | ambient life: animals, koi, butterflies, ripples, spores; pause and reduced-motion aware |
@@ -116,7 +121,7 @@ by name).
 | `render_readability.js` | spatial damage samples, preserved threat paths and player locator; presentation only |
 | `render_crypt.js` | crypt ground autotiling (`cryptGround`), wall edges, doors, ritual circles, furniture, banded torchlight, crypt HUD and corner map, the item-get pose and panel |
 | `render.js` | `render()`: camera, layers, entities, overlays |
-| `hud.js` | HUD, icons and wrappers for level-up and expedition outcome screens |
+| `hud.js` | HUD, icons and wrappers for level-up and expedition outcome screens; the one message row (`hudMessage`: banner, then what you stand at, then a new objective, then the town line, then a WEAK TO discovery; one at a time, above the slots) |
 | `ui_outcomes.js` | presentation-only carried-discovery snapshot, completion/death/home panels; separates banked progress, carry-home discoveries and temporary power |
 | `title.js` | title and file-select screens, `toTitle` |
 | `hub.js` | `HUB`, keeper visibility, quest states and objectives, `openKeeper`, dialogue, `say`/`spend` |
@@ -209,5 +214,7 @@ Fern and Violet now enter the same production pipeline through `art/14_hero_dens
 which reads their committed 48px strips and timing metadata. `python tools/build_character_density.py
 --production` regenerates the studies, exports `fern_density` / `violet_density` and bundles the game.
 All three `HEROES` entries own their production sheet selection; town and rescue keepers reuse it.
+Since 2026-10-02 production uses the native 24px sheets from `art/15_heroes_24.lua` (`pip_24`, `violet_24`,
+`fern_24`); the 48px pipelines above are kept for the studies only.
 The standard is in `docs/features/HERO_DENSITY.md`; `tests/browser/hero_density.cjs` checks the
 shared density contract, timing, menu crops, rescue bindings and playable movement.

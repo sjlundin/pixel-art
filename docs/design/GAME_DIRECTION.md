@@ -5,14 +5,45 @@ contract for agents, not a claim that every quality target is already met. Read
 [the review](QUALITY_REVIEW.md), [art quality guide](ART_QUALITY_GUIDE.md) and
 [must-fix queue](MUST_FIXES.md) alongside it. The user's current task takes precedence.
 
+**Updated October 6, 2026: field and arena.** Sebastian's October 2 playtest found that the blended
+game worked against itself. Travel felt mindless, searching under swarm pressure was frustrating,
+quest outcomes swung on upgrade luck, and every return felt like starting over. The fix,
+playtested twice and adopted, alternates the two halves instead of blending them. The rules are in
+[FIELD_SLICE.md](../features/FIELD_SLICE.md). `?classic=1` still plays the old blend. Where this
+document and the classic sections below disagree, field and arena wins.
+
 ## 1. The player promise
 
-**Explore a beautiful, inhabited realm; survive dangerous crowds through movement and a distinctive
-build; help its people; return home with a reason to set out again.**
+**Explore a calm, inhabited realm at your own pace and open it with the tools you earn; prove
+yourself in contained arenas with a build grown inside them; help its people; return home with a
+reason to set out again.**
 
-The strongest identity is an authored adventure with survivors combat. The farm, garden, companions,
-ritual, camp and ancient tree should be things players remember and talk about. More weapons,
-regions and stat ranks only help when they strengthen that journey.
+The strongest identity is an authored adventure (the field) punctuated by survivors combat (the
+arenas). The farm, garden, companions, ritual, camp and ancient tree should be things players
+remember and talk about. More weapons, regions and stat ranks only help when they strengthen that
+journey.
+
+### Field and arena, the two modes
+
+| | Field (overworld regions) | Arena (dungeons, boss rings, the Covenant Candle, defence fights) |
+| --- | --- | --- |
+| Purpose | Exploring, finding, unlocking; Zelda pace | Survivors pressure, build-making, boss patterns |
+| Enemies | Hand-placed packs that guard places, leash home and stay down for the expedition | Summoned through sigils, in waves the arena owns |
+| Growth | Acorns, keys, tools, story; **no XP, no levels** | Levels from the arena's own gems, starting from the **clean kit** |
+| A fall | An ordinary death | Costs that attempt only; the field build comes back |
+| Gates | Tools and story (the Ember Lantern burns brambles) | Opens when its story prerequisite is met |
+
+Design rules that follow from it:
+
+- **Tools open the world.** Dungeon prizes are tools or techniques that change movement or open
+  places, such as the Ember Lantern or the Warden's Oath. They are not stat bumps, and they are
+  shared by every hero so nobody repeats a dungeon per hero.
+- **Arenas cannot be pre-levelled.** Every arena starts from `G.kit` (hero, mastery, shrine stats,
+  departure boosts) and never from what the field carried in.
+- **Bosses are patterns.** Every big attack is telegraphed and meant to be rolled through; a hit
+  costs a full heart. A new boss names its tells, its phases and the roll answer.
+- **The field is never a timer.** Do not add clocks, waves or escalating spawns to field regions;
+  pressure belongs in arenas.
 
 Hard difficulty remains deliberate. Improve the information and the decisions before changing the
 numbers. A death should teach a positioning mistake, a threat pattern or a preparation choice.
@@ -43,13 +74,17 @@ Fresh-save story spine:
    existing guide. Departure requires accepting this introduction.
 3. Find Morrel; accept the beacon objective, light the three beacons and speak to him again.
 4. Return to town and speak to Morrel by the fountain for the Kingshill lead. Find Violet at
-   Kingshill, accept her encounter and defeat King Shroomp.
-5. Speak to Violet in town, select her, and meet Grand Wizard Alder at the southeast arch. Complete
-   the **Covenant Candle ritual** (135 active seconds, shown by a filling rune ring), then claim
-   the Duplicator chest. Alder joins Maple Garden and gifts seven special weapon recipes there;
-   the western Woods lead opens with the chest.
-6. Follow the Fallen Oak trail; restore Lanternrest and return safely to secure that starting point.
-7. Explore the Woods: the Ranger Journal at the lodge, the Root Archive/book, local errands and Hollow Oak.
+   Kingshill, accept her encounter and defeat King Shroomp in his stone ring (an arena).
+5. With the King fallen, the **Sunken Crypt** stair opens. Its armory holds the **Ember Lantern**
+   (Q); its Warden leaves the **Warden's Oath** (the roll riposte).
+6. Speak to Violet in town, select her, and meet Grand Wizard Alder at the southeast arch. Complete
+   the **Covenant Candle ritual** (135 active seconds, an arena), then claim the Duplicator
+   chest. Alder joins Maple Garden and gifts seven special weapon recipes there; the western
+   Woods lead opens with the chest.
+7. Burn the thorn wall across the Fallen Oak trail with the lantern (it stays open for good);
+   restore Lanternrest and return safely to secure that starting point.
+8. Explore the Woods (field, with arena defence fights): the Ranger Journal at the lodge, the Root
+   Archive/book, local errands and the Hollow Oak ring.
    Follow each objective's own prerequisites; do not turn every available side quest into a new gate.
 
 The current Violet-only ritual is an explicit story exception to the general freedom to choose a
@@ -68,6 +103,11 @@ onboarding or take away existing unlocks to make their state resemble a fresh fi
   fresh temporary build.
 - Fast travel starts from town to discovered built-zone waypoints. A walking destination is guidance,
   not automatic movement or field teleportation.
+- Entering an arena snapshots the field build and starts from the clean kit; leaving it (clear or
+  fall) hands the field build back. A fall in an arena never ends the expedition. A shrine revive
+  is once per expedition, not once per arena.
+- A fall in the crypt wakes the hero at its stair with the crypt reset. Doors and keys reset with it,
+  an open question for Sebastian (FIELD_SLICE.md).
 
 Sources: `run.js`, `update.js`, and the Expedition Return, Gateway Ritual and Quest Journal feature
 notes. Do not restore a sealed town gate, portal-only banking or “Press On risks everything.”
@@ -92,6 +132,9 @@ page open during a failure is necessary to retain pending progress until recover
 | Carried Woods book, Ranger Journal (unlocks Fern), completed Woods errands | Secure through the home-only branch | Unsecured discoveries are lost; acceptance remains; earned errand acorns still bank | Unsecured discoveries and active expedition acorns are lost |
 | Restored Lanternrest camp | Secure through the home-only branch | Restoration is lost unless a Woods clear banks; that clear unlocks the start on the next `newGame` | Restoration is lost; a previously banked Woods clear still unlocks the start |
 | Levels, selected upgrades, field pickups, individual beacon flames, active encounter progress | Reset for the next expedition | Reset | Reset |
+| Field and arena: Ember Lantern, Warden's Oath, the burnt Fallen Oak trail, the King fallen (crypt open), banked ember caches | Unlocked permanently, shared by every hero | Kept | Kept |
+| Field and arena: cleared packs, burnt glade brambles | This expedition; they return on the next | Same | Same |
+| Field and arena: an arena's levels and choices | Gone when the arena ends; the field build returns | A fall costs only the attempt | Gone |
 | Permanent shrine/power-pool purchases and unspent supplies | Keep | Keep | Keep |
 | Supplies consumed on departure; free Duplicator rank | Supply remains spent; gift rank ends with the expedition | Same | Same; no refunded supplies or retained gift rank |
 
@@ -131,7 +174,10 @@ the exit, the safe movement space and the direction of incoming threats.
 
 ### Explain what makes the world harder
 
-Currently ordinary enemy stats use expedition time, enemy pools use regional elapsed time, and the
+In field and arena, field enemies never scale (`enemyMinutes()` is 0) and an arena's enemies scale
+with that arena's own time from minute 0. The paragraph below describes `?classic=1`.
+
+In the classic game, ordinary enemy stats use expedition time, enemy pools use regional elapsed time, and the
 visible countdown can wait for quest readiness. The ritual has its own waves and local enemy stats.
 These are separate systems. Do not add another timer until their relationship is explained and
 tested through an ordinary fresh-save journey.
@@ -191,6 +237,10 @@ Do not create a new currency or a near-identical item name to solve a local UI p
 
 The next milestone is a coherent, trustworthy two-region slice. Work through MUST_FIXES.md before
 expanding the realm or adding another progression layer.
+
+In field and arena, new content grows as a pair: a field area whose packs and gates make it worth
+crossing, and an arena (dungeon or ring) whose prize opens the next field. Before building a pair,
+name the tool, what it opens in places already built, and the boss's roll answer.
 
 New areas should contain an approach, recognizable landmark, local problem, meaningful combat
 decision, consequence and return connection. Vary objectives through the movement they require:

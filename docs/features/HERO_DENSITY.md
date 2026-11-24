@@ -1,5 +1,8 @@
 # Playable-character pixel density
 
+> **Retired 2026-10-02.** The heroes are now native 24px at density 1 (`art/15_heroes_24.lua`);
+> see ART_DIRECTION.md section 1. The text below records the 48px standard that preceded it.
+
 Pip, Fern and Violet share **48 × 48 source pixels, `pixelDensity: 2`, and a
 24 × 24 logical world footprint**. This is the standard for future playable heroes.
 Keep the fixed palette, hard transparency and one-source-pixel outline. Author the

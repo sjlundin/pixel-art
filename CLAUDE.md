@@ -36,7 +36,7 @@ Always look at a scaled preview (`tools/preview.lua`) or a region render before 
 
 ## Non-negotiables
 
-Playable heroes: 48x48 source at density 2, 24x24 world footprint. Other art: 16x16 default,
+Playable heroes: 24x24 native (density 1), the same pixel size as the world; the 48px density-2 sheets are retired (2026-10-02). Other art: 16x16 default,
 32x32 cap (landmark architecture excepted, see ART_DIRECTION section 1); the fixed
 palette in `tools/build.lua`; 1px `K` outline on characters, none on ground tiles; face right, the
 engine flips; enemies have exactly one 2-frame `walk`; death is the shared `poof`; original designs

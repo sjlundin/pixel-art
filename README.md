@@ -137,13 +137,14 @@ npm run build
 npm run test:all
 ```
 
-## Contents (297 sheets in `export/manifest.json`)
+## Contents (300 sheets in `export/manifest.json`)
 
 The original pack, by family (the asset packs above add the farm, garden, Living Landscape, Woods and
 Lumenwild sheets):
 
-* **Playable heroes** 48x48 source at density 2 (24x24 logical footprint), with approved individual
-  poses and timings; see [hero density](docs/features/HERO_DENSITY.md). The old 16x16 skins are legacy assets.
+* **Playable heroes** (`art/15_heroes_24.lua`): `pip_24`, `violet_24`, `fern_24`, native 24x24 at density 1
+  (idle/walk/hurt/talk with the approved timings). The 48px density-2 sheets (`pip_refined`, `*_density`) and the
+  old 16x16 skins are legacy assets.
   Skins with the same silhouette: `hero_ranger` (green hood, brown tunic), `hero_witch` (pointed hat, plum robe).
 * **Enemies** 16x16, 2-frame walk: shroomp, slime, bat, ghost, skeleton, spiny,
   crab (scuttler), cactus (stationary), stormcloud (flyer, bolt telegraph on frame 2), beetle (tank), imp (fire hopper).
@@ -165,8 +166,17 @@ Lumenwild sheets):
 * **FX** hit 16x16x3, poof 16x16x4, levelup 32x32x4, explosion 32x32x4, shadow 16x8.
 * **Sunken Crypt** (`art/99_crypt.lua`): `crypt_tiles` (floor x3, floor_shadow, floor_rune, wall_top, wall_face x2),
   `crypt_door_h` 32x32 and `crypt_door_v` 16x32 (open/closed/locked), `crypt_torch` (3-frame burn), `crypt_pot`
-  (idle/broken), `crypt_bigchest` 32x32, `crypt_statue` 16x32 (owl warden), `crypt_stairs`, `crypt_entrance` 32x32,
+  (idle/broken), `crypt_bigchest` 32x32, `crypt_statue` 16x32 (owl warden), `crypt_stairs`, `crypt_entrance` 32x32 (idle/sealed: a spore-crusted plank door until the King falls),
   `crypt_heart` (Heart Container), `crypt_sigil` (4-frame summoning tell). [Feature note](docs/features/SUNKEN_CRYPT.md).
+* **The Drowned Vaults, dressed** (`art/99_crypt_vaults.lua`): `crypt_lamp` (B2's cold cyan wall lamp, 3-frame burn), `crypt_vine` (hanging moss x3, over a wall face), `crypt_rubble` (fallen masonry x3, floor litter),
+  `crypt_crystal` (spring crystals: a shimmering cluster and a small one), `crypt_spring` 32x32 (3-frame glow, still), `crypt_skull` (the thrown skull, 2-frame spin), `gravekeeper` 32x32 (the pit's mini-boss, 2-frame walk).
+  `crypt2_tiles` also gained a 2-frame `water_low` (the cistern draining). **Not yet built by Aseprite**: see `docs/log/2026-11-23-crypt-b2-polish.md`.
+* **The Crypt Depths** (`art/99_crypt_depths.lua`, [plan](docs/features/CRYPT_DEPTHS.md)): `crypt2_tiles` (B2 wet stone: floor x3, floor_shadow, wall_top, wall_face x2, 2-frame water, water_edge, pit, pit_edge,
+  3-frame crumble, cracked_wall, wet_floor x3, drained), `crypt_cracked` (b1, b2 secret walls), `crypt_stairs_down` 32x32, `crypt_altar` 32x32 (closed/open: the open frame is the stair),
+  `crypt_statue_b` 16x32 (warden knight, broken owl, grave headstone).
+* **Ember Lantern and brambles** (`art/99_ember_lantern.lua`): `ember_lantern` (2-frame breathing ember, the crypt's
+  dungeon item), `warden_oath` (the Bone Knight's medallion, 3-frame glint), `bramble` (two thorn tangles `a`/`b` and
+  the burnt `ash`). Field-and-arena slice only; [feature note](docs/features/FIELD_SLICE.md).
 * **Long grass** (`art/99_long_grass.lua`): `long_grass` tuft_a/b/c + stubble, the cuttable grass of terrain `'`.
 * **Arcana** (`art/61_arcana_fx.lua`, `82_arcana_ui.lua`, `99_arcana_world.lua`): 18 optional sheets / 62 frames;
   rune seal, frost/ember/leaf bursts, comet, crescent, spell glints; six enchanted props; nine-slice panels,

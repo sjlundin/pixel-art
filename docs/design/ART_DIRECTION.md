@@ -2,7 +2,7 @@
 
 > **Current production standard:** read [ART_QUALITY_GUIDE.md](ART_QUALITY_GUIDE.md) first.
 > It resolves the legacy 16px-hero, recolor-only skin, cap-emblem and uniform animation rules below.
-> Playable heroes use their approved 48px/density-2 designs, including Pip's plain cap. Established
+> Playable heroes are native 24px (density 1) redraws of their approved designs, including Pip's plain cap (2026-10-02; the 48px/density-2 sheets are retired). Established
 > scenery/UI palette families, large production landmarks and the illustrated atlas are explicit
 > exceptions; preserve their scope. The tables below remain detailed palette/pipeline references,
 > not permission to revert current artwork. See [the review](QUALITY_REVIEW.md).
@@ -16,7 +16,7 @@ evoke the Nintendo feel through palette, proportion and charm, never by copying 
 
 | Thing | Size | Notes |
 |---|---|---|
-| Playable heroes | 48x48 source, density 2 | Approved designs; 24x24 logical footprint. |
+| Playable heroes | 24x24 source, density 1 | Approved designs redrawn natively; same pixel size as enemies and tiles. |
 | Enemies, props, large pickups | 16x16 baseline | Preserve approved larger production assets. |
 | Small pickups, UI icons, orb | 8x8 | Gems, coins, hearts. |
 | Boss, tree, big FX (explosion, level-up) | 32x32 | The only routine exception. |
@@ -47,11 +47,12 @@ characters and bosses that the smaller cap would not do justice. Current landmar
   as banners.
 Sheets are horizontal strips (frame `i` at `x = i * w`), one sprite per sheet.
 
-**Playable-character standard (2026-09-15).** Pip, Fern and Violet use 48 × 48 source
-pixels with `pixelDensity = 2`, retaining a 24 × 24 world footprint. New playable heroes
-must use this density, the fixed palette, hard transparency and a 1-source-pixel `K` outline.
-Author detail at 48px; enlarging an old 24px sprite does not meet the standard.
-The renderer preserves the detail in a 960 × 540 buffer with 480 × 270 logical coordinates.
+**Playable-character standard (2026-10-02, replaces 2026-09-15).** Pip, Fern and Violet are
+native 24 × 24 sprites at density 1 (`art/15_heroes_24.lua`: `pip_24`, `violet_24`, `fern_24`),
+so their pixels match the 16px enemies and tiles. Sebastian retired the 48px/density-2 heroes:
+their finer pixels looked pasted in from another game. New playable heroes use 24px, the fixed
+palette, hard transparency and a 1px `K` outline, hand-authored (a downscale is only a sketch).
+The renderer's density support stays for other uses; the old sheets remain for comparison.
 Use the same hero sheet for gameplay, town, rescue encounters and full-body menu previews.
 Animation lengths may differ; preserve authored per-frame timing and a non-looping hurt pose.
 Pip keeps the refined Star Scout artwork and eight-frame walk. Fern uses the Wayfinder
@@ -129,7 +130,7 @@ Flying things bob in code, so keep their frames at the same height. Death is alw
 
 ## 5. Category specs
 
-**Playable hero.** Approved 48x48/density-2 design, named `idle` / `walk` / `hurt` / `talk`
+**Playable hero.** Native 24x24 redraw of the approved design, named `idle` / `walk` / `hurt` / `talk`
 animations and original timing. Keep the established logical collision and shadow placement;
 the retired recolor-only skin restriction does not apply.
 

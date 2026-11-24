@@ -43,3 +43,13 @@ change any existing loss rule, payout or enemy number.
 * Pre-existing tool bug seen by the art agent: `tools/build.lua` partial builds rewrite integer timings in
   the manifest as floats (fern/violet density entries); the agent restored those lines. Not fixed.
 * No local-atlas markers inside the crypt; no new item beyond keys and the heart.
+
+## Follow-up 2026-10-02
+
+* Map always opens on the local atlas (`ui_map.js`); R still switches to the world view. Committed d3a0fe6.
+* Branch audit before merging: only `main`, no stashes or worktrees. Zelda layer committed to main as
+  2c967fa (art) and da670eb (code); not pushed.
+* Heroes redrawn natively at 24px (`art/15_heroes_24.lua`, by a subagent; Sebastian retired the 48px look).
+  `HEROES` point at `pip_24` / `violet_24` / `fern_24`; meadow, hero_density and pip_production tests now check
+  the 24px contract (2x upscale exact on the 960x540 buffer). 36/36 runtime, 34/35 browser (same pre-existing
+  `pressure_clocks`). In-game town/field captures in `scratch/heroes24/`. Uncommitted pending Sebastian's look.
