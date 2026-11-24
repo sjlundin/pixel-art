@@ -31,6 +31,7 @@ function render() {
   drawGardenWind(camx,camy,false);
   drawGatewayCircle();
   drawCryptFloor(camx, camy);
+  if (SLICE) drawFieldWorld();
   if(G.regionKey==='woods'&&M.errands?.tools.done) {
     for(const [i,a] of ['rope','stone','knife'].entries())sheets.ww_lost_tools.draw(a,0,(153+i)*TS+8,49*TS+8);
   }
@@ -49,10 +50,12 @@ function render() {
   // Match the hero's planted feet to base-anchored props and keepers, even for taller hero art.
   if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7, recallShadow()); list.push({ sy: p.y + 8, player: true }); }
   if (M.rooms) list.push(...cryptSortables());
+  if (SLICE) list.push(...fieldSortables());
   for (const pk of G.pickups) list.push({ sy: pk.kind === 'chest' ? pk.y + 6 : pk.y - 1000, pk });
   list.sort((a, b) => a.sy - b.sy);
   for (const it of list) {
     if (it.crypt) drawCryptFurniture(it.crypt);
+    else if (it.field) drawFieldThing(it.field);
     else if (it.prop) drawProp(it.prop);
     else if (it.keeper) {
       const k=it.keeper;
@@ -72,7 +75,7 @@ function render() {
         sheets.ui_glyph.draw('star',0,e.x,e.y-23);
       }
       if (e.tele > 0) s.drawFrame(s.anim('walk').to, e.x, e.y + bob, { flip: e.flip, alpha: d.alpha });
-      else s.draw('walk', frozen ? 0 : e.at, e.x, e.y - (e.boss ? 4 : 0) + bob, { flip: e.flip, white: e.flash > 0 && !e.aim, alpha: frozen ? 0.7 : d.alpha });
+      else s.draw('walk', frozen ? 0 : e.at, e.x, e.y - (e.boss ? 4 : 0) + bob - (e.lift || 0), { flip: e.flip, white: e.flash > 0 && !e.aim, alpha: frozen ? 0.7 : d.alpha });
       if (e.slow > 0 || frozen) { ctx.fillStyle = 'rgba(44,232,245,0.35)'; ctx.fillRect(Math.round(e.x) - 6, Math.round(e.y) - 6, 12, 12); }
       if (e.burn > 0) { ctx.fillStyle = 'rgba(247,118,34,0.35)'; ctx.fillRect(Math.round(e.x) - 5, Math.round(e.y) - 7 + Math.round(Math.sin(G.time * 20)), 10, 12); }
       if (e.boss) { ctx.fillStyle = '#181425'; ctx.fillRect(Math.round(e.x) - 17, Math.round(e.y) + 14, 34, 4); ctx.fillStyle = e.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(Math.round(e.x) - 16, Math.round(e.y) + 15, Math.max(0, Math.round(32 * e.hp / e.maxHp)), 2); }
@@ -82,7 +85,7 @@ function render() {
       for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) < 0) drawSword(pr);
       const warp = recallWarp();
       if (warp) drawWarpHero(p, warp);
-      else if (shown && (drawItemGetHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2) || drawRollingHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2))) {}
+      else if (shown && (drawPitFallHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2) || drawItemGetHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2) || drawRollingHero(p, sheets[G.hero.sheet], p.y-(sheets[G.hero.sheet].h-16)/2))) {}
       else if (shown) sheets[G.hero.sheet].draw(p.anim, p.at, p.x, p.y-(sheets[G.hero.sheet].h-16)/2, { flip: p.flip, alpha:p.inv>0&&(G.frame%6)>=3?.55:1 });
       if(gatewayActive())drawCovenantCandle(p.x+11,p.y-8);
       for (const pr of swings) if (Math.sin(swordAngle(pr, pr.t)) >= 0) drawSword(pr);

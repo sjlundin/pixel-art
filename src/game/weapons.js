@@ -218,7 +218,8 @@ function explode(x, y, dmg, r, quiet, elem = 'fire', cluster = 0, source = null)
 }
 function hurtPlayer(dmg, fromX, fromY) {
   if (G.bossIntro) return;
-  const p = G.player; if (p.inv > 0 || rollDodges()) return;
+  const p = G.player; if (p.inv > 0) return;
+  if (rollDodges()) { if (SLICE) oathRiposte(); return; }
   if (G.mods.guardCd && p.guard <= 0) { recordCombatUtility(combatSource('hero:' + G.heroKey), 'guards'); p.guard = G.mods.guardCd; p.inv = 0.6; addText('GUARD!', p.x, p.y - 16, '#2ce8f5'); addFx('levelup', 'burst', p.x, p.y, { follow: true }); SFX.guard(); return; }
   p.hp -= dmg; p.inv = 0.8; p.anim = 'hurt'; p.at = 0; G.shake = 0.2; SFX.hurt();
   hurtGatewayCandle();
@@ -226,7 +227,7 @@ function hurtPlayer(dmg, fromX, fromY) {
   if (fromX != null) { const dx = p.x - fromX, dy = p.y - fromY, dd = Math.hypot(dx, dy) || 1; const nx = p.x + dx / dd * 10, ny = p.y + dy / dd * 10; if (!footBlocked(nx, ny)) { p.x = nx; p.y = ny; } }
   if (p.hp <= 0) {
     if (G.mods.revives > 0) {   // shrine revive: back on your feet once, enemies thrown back
-      G.mods.revives--; p.hp = p.maxHp; p.inv = 2.5; G.shake = 0.5; banner('REVIVED!', '#63c74d'); SFX.levelup();
+      G.mods.revives--; G.revivesUsed = (G.revivesUsed || 0) + 1; p.hp = p.maxHp; p.inv = 2.5; G.shake = 0.5; banner('REVIVED!', '#63c74d'); SFX.levelup();
       addFx('levelup', 'burst', p.x, p.y, { follow: true }); addFx('explosion', 'boom', p.x, p.y);
       for (const o of G.enemies) { const od = dist(o, p) || 1; if (od < 90 && !o.boss) { o.kx += (o.x - p.x) / od * 260; o.ky += (o.y - p.y) / od * 260; } }
     } else { p.hp = 0; gameOver(); addFx('poof', 'poof', p.x, p.y); }

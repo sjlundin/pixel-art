@@ -63,12 +63,14 @@ test('magnet sweep collects remote gems across paused reward screens', async () 
   ms.tick(1);
   assert(ms.G.pickups.every(p => p.pull), 'The actual magnet pickup pulls every gem');
   let choices = 0;
-  for (let frame = 0; frame < 180 && (ms.G.pickups.length || ms.G.state === 'levelup'); frame++) {
+  // Only the gems count: a rolled blade may cut nearby long grass, whose small drops are not part of the sweep.
+  const gems = () => ms.G.pickups.filter(p => p.kind.startsWith('gem')).length;
+  for (let frame = 0; frame < 180 && (gems() || ms.G.state === 'levelup'); frame++) {
     choices += drain(ms);
     if (ms.G.state === 'play') ms.tick(1);
   }
   choices += drain(ms);
-  assert.equal(ms.G.pickups.length, 0); assert.equal(choices, 9);
+  assert.equal(gems(), 0); assert.equal(choices, 9);
   assert.equal(ms.G.level, 10); assert.equal(ms.G.xp, 56);
 });
 for (const withXp of [false, true]) test('two Growth rewards' + (withXp ? ' with early XP' : ''), async () => {

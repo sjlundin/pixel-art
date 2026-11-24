@@ -103,6 +103,7 @@ function buildWorld(key) {
   }
   if(key==='woods')syncWoodsErrands(M);
   if(key==='crypt')setupCrypt(M);
+  if(SLICE&&key==='meadow')setupField(M);   // field-and-arena slice: brambles and caches (field.js)
   // the Sunken Crypt's stair, out on the river bank east of Kingshill
   const crypt=M.objects.crypt;
   if(crypt&&window.__REGIONS.crypt)M.gates.push({tx:crypt.x,ty:crypt.y,x:crypt.x*TS+8,y:crypt.y*TS+4,to:'crypt',label:'THE SUNKEN CRYPT',open:true,d:{},arrive:{dx:0,dy:30}});

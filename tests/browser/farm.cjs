@@ -5,7 +5,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
  try{
   const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await openGame(page, 'farm');
+  await openGame(page, 'farm', { query: 'dbg=1&headless=1&classic=1' });   // the classic blend; story_field covers the default
   const out=shotDir('farm-story');
   await page.evaluate(()=>{__MS.start('ward');__MS.inspect(39,60);__MS.render();});
   await page.screenshot({path:path.join(out,'morrel.png')});

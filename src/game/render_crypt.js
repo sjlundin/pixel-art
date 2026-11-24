@@ -1,15 +1,37 @@
 // ------------------------------------------------------------ drawing the Sunken Crypt (crypt.js owns the rules)
-// Ground: a wall tile with floor below shows its face, every other wall shows its top; floor under a face takes
-// the face's shadow. Doors, stairs, torches and broken pots lie on the floor pass; pots, statues and chests sort
-// with the actors. The rooms are dark: banded pools of torchlight and the hero's own light cut the gloom.
+// Ground: a wall tile with floor below shows its face, every other wall shows its top; floor under a face takes the
+// face's shadow. B1 is slate (crypt_tiles), B2 wet green-teal stone (crypt2_tiles); water, pits, crumbling floor and
+// the cracked-wall hairline are drawn over the static ground each frame. Doors, stairs, torches and broken pots lie on
+// the floor pass; pots, statues, chests and furniture sort with the actors. The rooms are dark: banded pools of torchlight
+// and the hero's own light cut the gloom. A kind whose sheet is not built yet draws a plain placeholder box.
 const CRYPT_TILES = 15;   // index of crypt_tiles in TSHEETS
+const CRYPT2_TILES = TSHEETS.indexOf('crypt2_tiles');
+let cryptSplitRow = null;
+function cryptFloorOf(y) {   // B2's rooms start below B1's last: the tileset follows the row
+  if (cryptSplitRow === null) {
+    const o = window.__REGIONS.crypt.objects, ys = Object.entries(o.rooms).filter(([id]) => o.floors?.[id] === 2).map(([, r]) => r[1]);
+    cryptSplitRow = ys.length ? Math.min(...ys) : 1e9;
+  }
+  return y >= cryptSplitRow ? 2 : 1;
+}
+let cryptBasin = null;
+const inCryptBasin = (x, y) => {   // the cistern's tiles: drained, they are a sunken bed; a wet tile elsewhere is only a puddle
+  if (!cryptBasin) cryptBasin = window.__REGIONS.crypt.objects.rooms.cistern;
+  return x >= cryptBasin[0] && x < cryptBasin[0] + cryptBasin[2] && y >= cryptBasin[1] && y < cryptBasin[1] + cryptBasin[3];
+};
 function cryptGround(ch, get, x, y) {
-  if (!sheets.crypt_tiles) return ch === 'B' ? [9, tframe('mw_ground', 'forest')] : [9, tframe('mw_ground', 'paving')];
-  const f = a => [CRYPT_TILES, tframe('crypt_tiles', a)];
-  if (ch === 'B') return get(x, y + 1) !== 'B' ? f(hash(x, y, 41) < 0.18 ? 'wall_face_b' : 'wall_face') : f('wall_top');
-  if (get(x, y - 1) === 'B') return f('floor_shadow');
+  if (!sheets.crypt_tiles) return isCryptWall(ch) ? [9, tframe('mw_ground', 'forest')] : [9, tframe('mw_ground', 'paving')];
+  const two = cryptFloorOf(y) === 2 && !!sheets.crypt2_tiles, name = two ? 'crypt2_tiles' : 'crypt_tiles', f = a => [two ? CRYPT2_TILES : CRYPT_TILES, tframe(name, a)];
+  const th = window.__REGIONS.crypt.h, wallAt = (xx, yy) => yy >= th || isCryptWall(get(xx, yy));   // past the last row is stone, not floor: the Warden's south wall must not draw as a lit face
+  if (isCryptWall(ch)) return !wallAt(x, y + 1) ? f(hash(x, y, 41) < 0.18 ? 'wall_face_b' : 'wall_face') : f('wall_top');
+  if (isCryptWall(get(x, y - 1))) return f('floor_shadow');
+  if (ch === 'W' && two) {   // wet stone: a drained basin is a darker bed with small dark puddles, thickest along its old rim; elsewhere a wet patch of puddles
+    const basin = inCryptBasin(x, y), rim = basin && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => get(x + dx, y + dy) !== 'W' && !isCryptWall(get(x + dx, y + dy)));
+    const h = hash(x, y, 47), v = hash(x, y, 53);
+    return h < (basin ? (rim ? 0.22 : 0.07) : 1) ? f(v < 0.4 ? 'wet_floor' : v < 0.75 ? 'wet_floor_b' : 'wet_floor_c') : f('drained');
+  }
   const h = hash(x, y, 43);
-  return f(h < 0.05 ? 'floor_crack' : h < 0.55 ? 'floor_a' : 'floor_b');   // rune floor ('u') is drawn as a circle on top
+  return f(h < 0.05 ? 'floor_crack' : h < 0.55 ? 'floor_a' : 'floor_b');   // rune floor ('u') is drawn as a circle on top; '~', 'O', 'x' are drawn over this
 }
 // a crisp outline where a wall's top meets the floor beside or below it (the art tiles seamlessly, so the code
 // draws the edge, the way the old games' wall tops had a dark lip and a pale rim)
@@ -17,12 +39,34 @@ function drawCryptEdges(camx, camy) {
   const M = G.map, x0 = Math.max(0, Math.floor(camx / TS)), y0 = Math.max(0, Math.floor(camy / TS));
   const x1 = Math.min(M.tw - 1, Math.ceil((camx + W) / TS)), y1 = Math.min(M.th - 1, Math.ceil((camy + H) / TS));
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-    if (M.get(tx, ty) !== 'B' || M.get(tx, ty + 1) !== 'B') continue;
-    const px = tx * TS, py = ty * TS, open = (x, y) => M.get(x, y) !== 'B';
+    if (!isCryptWall(M.get(tx, ty)) || !isCryptWall(M.get(tx, ty + 1))) continue;
+    const px = tx * TS, py = ty * TS, open = (x, y) => !isCryptWall(M.get(x, y));
     if (open(tx - 1, ty)) { ctx.fillStyle = '#181425'; ctx.fillRect(px, py, 1, 16); ctx.fillStyle = '#8b9bb4'; ctx.fillRect(px + 1, py, 1, 16); }
     if (open(tx + 1, ty)) { ctx.fillStyle = '#181425'; ctx.fillRect(px + 15, py, 1, 16); ctx.fillStyle = '#8b9bb4'; ctx.fillRect(px + 14, py, 1, 16); }
     if (open(tx, ty - 1)) { ctx.fillStyle = '#181425'; ctx.fillRect(px, py, 16, 1); ctx.fillStyle = '#8b9bb4'; ctx.fillRect(px, py + 1, 16, 1); }
   }
+}
+// the terrain that moves or hides something: deep water, the drop, crumbling floor, the hairline on a cracked wall
+function drawCryptTerrain(camx, camy) {
+  const M = G.map, s2 = sheets.crypt2_tiles, t = G.time * 1000, x0 = Math.max(0, Math.floor(camx / TS)), y0 = Math.max(0, Math.floor(camy / TS));
+  const x1 = Math.min(M.tw - 1, Math.ceil((camx + W) / TS)), y1 = Math.min(M.th - 1, Math.ceil((camy + H) / TS));
+  if (s2) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    const ch = M.get(tx, ty);
+    if (ch === 'W' && inCryptBasin(tx, ty)) {   // the basin's old rim: a dark kerb line where the drained bed meets dry floor
+      const px = tx * TS, py = ty * TS; ctx.fillStyle = 'rgba(24,20,37,0.7)';
+      if (M.get(tx, ty - 1) !== 'W' && !isCryptWall(M.get(tx, ty - 1))) ctx.fillRect(px, py, 16, 1);
+      if (M.get(tx - 1, ty) !== 'W' && !isCryptWall(M.get(tx - 1, ty))) ctx.fillRect(px, py, 1, 16);
+      if (M.get(tx + 1, ty) !== 'W' && !isCryptWall(M.get(tx + 1, ty))) ctx.fillRect(px + 15, py, 1, 16);
+      if (M.get(tx, ty + 1) !== 'W' && !isCryptWall(M.get(tx, ty + 1))) ctx.fillRect(px, py + 15, 16, 1);
+      continue;
+    }
+    if (ch !== '~' && ch !== 'O' && ch !== 'x') continue;
+    const above = M.get(tx, ty - 1), cx = tx * TS + 8, cy = ty * TS + 8;
+    if (ch === '~') s2.draw(M.lowWater?.has(ty * M.tw + tx) && s2.anims.water_low ? 'water_low' : above !== '~' ? 'water_edge' : 'water', t, cx, cy);
+    else if (ch === 'O') s2.draw(above !== 'O' && !isCryptWall(above) ? 'pit_edge' : 'pit', 0, cx, cy);
+    else { const fr = M.crumble?.get(ty * M.tw + tx) || 0; s2.drawFrame(s2.anim('crumble').from + fr, cx + (fr ? (Math.floor(G.time * 30) % 2 ? 1 : -1) : 0), cy); }   // a tile about to go shakes
+  }
+  for (const d of M.doors) if (d.crack && d.state === 'secret' && sheets.crypt_cracked) sheets.crypt_cracked.draw('b' + cryptFloorOf(d.crack[1]), 0, d.crack[0] * TS + 8, d.crack[1] * TS + 8);
 }
 // the rune inlays ('u' tiles): a ritual circle where they make a square, a glowing seam where they make a line.
 // Quiet teal at rest; while the room's trial runs it burns red, so the sealed state is visible on the floor too.
@@ -53,12 +97,54 @@ function drawCryptRunes() {
   }
 }
 const doorAnim = d => d.shut ? 'closed' : d.state === 'open' ? 'open' : 'locked';
-// floor pass, under every actor: the edges, doors, stairs, wall torches, shards, sigils and the light after the Warden
+// furniture: kinds drawn on the floor pass, kinds that sort with the actors, the animation a state picks, and the box a
+// kind wears until its sheet is built (colour, width, height)
+const CRYPT_FLAT = new Set(['stairs', 'stairs_down', 'stairs_up', 'plate', 'grate', 'bones', 'spring', 'torch', 'banner', 'lamp', 'vine', 'rubble']);
+const CRYPT_SORT = new Set(['pot', 'chest', 'bigchest', 'statue', 'brazier', 'orb', 'lever', 'tablet', 'rack', 'pew', 'shelf', 'bell', 'sarcophagus', 'altar', 'peg', 'blade', 'crystal']);
+const CRYPT_BOX = { stairs: ['#5a6988', 28, 28], stairs_up: ['#5a6988', 28, 28], stairs_down: ['#262b44', 28, 28], altar: ['#8b9bb4', 28, 24], brazier: ['#8b9bb4', 10, 12], plate: ['#5a6988', 12, 12], sarcophagus: ['#c0cbdc', 14, 14],
+  orb: ['#e43b44', 10, 10], peg: ['#e43b44', 12, 12], blade: ['#e43b44', 12, 12], lever: ['#feae34', 6, 12], grate: ['#262b44', 12, 12], tablet: ['#8b9bb4', 10, 14], spring: ['#2ce8f5', 28, 28],
+  rack: ['#743f39', 14, 12], pew: ['#743f39', 14, 10], shelf: ['#5a6988', 14, 14], bell: ['#feae34', 10, 12], bones: ['#c0cbdc', 8, 4], banner: ['#b55088', 10, 14], torch: ['#feae34', 4, 6],
+  statue: ['#8b9bb4', 12, 28], pot: ['#b86f50', 10, 12], bigchest: ['#feae34', 28, 20], lamp: ['#2ce8f5', 4, 6], vine: ['#3e8948', 8, 10], rubble: ['#5a6988', 10, 5], crystal: ['#2ce8f5', 8, 12] };
+function cryptAnim(f) {
+  const M = G.map;
+  switch (f.kind) {
+    case 'brazier': return f.lit ? 'burn' : 'cold';
+    case 'plate': return f.pressed ? 'down' : 'up';
+    case 'lever': return f.pulled ? 'down' : 'up';
+    case 'orb': return M.groups?.[f.group]?.colour || 'red';
+    case 'peg': return f.colour + (f.up ? '_up' : '_down');
+    case 'altar': case 'bigchest': return f.open ? 'open' : 'closed';
+    case 'statue': return f.variant && f.variant !== 'owl' && sheets.crypt_statue_b ? f.variant : 'idle';
+    case 'torch': case 'lamp': return 'burn';
+    case 'spring': return f.used ? 'still' : 'glow';
+    default: {   // decor variants: a piece names its drawing (bones b / c, shelf skulls / urns); bones with no name are mixed by where they lie
+      const a = sheets['crypt_' + f.kind]?.anims;
+      if (f.variant && a?.[f.variant]) return f.variant;
+      if ((f.kind === 'bones' || f.kind === 'vine' || f.kind === 'rubble') && a?.b && a?.c) { const h = hash(f.x, f.y, 7); return h < 0.34 ? 'idle' : h < 0.67 ? 'b' : 'c'; }
+      return 'idle';
+    }
+  }
+}
+// bottom-anchored on its footprint, so a sheet taller than its tile stands behind what is in front of it
+function cryptDrawThing(f) {
+  const s = (f.kind === 'statue' && f.variant && f.variant !== 'owl' && sheets.crypt_statue_b) ? sheets.crypt_statue_b : sheets['crypt_' + f.kind] || (f.kind === 'stairs_up' ? sheets.crypt_stairs : f.kind === 'chest' ? sheets.chest : null);
+  const [fw, fh] = CRYPT_FOOT[f.kind] || [1, 1], bx = f.x * TS + fw * 8, by = (f.y + fh) * TS;
+  if (s) { const v = f.kind === 'pot' && f.broken ? 'broken' : f.kind === 'chest' ? (f.open ? 'open' : 'closed') : cryptAnim(f); s.draw(v, f.id * 97 + HUB.t * 1000, bx, f.kind === 'torch' ? by - 8 : by - s.h / 2); return; }
+  const [col, w, h] = CRYPT_BOX[f.kind] || ['#ff00ff', 12, 12];
+  ctx.fillStyle = '#181425'; ctx.fillRect(Math.round(bx - w / 2) - 1, by - h - 2, w + 2, h + 2); ctx.fillStyle = col; ctx.fillRect(Math.round(bx - w / 2), by - h - 1, w, h);
+  if (f.kind === 'brazier' && f.lit) { ctx.fillStyle = '#feae34'; ctx.fillRect(Math.round(bx) - 2, by - h - 4, 4, 4); }
+}
+// floor pass, under every actor: the edges, terrain, doors, stairs, wall torches, shards, sigils and the light after the Warden
 function drawCryptFloor(camx, camy) {
   const M = G.map; if (!M.rooms) return;
   drawCryptEdges(camx, camy);
+  drawCryptTerrain(camx, camy);
   drawCryptRunes();
   for (const d of M.doors) {
+    if (d.crack) {   // a secret door: plain wall until it breaks, then a rubble-strewn gap
+      if (d.found) for (const [x, y] of doorTiles(d)) for (let i = 0; i < 3; i++) { ctx.fillStyle = hash(x, y, 70 + i) < 0.5 ? '#5a6988' : '#8b9bb4'; ctx.fillRect(x * TS + Math.floor(hash(x, y, 80 + i) * 13), y * TS + 4 + Math.floor(hash(x, y, 90 + i) * 10), 2, 2); }
+      continue;
+    }
     const a = doorAnim(d), blocked = doorBlocked(d);
     if (d.dir === 'v') {
       if (sheets.crypt_door_h) sheets.crypt_door_h.draw(a, 0, (d.x + 1) * TS, (d.y + 2) * TS);
@@ -75,14 +161,18 @@ function drawCryptFloor(camx, camy) {
       sheets.crypt_door_v.draw(a, 0, (d.x + 1) * TS + 8, (d.y + 1) * TS, { flip: true });
     }
     if (!sheets.crypt_door_h && blocked) { ctx.fillStyle = d.shut ? '#c0cbdc' : '#feae34'; for (const [x, y] of doorTiles(d)) ctx.fillRect(x * TS + 2, y * TS + 2, 12, 12); }
-    if (d.state === 'bigkey' && !d.shut) { const x = (d.x + 1) * TS, y = (d.y + 2) * TS + 9; ctx.fillStyle = '#181425'; ctx.fillRect(x - 9, y - 5, 18, 10); ctx.fillStyle = '#feae34'; ctx.fillRect(x - 8, y - 4, 16, 8); sheets.key?.draw('idle', 0, x, y, { scale: 0.62 }); }
+    // the big-key badge: an 'h' door's 2x2 footprint is centred on its middle; a 'v' door's badge sits low on its lintel
+    if (d.state === 'bigkey' && !d.shut) { const x = (d.x + 1) * TS, y = d.dir === 'h' ? (d.y + 1) * TS : (d.y + 2) * TS + 9; ctx.fillStyle = '#181425'; ctx.fillRect(x - 9, y - 5, 18, 10); ctx.fillStyle = '#feae34'; ctx.fillRect(x - 8, y - 4, 16, 8); sheets.key?.draw('idle', 0, x, y, { scale: 0.62 }); }
   }
   for (const f of M.furniture) {
-    const s = sheets['crypt_' + f.kind], x = f.x * TS, y = f.y * TS;
-    if (f.kind === 'stairs') s ? s.draw('idle', 0, x + 16, y + 16) : (ctx.fillStyle = '#5a6988', ctx.fillRect(x, y, 32, 32));
-    else if (f.kind === 'torch') s ? s.draw('burn', f.id * 97 + HUB.t * 1000, x + 8, y + 8) : (ctx.fillStyle = '#feae34', ctx.fillRect(x + 6, y + 4, 4, 6));
-    else if (f.kind === 'pot' && f.broken) s?.draw('broken', 0, x + 8, y + 8);
+    if (f.hidden) continue;
+    if (f.kind === 'pot' && f.broken) { sheets.crypt_pot?.draw('broken', 0, f.x * TS + 8, f.y * TS + 8); continue; }
+    if (f.kind === 'altar' && f.open) { cryptDrawThing(f); continue; }   // opened, the altar is the stair: it lies on the floor, under the hero who steps onto it
+    if (!CRYPT_FLAT.has(f.kind)) continue;
+    if (f.kind === 'stairs_down' && M.furniture.some(q => q.kind === 'altar' && q.open && q.x === f.x && q.y === f.y)) continue;   // the opened altar is the stair
+    cryptDrawThing(f);
   }
+  cryptMech('drawFloor', camx, camy);
   for (const s of M.sigils) {
     const u = clamp(s.t / CRYPT.sigil, 0, 1);
     if (sheets.crypt_sigil) sheets.crypt_sigil.draw('rise', u * 400, s.x, s.y + 2, { alpha: 0.55 + 0.45 * u });
@@ -96,32 +186,32 @@ function drawCryptFloor(camx, camy) {
     ctx.strokeStyle = `rgba(44,232,245,${a + 0.3})`; ctx.beginPath(); ctx.ellipse?.(w.x, w.y + 4, 13, 5, 0, 0, 6.283); ctx.stroke();
   }
 }
-// the actors' pass: pots, statues and chests that something can stand in front of or behind
+// the actors' pass: pots, statues, chests and furniture that something can stand in front of or behind
 function cryptSortables() {
   const out = [];
   for (const f of G.map.furniture || []) {
-    if (f.hidden || (f.kind === 'pot' && f.broken)) continue;
-    if (f.kind === 'pot' || f.kind === 'chest' || f.kind === 'statue') out.push({ sy: (f.y + 1) * TS, crypt: f });
-    else if (f.kind === 'bigchest') out.push({ sy: (f.y + 2) * TS - 2, crypt: f });
+    if (f.hidden || (f.kind === 'pot' && f.broken) || (f.kind === 'altar' && f.open) || !CRYPT_SORT.has(f.kind)) continue;
+    const h = (CRYPT_FOOT[f.kind] || [1, 1])[1];
+    out.push({ sy: f.kind === 'peg' && !f.up ? f.y * TS : (f.y + h) * TS - (h > 1 ? 2 : 0), crypt: f });
   }
+  for (const m of CRYPT_MECH) if (m.sortables) out.push(...m.sortables());
   return out;
 }
-function drawCryptFurniture(f) {
-  const x = f.x * TS, y = f.y * TS, s = sheets['crypt_' + f.kind];
-  if (f.kind === 'pot') s ? s.draw('idle', 0, x + 8, y + 8) : (ctx.fillStyle = '#b86f50', ctx.fillRect(x + 3, y + 3, 10, 12));
-  else if (f.kind === 'statue') s ? s.draw('idle', 0, x + 8, y) : (ctx.fillStyle = '#8b9bb4', ctx.fillRect(x + 2, y - 14, 12, 28));
-  else if (f.kind === 'bigchest') s ? s.draw(f.open ? 'open' : 'closed', 0, x + 16, y + 16) : (ctx.fillStyle = '#feae34', ctx.fillRect(x + 2, y + 10, 28, 20));
-  else if (f.kind === 'chest') sheets.chest.draw(f.open ? 'open' : 'closed', 0, x + 8, y + 8);
-}
+function drawCryptFurniture(f) { if (f.draw) f.draw(); else cryptDrawThing(f); }
 // darkness with banded pools of light: drawn at half resolution with hard steps, so it reads as pixel light
 let cryptLightCv = null;
 function drawCryptLight(camx, camy) {
+  drawCryptDark(camx, camy);
+  drawCryptFade();
+}
+function drawCryptDark(camx, camy) {
   const M = G.map, w = W >> 1, h = H >> 1, p = G.player;
   if (!cryptLightCv) { cryptLightCv = document.createElement('canvas'); cryptLightCv.width = w; cryptLightCv.height = h; }
   const g = cryptLightCv.getContext('2d');
   if (!g?.createRadialGradient?.(0, 0, 0, 0, 0, 1)) return;   // a context without gradients (the headless harness) draws no light
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(14,10,32,0.6)'; g.fillRect(0, 0, w, h);
+  const gl = cryptGloom();   // crypt_fire.js: depth, colour and the hero's light for this room
+  g.fillStyle = `rgba(${Math.round(gl.r)},${Math.round(gl.g)},${Math.round(gl.b)},${gl.a})`; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
   const pool = (x, y, r, a) => {
     x = (x - camx) / 2; y = (y - camy) / 2; r /= 2;
@@ -132,21 +222,43 @@ function drawCryptLight(camx, camy) {
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
   };
   const flick = i => Math.sin(HUB.t * 9 + i * 1.7) * 3 + Math.sin(HUB.t * 23 + i) * 2;
-  pool(p.x, p.y, 116, 1);
-  for (const f of M.furniture) if (f.kind === 'torch') pool(f.x * TS + 8, f.y * TS + 12, 66 + flick(f.id), 0.85);
+  pool(p.x, p.y, gl.hero, 1);
+  for (const f of M.furniture) {
+    if (f.hidden) continue;
+    if (f.kind === 'torch') pool(f.x * TS + 8, f.y * TS + 12, 66 + flick(f.id), 0.85);
+    else if (f.kind === 'lamp') pool(f.x * TS + 8, f.y * TS + 12, 72 + flick(f.id) * 0.5, 0.85);
+    else if (f.kind === 'brazier' && f.lit) pool(f.x * TS + 8, f.y * TS + 8, 64 + flick(f.id), 0.9);
+  }
   for (const s of M.sigils) pool(s.x, s.y, 34, 0.8);
+  for (const e of G.enemies) if (!e.dead && (e.boss || gl.a > 0.8)) pool(e.x, e.y, e.boss ? 48 : 24, 0.55);   // a guardian, and anything that moves in the Lightless Vault, carries a pale glow: seen before it reaches you
+  for (const h of G.hazards || []) pool(h.x, h.y, (h.r || 30) + 14, 0.7);
   for (const pr of G.projectiles) if (pr.type === 'fireball' || pr.type === 'lightning') pool(pr.x, pr.y, 40, 0.8);
   if (M.warp) pool(M.warp.x, M.warp.y - 10, 120, 1);
   for (const pk of G.pickups) if (pk.kind === 'key' || pk.kind === 'crypt_heart') pool(pk.x, pk.y, 36, 0.7);
-  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cryptLightCv, 0, 0, W, H);
+  cryptMech('light', pool);
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  if (gl.tint > 0.005) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(120,215,205,${Math.min(1, gl.tint * 4)})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }   // the vaults' air is green
+  ctx.drawImage(cryptLightCv, 0, 0, W, H);
   // a warm bloom on each flame
   ctx.globalCompositeOperation = 'lighter';
-  for (const f of M.furniture) if (f.kind === 'torch') {
+  for (const f of M.furniture) if (f.kind === 'torch' && !f.hidden) {
     const x = f.x * TS + 8 - camx, y = f.y * TS + 8 - camy, r = 26 + flick(f.id);
     const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(254,174,52,0.22)'); gr.addColorStop(1, 'rgba(254,174,52,0)');
     ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
+  for (const f of M.furniture) if (f.kind === 'lamp' && !f.hidden) {   // and a cold one on each drowned lamp
+    const x = f.x * TS + 8 - camx, y = f.y * TS + 8 - camy, r = 30 + flick(f.id) * 0.4;
+    if (x < -r || y < -r || x > W + r || y > H + r) continue;
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(44,232,245,0.2)'); gr.addColorStop(1, 'rgba(44,232,245,0)');
+    ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
   ctx.restore();
+}
+// the stair between floors: out to black, the teleport, back in
+function drawCryptFade() {
+  const F = G.floorFade; if (!F) return;
+  const u = clamp(F.t / CRYPT.fade, 0, 1), a = F.phase === 'out' ? u : 1 - u;
+  ctx.fillStyle = `rgba(24,20,37,${a})`; ctx.fillRect(0, 0, W, H);
 }
 // top centre: the room, and while a trial runs its clock; keys under the acorns on the right
 function drawCryptHud() {
@@ -160,25 +272,36 @@ function drawCryptHud() {
   if (M.keys) x += M.keys * 9 + 2;
   if (M.bigKey) { sheets.key.draw('idle', 0, x + 4, 46, { scale: 0.9 }); text('BIG', x + 12, 43, '#feae34', 6); }
 }
-// the corner map underground: only rooms you have seen, the one you stand in blinking, doors by state
+// the corner map underground: the floor you stand on (B1 or B2), rooms seen or known from the Map, the hero where they
+// really are, doors by state, the Compass's chests and boss
 function drawCryptMini() {
-  const M = G.map, gx = 6, gy = 32, cw = 14, ch = 8, cell = r => [gx + (r.tx / 30) * (cw + 2), gy + (r.ty / 17) * (ch + 2)];
-  ctx.fillStyle = 'rgba(24,20,37,0.65)'; ctx.fillRect(gx - 2, gy - 2, 3 * (cw + 2) + 2, 3 * (ch + 2) + 2);
-  for (const r of M.rooms) {
-    if (!r.seen) continue;
-    const [x, y] = cell(r), here = r === M.room;
-    ctx.fillStyle = r.trial?.state === 'done' ? '#3a4466' : r.trial ? '#68386c' : '#3a4466'; ctx.fillRect(x, y, cw, ch);
-    ctx.fillStyle = '#8b9bb4'; ctx.fillRect(x, y, cw, 1);
-    if (r.id === 'warden') { ctx.fillStyle = '#e43b44'; ctx.fillRect(x + 6, y + 3, 2, 2); }
-    if (here && (G.frame / 15 | 0) % 2 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 6, y + 3, 3, 3); }
+  const M = G.map, fl = M.floor, gx = 6, gy = 32, cw = 14, ch = 8, sx = cw + 2, sy = ch + 2, rooms = M.rooms.filter(r => r.floor === fl);
+  const oy = Math.min(...rooms.map(r => r.ty)), rowsN = (Math.max(...rooms.map(r => r.ty + r.th)) - oy) / 17;
+  const pt = (tx, ty) => [Math.round(gx + tx / 30 * sx), Math.round(gy + (ty - oy) / 17 * sy)];
+  const pw = 3 * sx + 18, ph = Math.ceil(rowsN) * sy + 2;   // a dark backing panel under the whole map and its floor label: room decor never shows through
+  ctx.fillStyle = '#181425'; ctx.fillRect(gx - 3, gy - 3, pw + 2, ph + 2);
+  ctx.fillStyle = 'rgba(24,20,37,0.94)'; ctx.fillRect(gx - 2, gy - 2, pw, ph);
+  text('B' + fl, gx + 3 * sx + 2, gy, '#8b9bb4', 6);
+  for (const r of rooms) {
+    if (!cryptRoomShown(r)) continue;
+    const [x, y] = pt(r.tx, r.ty), w = Math.round(r.tw / 30 * sx) - 2, h = Math.round(r.th / 17 * sy) - 2;
+    ctx.fillStyle = !r.seen ? '#262b44' : r.trial && r.trial.state !== 'done' ? '#68386c' : '#3a4466'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = r.seen ? '#8b9bb4' : '#3a4466'; ctx.fillRect(x, y, w, 1);
+    if (r.id === 'warden' && r.seen && r.trial?.state !== 'done') { ctx.fillStyle = '#e43b44'; ctx.fillRect(x + (w >> 1) - 1, y + (h >> 1) - 1, 3, 3); }
   }
   for (const d of M.doors) {
-    const a = M.rooms.find(r => r.id === d.rooms[0]), b = M.rooms.find(r => r.id === d.rooms[1]);
-    if (!a.seen && !b.seen) continue;
-    const [x, y] = cell(a);
-    ctx.fillStyle = d.state === 'bigkey' ? '#feae34' : d.state === 'locked' ? '#e43b44' : '#c0cbdc';
-    if (d.dir === 'v') ctx.fillRect(x + 6, y + ch, 2, 2); else ctx.fillRect(x + cw, y + 3, 2, 2);
+    const a = cryptRoomById(d.rooms[0]), b = cryptRoomById(d.rooms[1]);
+    if (a.floor !== fl || (d.state === 'secret') || !(cryptRoomShown(a) || cryptRoomShown(b))) continue;
+    const [x, y] = d.dir === 'v' ? pt(d.x + 1, d.y) : pt(d.x, d.y + 1);
+    ctx.fillStyle = d.state === 'bigkey' ? '#feae34' : d.state === 'locked' ? '#e43b44' : d.found ? '#fee761' : '#c0cbdc';
+    ctx.fillRect(x - 1, y - 1, 2, 2);
   }
+  for (const m of cryptCompassMarks()) {   // crypt_secrets.js: unopened chests in plain sight, and the Warden
+    if (m.floor !== fl) continue;
+    const [x, y] = pt(m.tx, m.ty);
+    if (m.kind === 'boss') { ctx.fillStyle = '#e43b44'; ctx.fillRect(x - 1, y - 1, 3, 3); } else { ctx.fillStyle = '#181425'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = '#fee761'; ctx.fillRect(x - 1, y - 1, 2, 2); }
+  }
+  if ((G.frame / 15 | 0) % 2 === 0) { const [x, y] = pt(G.player.x / TS, G.player.y / TS); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 1, 3, 3); }
 }
 // the item held high: the hero faces you with the prize overhead, rays turning behind it
 function drawItemGetHero(p, s, y) {

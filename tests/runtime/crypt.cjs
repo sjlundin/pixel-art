@@ -1,13 +1,15 @@
 // The Sunken Crypt (src/game/crypt.js, tools/regions/crypt.py) through the real simulation: the stair from the
 // meadow, the room-locked camera and its slide, shutter trials (seal, sigil tells, waves, the last beast, the
-// reward), keys and both locks, the big chest's item-get, the Warden's Heart Container (saved at once, +1 heart on
-// later expeditions, no region clear or mastery), pots, the way out, and a fresh crypt on the next expedition.
-const assert = require('node:assert/strict'), load = require('../harness.cjs');
+// reward), keys and both locks, the map chest, the pit's mini-boss and the big chest's item-get, the Warden's Heart
+// Container (saved at once, +1 heart on later expeditions, no region clear or mastery), pots, the way out, and a
+// fresh crypt on the next expedition. Floors, stairs, secrets and falls are crypt_floors.cjs.
+const assert = require('node:assert/strict'), load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 (async () => {
   const ms = await load(), g = ms.G, p = g.player;
   const key = (type, k) => ms.events[type]({ key: k, preventDefault() {} });
   const walk = (k, until, max = 600) => { key('keydown', k); let i = 0; while (i < max && !until()) { ms.tick(1); i++; } key('keyup', k); return i; };
   const room = id => g.map.rooms.find(r => r.id === id);
+  const at = (x, y) => { p.x = x; p.y = y; g.map.room = ms.cryptRoomAt(p.x, p.y + 4); };   // a test teleport that keeps the room's camera honest
   const meadow = g.map, gate = meadow.gates.find(q => q.to === 'crypt');
   assert(gate && gate.open, 'the crypt stair is an open passage in the meadow');
   assert(!ms.atlasEntries().some(e => e.region === 'crypt') || ms.worldAtlas.mode === 'local', 'an interior is not a world-map region');
@@ -46,43 +48,70 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   const smallKey = g.pickups.find(k => k.kind === 'key'); assert(smallKey, 'the hall rewards a small key');
   p.x = smallKey.x; p.y = smallKey.y + 6; ms.tick(5); assert.equal(g.map.keys, 1, 'key collected');
 
-  // the big lock refuses a small key; the ossuary's lock takes it
-  const bigDoor = g.map.doors.find(d => d.state === 'bigkey'), small = g.map.doors.find(d => d.id === 'ossuary-hall');
-  p.x = (bigDoor.x + 1) * 16; p.y = (bigDoor.y + 3) * 16 + 8; ms.tick(3);
-  assert.equal(bigDoor.state, 'bigkey'); assert.equal(g.map.keys, 1, 'the small key is not spent on the great lock');
+  // the ossuary's lock takes the key and spends it; a locked door that wants a key says so and stays shut
+  const small = g.map.doors.find(d => d.id === 'ossuary-hall'), vaultDoor = g.map.doors.find(d => d.id === 'vault-cistern');
+  assert.equal(small.state, 'locked'); assert.equal(vaultDoor.state, 'locked');
   p.x = (small.x + 2) * 16 + 8; p.y = (small.y + 1) * 16 - 4; ms.tick(3);
   assert.equal(small.state, 'open', 'a small key opens the ossuary'); assert.equal(g.map.keys, 0, 'and is spent');
+  assert.equal(g.map.solid[small.y * g.map.tw + small.x], 0, 'an open door lets you through');
 
   // pots break, free their tile, and are solid until then
-  const pot = g.map.furniture.find(f => f.kind === 'pot' && ms.cryptRoomAt(f.x * 16, f.y * 16) === hall);
+  const pot = g.map.furniture.find(f => f.kind === 'pot' && f.room === 'entry');
   const pi = pot.y * g.map.tw + pot.x; assert.equal(g.map.solid[pi], 1); ms.smashPot(pot); assert(pot.broken); assert.equal(g.map.solid[pi], 0);
 
-  // the ossuary's trial raises the big chest; opening it is an item-get that holds until read
+  // through the open door: the ossuary has no trial now; its chest waits for the push puzzle (solved here by decree)
   walk('ArrowLeft', () => g.map.room.id === 'ossuary' && !g.roomShift, 600);
-  const oss = room('ossuary'); assert.equal(oss.trial.state, 'sealing');
-  const chest = g.map.furniture.find(f => f.kind === 'bigchest'); assert(chest.hidden, 'the big chest waits for the trial');
-  ms.solveTrial(oss); assert(!chest.hidden); g.enemies = []; g.map.sigils = [];
-  p.x = (chest.x + 1) * 16; p.y = (chest.y + 2) * 16 + 12;
+  const oss = room('ossuary'); assert.equal(g.map.room, oss); assert.equal(oss.trial, null, 'the ossuary is a puzzle room, not a trial');
+  const mapChest = g.map.furniture.find(f => f.kind === 'chest' && f.contents === 'map'); assert(mapChest.hidden, 'the map chest waits for the puzzle');
+  assert.equal(g.map.solid[mapChest.y * g.map.tw + mapChest.x], 0, 'a hidden chest blocks nothing');
+  assert(ms.cryptSolve('ossuary')); assert(!mapChest.hidden); assert.equal(g.map.solid[mapChest.y * g.map.tw + mapChest.x], 1, 'a risen chest is solid'); assert(!ms.cryptSolve('ossuary'), 'a group is solved once');
+  g.enemies = []; at((mapChest.x + 1) * 16 + 14, (mapChest.y + 0.5) * 16 - 4);
+  walk('ArrowLeft', () => g.state === 'itemget', 60);
+  assert.equal(g.state, 'itemget'); assert(g.map.hasMap, 'the map chest gives the Map'); assert(mapChest.open);
+  ms.tick(70); ms.press('Enter'); assert.equal(g.state, 'play');
+  ms.render();
+
+  // the pit: the cistern drains, its door leads down into a sealed mini-boss room; the boss's fall raises the big chest
+  const cistern = room('cistern'), pit = room('pit'), pitDoor = g.map.doors.find(d => d.id === 'cistern-pit');
+  const wet = [pitDoor.x * 16 + 16, (pitDoor.y - 2) * 16 + 8];
+  assert.equal(g.map.solid[(pitDoor.y - 2) * g.map.tw + pitDoor.x], 1, 'deep water blocks the approach to the pit');
+  assert(ms.cryptDrain(true)); assert.equal(g.map.solid[(pitDoor.y - 2) * g.map.tw + pitDoor.x], 0, 'drained: the way south is open');
+  at(wet[0], wet[1]); g.enemies = []; ms.tick(1);
+  walk('ArrowDown', () => g.map.room === pit && !g.roomShift, 600);
+  assert.equal(g.map.room, pit); assert.equal(pit.trial.state, 'boss', 'the pit seals and its guardian wakes');
+  assert(g.map.doors.filter(d => d.rooms.includes('pit')).every(d => d.shut), 'the pit is sealed');
+  for (let i = 0; i < 600 && g.bossIntro; i++) ms.tick(1);
+  const guard = g.enemies.find(e => e.boss); assert(['gravekeeper', 'bone_knight'].includes(guard.type), 'the pit has a guardian (the Bone Knight stands in until the Gravekeeper is drawn)');
+  const bigChest = g.map.furniture.find(f => f.kind === 'bigchest'); assert(bigChest.hidden, 'the big chest waits for the guardian');
+  const clears = g.cleared.length; ms.killEnemy(guard);
+  assert.equal(g.cleared.length, clears, 'a mini-boss is not a region clear'); assert.notEqual(g.reg.crypt.state, 'cleared');
+  assert.equal(pit.trial.state, 'done'); assert(g.map.doors.filter(d => d.rooms.includes('pit')).every(d => !d.shut), 'the pit unseals');
+  assert(!bigChest.hidden, 'the big chest rises'); assert(!g.map.warp, 'no light home from the pit');
+  g.enemies = []; g.map.sigils = [];
+  at((bigChest.x + 1) * 16, (bigChest.y + 2) * 16 + 12);
   walk('ArrowUp', () => g.state === 'itemget', 60);
-  assert.equal(g.state, 'itemget'); assert(g.map.bigKey); assert(chest.open);
+  assert.equal(g.state, 'itemget'); assert(g.map.bigKey); assert(bigChest.open);
   const t0 = g.time; ms.tick(30); assert.equal(g.time, t0, 'the world waits while the prize is held up');
   ms.press('Enter'); assert.equal(g.state, 'itemget', 'a stray key press cannot skip it at once');
   ms.tick(50); ms.press('Enter'); assert.equal(g.state, 'play');
 
-  // the Warden: the great lock opens, the room seals, the boss falls without a region clear
-  p.x = (small.x - 3) * 16; p.y = (small.y + 1) * 16 - 2;
-  walk('ArrowRight', () => g.map.room.id === 'hall' && !g.roomShift, 600);
-  assert.equal(g.map.room.id, 'hall', 'back through the ossuary door');
-  p.x = 45 * 16; p.y = 20 * 16;
-  walk('ArrowUp', () => g.map.room.id === 'warden' && !g.roomShift, 600);
-  assert.equal(bigDoor.state, 'open'); assert.equal(room('warden').trial.state, 'boss');
+  // the Warden: the great lock refuses a missing key and opens to the big one; the room seals, the boss falls, no region clear
+  const bigDoor = g.map.doors.find(d => d.state === 'bigkey'), warden = room('warden');
+  assert.equal(bigDoor.id, 'warden-pit'); g.map.bigKey = false; g.map.keys = 1;
+  at((bigDoor.x + 2) * 16 + 8, (bigDoor.y + 1) * 16 - 4); ms.tick(3);
+  assert.equal(bigDoor.state, 'bigkey'); assert.equal(g.map.keys, 1, 'the small key is not spent on the great lock');
+  g.map.bigKey = true;
+  walk('ArrowLeft', () => g.map.room === warden && !g.roomShift, 600);
+  assert.equal(bigDoor.state, 'open'); assert.equal(warden.trial.state, 'boss');
+  const wcam = ms.cryptCamera(); assert(wcam.y >= warden.y && wcam.y <= warden.y + warden.h - 270, 'the big room scrolls inside its walls');
   for (let i = 0; i < 600 && g.bossIntro; i++) ms.tick(1);
   const boss = g.enemies.find(e => e.boss); assert.equal(boss.type, 'bone_knight');
-  const clears = g.cleared.length; ms.killEnemy(boss);
-  assert.equal(g.cleared.length, clears, 'the crypt is not a region clear (no mastery, no bank bonus)');
+  const clears2 = g.cleared.length; ms.killEnemy(boss);
+  assert.equal(g.cleared.length, clears2, 'the crypt is not a region clear (no mastery, no bank bonus)');
   assert.equal(g.choiceAt, 0, 'no go-home offer from the crypt');
   assert(g.map.doors.filter(d => d.rooms.includes('warden')).every(d => !d.shut));
   const heart = g.pickups.find(k => k.kind === 'crypt_heart'); assert(heart, 'the Warden leaves a Heart Container');
+  assert.match(g.banner.msg, /SECRETS 0\/2/, 'the clear banner counts the secrets');
   const max = p.maxHp; p.x = heart.x; p.y = heart.y + 6; ms.tick(3);
   assert.equal(g.state, 'itemget'); assert.equal(p.maxHp, max + 2); assert.equal(p.hp, p.maxHp);
   assert(ms.META.story.cryptHeart, 'unlocked permanently');
@@ -98,5 +127,5 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   ms.ward(); const g2 = ms.G;
   assert.equal(g2.player.maxHp, ms.HEROES[g2.heroKey].hp + 2, 'the Heart Container lasts');
   assert(!g2.maps.crypt, 'the crypt is rebuilt when next entered');
-  console.log('crypt ok: hall trial solved in', Math.round(g.time), 's of play; heart saved');
+  console.log('crypt ok: hall trial solved in', Math.round(g.time), 's of play; pit guardian, big key, Warden; heart saved');
 })().catch(e => { console.error(e); process.exit(1); });

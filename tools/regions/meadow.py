@@ -585,7 +585,32 @@ for x, y, rx, ry, s in LONG_GRASS: r.blob(x, y, rx, ry, "'", seed=s, wobble=.3, 
 r.set(118, 80, 'G'); r.prop(118, 80, 'crypt_entrance')
 r.obj('crypt', x=118, y=80, to='crypt', name='THE SUNKEN CRYPT')
 r.props = [p for p in r.props if not (p[2] != 'crypt_entrance' and abs(p[0] - 118) <= 1 and 79 <= p[1] <= 81)]
+# a weathered sign at the foot of the stair says why it is shut (the game gives it words: src/game/field.js)
+r.props = [p for p in r.props if (p[0], p[1]) != (120, 81)]
+r.set(120, 81, 'G'); r.prop(120, 81, 'sign'); r.obj('crypt_sign', x=120, y=81)
 r.landscape = [c for c in r.landscape if r.get(c[0], c[1]) != "'"]
+
+# ================================================================ 13. ember pockets (field-and-arena slice)
+# Two clearings cut into the woodland, each reached through a short neck walled with brambles that only the
+# crypt's Ember Lantern burns (src/game/field.js, docs/features/FIELD_SLICE.md). The game builds the brambles
+# and the cache chests except under ?classic=1, where the necks are plain grass openings into empty glades.
+# Thornhollow sits above the fairy spring; the Old Hayloft glade above the farm's drying shed.
+EMBER_POCKETS = [  # name, glade centre and radii, the neck's left column and rows (2 wide), bramble rows, cache tile
+    ('thornhollow', (11, 50, 5, 3), (14, 52, 55), (54, 55), (10, 49)),
+    ('hayloft', (30, 40, 5, 3), (26, 43, 46), (45, 46), (30, 39)),
+]
+for name, (cx, cy, rx, ry), (nx, ny0, ny1), _, cache in EMBER_POCKETS:
+    r.blob(cx, cy, rx, ry, 'G', seed=900 + cx, wobble=.12, only='F')
+    r.rect(nx, ny0, nx + 1, ny1, 'G')
+    x0, y0, x1, y1 = cx - rx - 1, cy - ry - 1, cx + rx + 1, ny1
+    r.props = [p for p in r.props if not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1)]
+r.landscape = [c for c in r.landscape if r.get(c[0], c[1]) not in 'F']
+EMBER = {n: {'brambles': [[x, y] for y in rows for x in (nx, nx + 1)], 'cache': list(cache)}
+         for n, _, (nx, _a, _b), rows, cache in EMBER_POCKETS}
+# The Fallen Oak trail: a thorn wall across the clearing before the west gate, so the Woods wait for the lantern.
+# Burnt once, it stays open (META.story.ember_trail). Column 13 is the narrowest full cut (checked below).
+EMBER['trail'] = {'brambles': [[13, y] for y in range(80, 88)], 'cache': None, 'permanent': True}
+r.obj('ember', pockets=EMBER)
 
 if __name__ == '__main__':
     scale = 4
@@ -596,4 +621,11 @@ if __name__ == '__main__':
                'spring': (17, 64), 'vault gate': (148, 90), 'great gate': (AX, CLIFF0 + 2),
                'windmill': (55, 66), 'barn': (30, 71), 'fork west': (66, 80), 'fork east': (110, 80), 'crypt': (118, 81)}
     ok = report(r, (AX, WARD_Y1 + 3), targets, ROOT, scale)
+    # the trail's thorn wall must really seal the west gate (brambles count as solid here)
+    for x, y in EMBER['trail']['brambles']: assert r.get(x, y) not in 'XMhFw#B', ('trail bramble on solid ground', x, y)
+    saved = [(x, y, r.get(x, y)) for x, y in EMBER['trail']['brambles']]
+    for x, y, _ in saved: r.set(x, y, 'h')
+    seen, _ = r.walkable_from(AX, WARD_Y1 + 3)
+    for x, y, ch in saved: r.set(x, y, ch)
+    if seen[82][9]: print('  TRAIL BRAMBLES DO NOT SEAL THE WEST GATE'); ok = False
     sys.exit(0 if ok else 1)

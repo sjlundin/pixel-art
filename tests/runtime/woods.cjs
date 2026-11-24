@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const load=require('../harness.cjs');
+const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 (async()=>{
  const ms=await load();
  ms.META.story.violet=true;ms.META.story.woodsLead=true;ms.start('woodsTrail');

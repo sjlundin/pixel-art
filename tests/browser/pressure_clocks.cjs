@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {launch,openGame,shotDir}=require('../browser.cjs');
 (async()=>{const browser=await launch();try{
  for(const [name,width,height] of [['fresh',1440,810],['established',640,360]]){
-  const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await openGame(page,'pressure-'+name,{onboarding:name==='fresh'});
+  const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await openGame(page,'pressure-'+name,{onboarding:name==='fresh',query:'dbg=1&headless=1&classic=1'});   // the classic blend's clocks
   const click=async(x,y)=>{const b=await page.locator('#game').boundingBox();await page.mouse.click(b.x+x*b.width/480,b.y+y*b.height/270);};
   const shot=async label=>{await page.evaluate(()=>__MS.render());await page.screenshot({path:path.join(shotDir('pressure-clocks'),name+'-'+label+'.png')});};
   await page.evaluate(()=>{const m=__MS;m.start('ward');m.G.openingThought=false;m.G.waypointTutorial=false;m.META.journey.owned=true;m.META.story.gateLead=true;m.warp(88,60);m.G.spawnT=10000;});

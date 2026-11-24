@@ -29,14 +29,14 @@ const STAT_ORDER = Object.keys(STATS);
 // (more shots, more often), Might on Violet. Nothing is gated by hero; it is only slightly better somewhere.
 // Heroes unlock in step with the regions: charting a region recruits the hero suited to the one beyond it.
 const HEROES = {
-  pip: { name: 'Pip', sheet: 'pip_refined', portrait: 'pip', hp: 6, speed: 72, weapon: 'slash', dmgMul: 1, area: 1.15, kb: 1.3, magnet: 0, blurb: 'ALL-ROUNDER',
+  pip: { name: 'Pip', sheet: 'pip_24', portrait: 'pip', hp: 6, speed: 72, weapon: 'slash', dmgMul: 1, area: 1.15, kb: 1.3, magnet: 0, blurb: 'ALL-ROUNDER',
     traitName: 'BROAD SWINGS', trait: '+15% AREA +30% KB',
     passive: 'guard', passiveName: 'STAR GUARD', passiveDesc: 'Blocks one hit every 20s', exclusive: 'hammer', perk: '+1 HEART', perk2: 'GUARD EVERY 14S' },
-  violet: { name: 'Violet', sheet: 'violet_density', portrait: 'violet', hp: 4, speed: 68, weapon: 'fireball', dmgMul: 1.2, magnet: 0, blurb: 'GLASS CANNON',
+  violet: { name: 'Violet', sheet: 'violet_24', portrait: 'violet', hp: 4, speed: 68, weapon: 'fireball', dmgMul: 1.2, magnet: 0, blurb: 'GLASS CANNON',
     traitName: 'SPELLFIRE', trait: '+20% DAMAGE',
     passive: 'hex', passiveName: 'HEX', passiveDesc: 'Kills have a 10% chance to explode', exclusive: 'ice_shard', perk: 'x1.35 DAMAGE', perk2: 'HEX CHANCE 18%',
     unlock: { text: 'HELP VIOLET DEFEAT THE KING', test: () => !!META.story.violet || regionClears('meadow') > 0 } },
-  fern: { name: 'Fern', sheet: 'fern_density', portrait: 'fern', hp: 4, speed: 86, weapon: 'boomerang', dmgMul: 1, amount: 1, magnet: 20, blurb: 'FAST. MAGNETIC',
+  fern: { name: 'Fern', sheet: 'fern_24', portrait: 'fern', hp: 4, speed: 86, weapon: 'boomerang', dmgMul: 1, amount: 1, magnet: 20, blurb: 'FAST. MAGNETIC',
     traitName: 'QUIVER', trait: '+1 PROJECTILE',
     passive: 'quickstep', passiveName: 'QUICKSTEP', passiveDesc: 'Getting hit makes her fast for 2s', exclusive: 'whip', perk: '+10 SPEED', perk2: 'QUICKSTEP LASTS 4S',
     unlock: { text: 'BRING THE RANGER JOURNAL HOME', test: () => !!META.story.fern || regionClears('hollow') > 0 } },

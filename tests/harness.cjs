@@ -9,6 +9,7 @@
 //   storage   Map seeding localStorage (default: existing garden, before map onboarding)
 //   onboarding true starts with empty storage to test the first-map journey
 //   search    location.search seen by the game (default '?dbg=1'; the debug API needs dbg)
+//   classic   true plays the pre-2026-10-06 blended game (?classic=1: waves, XP gems, the clock) instead of field and arena
 //   start     spawn key to start at, 'ward' by default; false leaves the game on the title screen
 //   dismissTutorial  press Enter once if the first-waypoint tutorial is showing (default true)
 //   seed      repeatable random sequence (default MS_TEST_SEED or 'meadow')
@@ -80,7 +81,7 @@ async function loadGame(opts = {}) {
       setItem: (k, v) => { storage.set(k, String(v)); },
       removeItem: k => { storage.delete(k); },
     },
-    location: { search: opts.search === undefined ? '?dbg=1' : opts.search, reload: noop },
+    location: { search: (opts.search === undefined ? '?dbg=1' : opts.search) + (opts.classic ? '&classic=1' : ''), reload: noop },
     addEventListener: listen,
     requestAnimationFrame: noop, setTimeout: () => 0, clearTimeout: noop,
     innerWidth: 960, innerHeight: 540, devicePixelRatio: 1,

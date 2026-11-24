@@ -17,7 +17,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    for(let f=0;f<15;f++)for(const flip of [false,true])for(const white of [false,true]){
     ctx.clearRect(0,0,480,270);s.drawFrame(f,12,12,{flip,white});
     g.clearRect(0,0,48,48);g.save();if(flip){g.translate(48,0);g.scale(-1,1)}
-    g.drawImage(white?s.white:s.img,f*48,0,48,48,0,0,48,48);g.restore();
+    g.drawImage(white?s.white:s.img,f*24,0,24,24,0,0,48,48);g.restore();   // native 24px art, upscaled 2x on the 960x540 buffer
     const wanted=pixels(g);exact &&= pixels(ctx).every((v,i)=>v===wanted[i]);
    }
    const idle=[0,649,650,1149,1150,1799,1800,1919,1920].map(t=>s.frame('idle',t));
@@ -31,11 +31,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    try{ms.META.hero='fern';ms.menu('hall')}finally{proto.drawImage=draw}
    return {buffer,logical,source,exact,idle,walk,hurt,npc,crops,hero:ms.G.hero.sheet};
   });
-  assert.deepEqual(result.buffer,[960,540]);assert.deepEqual(result.logical,[24,24]);assert.deepEqual(result.source,[48,48]);
-  assert.equal(result.exact,true,'All 15 frames, facing and white flashes retain every source pixel');
+  assert.deepEqual(result.buffer,[960,540]);assert.deepEqual(result.logical,[24,24]);assert.deepEqual(result.source,[24,24]);
+  assert.equal(result.exact,true,'All 15 frames, facing and white flashes draw every source pixel at 2x');
   assert.deepEqual(result.idle,[0,0,1,1,2,2,3,3,0]);assert.deepEqual(result.walk,[4,5,6,7,8,9,10,11,4]);
-  assert.deepEqual(result.hurt,[12,false,true]);assert.equal(result.npc,'pip_refined');assert.equal(result.hero,'pip_refined');
-  assert(result.crops.length>0);assert(result.crops.every(([x,y,w,h])=>x%48===0&&y===0&&w===48&&h===48));
+  assert.deepEqual(result.hurt,[12,false,true]);assert.equal(result.npc,'pip_24');assert.equal(result.hero,'pip_24');
+  assert(result.crops.length>0);assert(result.crops.every(([x,y,w,h])=>x%24===0&&y===0&&w===24&&h===24));
   await page.screenshot({path:path.join(out,'hero-menu.png')});
   await page.evaluate(()=>{__MS.press('Escape');__MS.G.hero=__MS.HEROES.fern;__MS.inspect(87,38);__MS.render()});
   await page.screenshot({path:path.join(out,'town.png')});

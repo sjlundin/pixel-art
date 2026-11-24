@@ -5,8 +5,8 @@ function fieldControls() {
     const k=HUB.near;
     // A single local cue and a generous 24px target share the same camera transform.
     list.push({bubble:true,marker:keeperQuestMarker(k),x:Math.round(k.x-aimCamera.x)-12,
-      y:Math.round(k.y-aimCamera.y-(k.npc?Math.max(24,sheets[k.npc].h+4):28))-12,w:24,h:24,key:'e'});
-  }else if(G.nearHome||G.nearGate)list.push({label:G.nearHome?'Home [E]':REGION_DEFS[G.nearGate.to]?.interior?'Enter [E]':G.map.rooms?'Stair [E]':'Trail [E]',x:182,y:242,w:116,h:24,key:'e'});
+      y:Math.round(k.y-aimCamera.y-(k.npc?Math.max(24,sheets[k.npc].h+4):k.role==='sign'?20:28))-12,w:24,h:24,key:'e'});
+  }else if(G.nearHome||G.nearGate?.open)list.push({label:G.nearHome?'Home [E]':REGION_DEFS[G.nearGate.to]?.interior?'Enter [E]':G.map.rooms?'Stair [E]':'Trail [E]',x:182,y:242,w:116,h:24,key:'e'});
   return list;
 }
 function minimapRect(){return {x:5,y:31,w:Math.round(G.map.tw/3)+2,h:Math.round(G.map.th/3)+2};}

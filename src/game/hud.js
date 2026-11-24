@@ -23,8 +23,8 @@ function drawIcon(name, x, y, scale) {
 }
 function drawPassiveIcon(def, x, y, scale) { if (def.stat) sheets.ui_stat.draw(def.stat, 0, x, y, { scale: (scale || 1) * 1.6 }); else drawIcon(def.icon, x, y, scale); }
 function drawHud() {
-  drawGatewayHud();
-  const p = G.player, hs = sheets.ui_heart, M = G.map, R = curReg(), ward = inWard(p.x, p.y);
+  drawGatewayHud(); drawLanternHud();
+  const p = G.player, hs = sheets.ui_heart, M = G.map, R = curReg();
   for (let i = 0; i < p.maxHp / 2; i++) { const v = p.hp - i * 2; hs.draw(v >= 2 ? 'full' : v === 1 ? 'half' : 'empty', 0, 10 + i * 10, 12); }
   const bs = sheets.ui_bar, bx = 6, by = 20, bw = 120;
   bs.draw('left', 0, bx + 4, by + 4); for (let x = bx + 8; x < bx + bw - 8; x += 8) bs.draw('mid', 0, x + 4, by + 4); bs.draw('right', 0, bx + bw - 4, by + 4);
@@ -35,11 +35,12 @@ function drawHud() {
   const qc = !G.begun ? '#8b9bb4' : cleared ? '#63c74d' : R.night ? '#b55088' : R.T < 60 ? '#e43b44' : '#fee761';
   const pressure=pressureSnapshot();
   if(M.rooms)drawCryptHud();
+  else if(drawFieldHud()){}   // the slice's field and King's ring (field.js)
   else {
   text(pressure.clock,W/2,2,qc,6,'center');
   text(gatewayActive()?'FILL THE RING':!G.begun ? '--:--' : cleared ? 'DAWN' : R.night ? 'NIGHT' : fmtTime(R.T),W/2,12,qc,gatewayActive()?7:10,'center');
   }
-  if(!gatewayActive()&&!M.rooms)text(G.begun?'PRESSURE '+fmtTime(G.time)+(pressure.extraDamage?' +HIT':''):'SAFE IN TOWN',W/2,25,'#c0cbdc',6,'center');
+  if(!gatewayActive()&&!M.rooms&&!fieldOn())text(G.begun?'PRESSURE '+fmtTime(G.time)+(pressure.extraDamage?' +HIT':''):'SAFE IN TOWN',W/2,25,'#c0cbdc',6,'center');
   if (G.risk && (G.frame / 20 | 0) % 2 === 0) text('ALL AT STAKE', W / 2 + 40, 10, '#e43b44', 6);
   sheets.ui_icons.draw('skull', 0, W - 60, 12); text(String(G.kills), W - 52, 8, '#ffffff');
   // the bank is always the number you own; what this run has picked up rides underneath until the expedition ends (active runs cannot resume after reload)
@@ -88,22 +89,7 @@ function drawHud() {
   let rx = 6; for (const e in G.res) { text(RESONANCE[e].name, rx, H - 36, ELEMENTS[e].color, 5); rx += RESONANCE[e].name.length * 5 + 6; }
   const bosses = G.enemies.filter(e => e.boss);
   bosses.forEach((b, n) => { text((b.enraged ? 'ENRAGED ' : '') + ETYPES[b.type].title, W / 2, 30 + n * 14, b.enraged ? '#b55088' : '#e43b44', 6, 'center'); ctx.fillStyle = '#181425'; ctx.fillRect(W / 2 - 61, 38 + n * 14, 122, 6); ctx.fillStyle = b.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(W / 2 - 60, 39 + n * 14, Math.max(0, Math.round(120 * b.hp / b.maxHp)), 4); });
-  const objective=worldObjective(),notice=G.banner&&G.banner.msg!==objective;
-  if (notice) drawHudNotice(G.banner.msg,G.banner.color,Math.min(1,G.banner.t*2));
-  // a new objective is announced for a few seconds and then leaves the screen; the map (M) keeps the full quest list
-  if (!notice&&!bosses.length && G.state==='play'&&!HUB.menu && G.questShow>0) drawHudNotice(objective,'#fee761',Math.min(1,G.questShow));
-  // the prompt line at the foot of the screen
-  let prompt = null, pc = '#fee761';
-  if (ward && !G.begun) prompt = canAdventure()?'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.':'VISIT TAM BY THE SOUTH GATE BEFORE SETTING OFF.';
-  if (HUB.near) prompt = null; // The local bubble shows interaction range without another banner.
-  else if (G.nearHome) { prompt = 'ENTER: STEP INTO THE WAYSTONE AND GO HOME'; pc = (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff'; }
-  else if (G.nearGate) {
-    const g = G.nearGate, r = REGION_DEFS[g.to];
-    prompt = g.open && r?.interior ? `DESCEND INTO ${r.name}` : g.open && G.map.rooms ? 'CLIMB THE STAIR BACK TO THE MEADOW' : g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND`;
-    pc = '#8b9bb4';
-    if (r && r.future) text('(NOT BUILT YET: ' + r.hint + ')', W / 2, H - 40, '#5a6988', 5, 'center');
-  }
-  if (prompt && G.state === 'play' && !HUB.menu) text(prompt, W / 2, H - 30, pc, Math.min(6,Math.floor((W-12)/prompt.length)), 'center');
+  drawMessageRow(hudMessage());
   if (G.fast) text('FAST x4', W / 2, 250, '#f77622', 6, 'center');
   if (manualSwordAim && aimPointer && G.state === 'play' && !HUB.menu) {
     const x = Math.round(aimPointer.x), y = Math.round(aimPointer.y);
@@ -112,14 +98,37 @@ function drawHud() {
     ctx.fillRect(x, y - 5, 1, 3); ctx.fillRect(x, y + 3, 1, 3);
   }
   if (G.bot) text('AUTOPILOT', W / 2, 258, '#f77622', 6, 'center');
-  const discoveries=[...new Set(combatTextLayout().discoveries.map(t=>t.str))].slice(-2);
-  if(!notice&&G.questShow<=0)discoveries.forEach((s,i)=>text(s,W/2,H-64+i*10,'#c0cbdc',6,'center'));
   drawFieldControls();
 }
-function drawHudNotice(message,color,alpha){
-  const lines=wrap(message,38),y=H-76;
-  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgba(19,22,38,.9)';ctx.fillRect(100,y-4,280,lines.length*10+8);
-  lines.forEach((line,i)=>text(line,W/2,y+i*10,color,7,'center'));ctx.restore();
+// The message row: one line of words at a time, always in the same place above the slots. Whatever happened (a
+// banner) speaks first, then what you stand at (a gate, the waystone home), then a new objective, then the town's
+// welcome, then what a beast is weak to. A waiting objective keeps its few seconds until the row is free (update.js).
+function hudMessage() {
+  if (G.state !== 'play' || HUB.menu || G.bossIntro) return null;
+  if (G.banner) return { kind: 'banner', msg: G.banner.msg, color: G.banner.color, alpha: Math.min(1, G.banner.t * 2) };
+  const p = G.player, near = HUB.near ? null : hudPrompt();   // a keeper or sign shows its own bubble instead
+  if (near) return near;
+  if (G.questShow > 0 && !G.enemies.some(e => e.boss && !e.dead)) return { kind: 'quest', msg: worldObjective(), color: '#fee761', alpha: Math.min(1, G.questShow) };
+  if (!HUB.near && inWard(p.x, p.y) && !G.begun) return { kind: 'ward', msg: canAdventure() ? 'MAPLE GARDEN. VISIT THE KEEPERS OR LEAVE THROUGH THE SOUTH GATE.' : 'VISIT TAM BY THE SOUTH GATE BEFORE SETTING OFF.', color: '#8b9bb4', alpha: 1 };
+  const d = combatTextLayout().discoveries;
+  return d.length ? { kind: 'discovery', msg: d[d.length - 1].str, color: '#c0cbdc', alpha: 1 } : null;
+}
+function hudPrompt() {
+  if (G.nearHome) return { kind: 'prompt', msg: 'ENTER: STEP INTO THE WAYSTONE AND GO HOME', color: (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff', alpha: 1 };
+  const g = G.nearGate; if (!g) return null;
+  const r = REGION_DEFS[g.to];
+  if (!g.open && g.sealed) return { kind: 'prompt', msg: g.sealed, color: '#c98ee6', alpha: 1 };
+  const msg = g.open && r?.interior ? `DESCEND INTO ${r.name}` : g.open && G.map.rooms ? 'CLIMB THE STAIR BACK TO THE MEADOW' : g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND` + (r?.future ? ' (NOT BUILT YET: ' + r.hint + ')' : '');
+  return { kind: 'prompt', msg, color: '#c0cbdc', alpha: 1 };
+}
+function drawMessageRow(m) {
+  if (!m || !m.msg) return;
+  const lines = wrap(m.msg, 50).slice(0, 3), w = Math.max(...lines.map(l => l.length)) * 7 + 16, h = lines.length * 10 + 7, y = H - 40 - h;
+  ctx.save(); ctx.globalAlpha = m.alpha;
+  ctx.fillStyle = 'rgba(19,22,38,.9)'; ctx.fillRect(Math.round(W / 2 - w / 2), y, w, h);
+  ctx.fillStyle = '#3a4466'; ctx.fillRect(Math.round(W / 2 - w / 2), y + h - 1, w, 1);
+  lines.forEach((l, i) => text(l, W / 2, y + 4 + i * 10, m.color, 7, 'center'));
+  ctx.restore();
 }
 // The full-resolution field atlas is isolated from combat and balance code.
 function drawMapOverlay() { renderPixelMap(); }

@@ -13,10 +13,10 @@ const assert=require('node:assert/strict'),path=require('node:path');
     const expected=document.createElement('canvas');expected.width=48;expected.height=48;
     const g=expected.getContext('2d');g.imageSmoothingEnabled=false;
     let exact=true;
-    for(let f=0;f<s.img.width/48;f++)for(const flip of [false,true])for(const white of [false,true]){
+    for(let f=0;f<s.img.width/24;f++)for(const flip of [false,true])for(const white of [false,true]){
      ctx.clearRect(0,0,480,270);s.drawFrame(f,12,12,{flip,white});
      g.clearRect(0,0,48,48);g.save();if(flip){g.translate(48,0);g.scale(-1,1)}
-     g.drawImage(white?s.white:s.img,f*48,0,48,48,0,0,48,48);g.restore();
+     g.drawImage(white?s.white:s.img,f*24,0,24,24,0,0,48,48);g.restore();   // native 24px art, upscaled 2x on the 960x540 buffer
      const wanted=g.getImageData(0,0,48,48).data;
      exact &&= ctx.getImageData(0,0,48,48).data.every((v,i)=>v===wanted[i]);
     }
@@ -31,11 +31,11 @@ const assert=require('node:assert/strict'),path=require('node:path');
      sheet:ms.G.hero.sheet,idle:[0,899,900,1049,1050].map(t=>s.frame('idle',t)),
      walk:[0,110,220,330,440].map(t=>s.frame('walk',t)),hurt:[s.done('hurt',159),s.done('hurt',160)]};
    },hero);
-   assert.deepEqual(result.source,[48,48]);assert.deepEqual(result.logical,[24,24]);
-   assert(result.exact);assert(result.town);assert.equal(result.violet,'violet_density');
-   assert(result.crops.length>0);assert(result.crops.every(([x,y,w,h])=>x%48===0&&y===0&&w===48&&h===48));
+   assert.deepEqual(result.source,[24,24]);assert.deepEqual(result.logical,[24,24]);
+   assert(result.exact);assert(result.town);assert.equal(result.violet,'violet_24');
+   assert(result.crops.length>0);assert(result.crops.every(([x,y,w,h])=>x%24===0&&y===0&&w===24&&h===24));
    if(hero!=='pip'){
-    assert.equal(result.sheet,hero+'_density');assert.deepEqual(result.idle,[0,0,1,1,0]);
+    assert.equal(result.sheet,hero+'_24');assert.deepEqual(result.idle,[0,0,1,1,0]);
     assert.deepEqual(result.walk,[2,3,4,5,2]);assert.deepEqual(result.hurt,[false,true]);
    }
    await page.screenshot({path:path.join(out,hero+'-menu.png')});
@@ -62,6 +62,6 @@ const assert=require('node:assert/strict'),path=require('node:path');
   const fern=await page.evaluate(()=>{return __MS.buildWorld('woods').keepers.find(k=>k.role==='rangerLodge').npc});
   assert.equal(fern,'holy_book','The lodge holds the journal, not a second playable Fern');
   assert.deepEqual(errors,[]);
-  console.log('PASS: every playable hero retains 48px detail at 24px world size; timing, menu crops, town/rescue actors, combat and keyboard movement.');
+  console.log('PASS: every playable hero draws native 24px art at its 24px world size; timing, menu crops, town/rescue actors, combat and keyboard movement.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

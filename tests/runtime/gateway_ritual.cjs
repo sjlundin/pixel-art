@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),load=require('../harness.cjs');
+const assert=require('node:assert/strict'),load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 function talk(ms,role){
   const k=ms.G.map.keepers.find(k=>k.role===role);
   ms.warp((k.x-8)/16,(k.y-8)/16);ms.G.spawnT=1000;ms.tick(1);ms.press('Enter');

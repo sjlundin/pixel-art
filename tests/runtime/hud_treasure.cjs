@@ -22,9 +22,10 @@ const assert=require('node:assert/strict'),load=require('../harness.cjs');
   assert.deepEqual([...seen].sort(),['none',...spots].sort(),'Both spots and the empty roll all happen');
   // No chest tile is blocked by a solid prop, so walking into it opens the lid.
   for(const [x,y] of M.objects.treasure.spots)assert.equal(M.solid[y*M.tw+x],0,`Chest spot ${x},${y} must be walkable`);
-  // The quest line announces a change for a few seconds, then leaves the screen.
+  // The quest line announces a change for a few seconds, then leaves the screen. It waits while a banner holds
+  // the one message row, so allow the arrival banner its turn first.
   ms.tick(1);assert(g.questShow>0,'The first objective is announced');
-  ms.tick(60*7);assert.equal(g.questShow,0,'The announcement fades out');
+  ms.tick(60*12);assert.equal(g.questShow,0,'The announcement fades out');
   ms.warp(93,41);ms.tick(1);ms.press('Enter');assert.equal(ms.HUB.menu.t.role,'gateLead');ms.press('Enter');
   assert.match(ms.worldObjective(),/FIND MORREL/);ms.tick(1);assert(g.questShow>5,'A new objective is announced again');
   // Gold is gone: nothing tracks coins, and the stake is acorns, time, kills and bonuses.

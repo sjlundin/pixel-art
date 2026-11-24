@@ -86,7 +86,7 @@ function killEnemy(e) {
   } else {
     // The shorter summoning preserves build growth while its waves arrive sooner.
     const v = d.xp*(e.ritual?GATEWAY_RITUAL.xpMultiplier:1), kind = v >= 10 ? 'gem_red' : v >= 3 ? 'gem_green' : 'gem_blue';
-    dropGem(e.x, e.y, kind, v);
+    if (!fieldQuiet()) dropGem(e.x, e.y, kind, v);   // the slice's field gives no XP (field.js)
     const reward = enemyDropKind(Math.random(), G.mods.luck);
     if (reward) G.pickups.push({ kind: reward, x: e.x, y: e.y, t: 0 });
     if (G.mods.hex && Math.random() < G.mods.hex) explode(e.x, e.y, Math.max(2, Math.round(4 * G.mods.dmg)), 24, true, 'fire', 0, combatSource('hero:violet', 'hex', e.combatLethalSource?.owner || null));

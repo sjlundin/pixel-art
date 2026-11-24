@@ -2,7 +2,7 @@
 // DOM-free Node harness (tests/harness.cjs). Only the meadow is loaded and a legacy single save is
 // seeded, as when this suite was written.
 const fs=require('fs'),path=require('path');
-const load=require('../harness.cjs');
+const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 const root=path.resolve(__dirname,'../..');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'export/manifest.json')));
 const noop=()=>{};
@@ -46,7 +46,7 @@ const noop=()=>{};
  if(Math.floor(ms.G.player.x/16)!==85)throw Error('Hero cannot cross the garden bridge');
  const wizard=m.keepers.find(k=>k.menu==='unlocks');
  if(wizard.npc!=='garden_elwin'||wizard.s!=='zen_wizard_house')throw Error('Wizard role not wired');
- for(const hero of ['pip','fern','violet']){ms.G.hero=ms.HEROES[hero];ms.render();const s=ms.sheets[ms.G.hero.sheet];if(s.w!==24||s.h!==24||s.sourceW!==48||s.sourceH!==48)throw Error('Hero art or logical size missing');}
+ for(const hero of ['pip','fern','violet']){ms.G.hero=ms.HEROES[hero];ms.render();const s=ms.sheets[ms.G.hero.sheet];if(s.w!==24||s.h!==24||s.sourceW!==24||s.sourceH!==24)throw Error('Hero art or logical size missing');}
  for(const menu of ['hall','shrine','shop','unlocks','records','bestiary','setout']){ms.menu(menu);ms.render();ms.press('Escape');}
  // Verify real text extents for every entry, including late-game/locked content.
  const checkMenuText=label=>{

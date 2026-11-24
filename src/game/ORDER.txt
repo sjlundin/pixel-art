@@ -42,6 +42,17 @@ weapons.js
 roll.js
 cuttables.js
 crypt.js
+crypt_floors.js
+crypt_blocks.js
+crypt_fire.js
+crypt_pegs.js
+crypt_traps.js
+crypt_pits.js
+crypt_water.js
+crypt_secrets.js
+crypt_gravekeeper.js
+field.js
+boss_patterns.js
 update.js
 
 # drawing

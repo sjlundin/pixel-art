@@ -5,7 +5,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
   try {
     const page = await browser.newPage(), errors = [], dir = shotDir('preparation');
     page.on('pageerror', e => errors.push(e.message));
-    await openGame(page, 'preparation');
+    await openGame(page, 'preparation', { query: 'dbg=1&headless=1&classic=1' });   // the classic blend (full shrine stats, the clock)
     await page.evaluate(() => document.fonts.ready);
     const shot = async name => {
       await page.evaluate(() => __MS.render());

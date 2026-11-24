@@ -34,6 +34,7 @@ function hallHeroes(m) { return m.t.hero ? [m.t.hero] : [...HERO_ORDER,null]; }
 function farmBeaconLit() { return !!G.maps.meadow?.beacons.find(b=>b.tx===43&&b.ty===60)?.lit; }
 function worldObjective() {
   if(G.map?.rooms)return cryptObjective();
+  if(SLICE){const o=fieldObjective();if(o)return o;}
   if(G.regionKey==='meadow'&&META.story.gatewayReward&&!META.story.alderGrimoire)return 'MEET ALDER EAST OF THE TOWN FOUNTAIN - A GRIMOIRE GIFT - M: MAP';
   if(G.regionKey==='meadow'&&gatewayAvailable()&&!META.story.gatewayReward)return gatewayActive()?'KEEP THE COVENANT CANDLE ALIVE - STAY INSIDE THE RUNES':META.story.gatewayPowered?'GATEWAY KINDLED - OPEN THE CHEST BEHIND THE ARCH':META.story.gatewayLead?'VIOLET: MEET ALDER AT THE SOUTHEAST GATEWAY - M: MAP':'TALK TO VIOLET - A FLAME BEFORE THE WOODS';
   if(!canAdventure())return META.journey.owned?'TALK TO TAM BESIDE THE SOUTH GATE':'FETCH YOUR MAP FROM TAM BY THE SOUTH GATE';
@@ -86,7 +87,8 @@ function openKeeper(t) {
   if(t.role==='lanternrest'&&G.map.campState==='restored')t={...t,line:META.camps.lanternrest?'Lanternrest shines again. Its path is known to the town. Rest here before choosing your next expedition.':'The light has returned. Carry this discovery home to secure the route, or explore deeper with it at stake.'};
   if(t.hero==='violet'&&!META.story.woodsLead&&!gatewayAvailable())t={...t,menu:'errand',role:'woodsLead',title:'BEYOND THE FALLEN OAK',line:'Those creatures came from the Woods. I know an old trail to Lanternrest. Restore its waystone and we can explore from there.'};
   if(t.shop==='apothecary'&&!apothecaryOpen()) t={...t,npc:null,menu:'note',who:'MORREL\'S NOTE',line:apothecaryNote()};
-  HUB.menu = { kind: t.menu, t, sel: 0, msg: null };
+  if(t.role==='sign')t={...t,line:signText(t.sign)};
+  HUB.menu ={ kind: t.menu, t, sel: 0, msg: null };
   if (t.menu === 'hall') HUB.menu.sel = Math.max(0, hallHeroes(HUB.menu).indexOf(META.hero));
   if (t.menu === 'bestiary') HUB.menu.sel = Math.max(0, ENEMY_ORDER.findIndex(k => beast(k).met));
   t.at = 0; SFX.select();
@@ -131,7 +133,7 @@ function keeperQuestMarker(k) {
 function keeperInteractionPrompt(k) {
   const marker=keeperQuestMarker(k);
   if(marker)return `ENTER: ${marker==='!'?'! NEW QUEST':'? READY TO FINISH'} - ${k.who}`;
-  return `ENTER: ${k.role==='lanternrest'?'EXAMINE LANTERNREST WAYSTONE':k.role==='spring'?'VISIT THE FAIRY SPRING':k.shop==='apothecary'&&!apothecaryOpen()?'READ MORREL\'S NOTE':k.who==='NOTICE BOARD'?'READ THE BESTIARY':'TALK TO '+k.who}`;
+  return `ENTER: ${k.role==='lanternrest'?'EXAMINE LANTERNREST WAYSTONE':k.role==='spring'?'VISIT THE FAIRY SPRING':k.shop==='apothecary'&&!apothecaryOpen()?'READ MORREL\'S NOTE':k.role==='sign'?'READ THE SIGN':k.role==='tablet'?'READ THE TABLET':k.who==='NOTICE BOARD'?'READ THE BESTIARY':'TALK TO '+k.who}`;
 }
 function finishDialogue(msg, bad=false) {
   closeMenu();

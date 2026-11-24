@@ -1,6 +1,6 @@
 // ------------------------------------------------------------ spawning
 function spawnEnemy(type, x, y) {
-  const d = ETYPES[type], mins = G.time / 60, S = REGION_DEFS[G.regionKey], night = curReg().night;
+  const d = ETYPES[type], mins = enemyMinutes(), S = REGION_DEFS[G.regionKey], night = curReg().night;
   if (!d.fly && !d.boss && solidAt(x, y + 3)) ({ x, y } = freeSpot(x, y));   // a walker never starts inside a tree (the King's spores fly out of him wherever he stands)
   const e = { id: G.nextId++, type, x, y, near: 1e9, noGain: 0, blockAgo: 99, detour: 0, blocked: false, hp: Math.ceil(d.hp * (1 + Math.min(mins, 14) * 0.4) * S.hpMul * (night ? 1.5 : 1)), maxHp: 0,
     speed: d.speed * (1 + Math.min(0.5, mins * 0.06)) * (night ? 1.2 : 1), dmg: d.dmg + (mins > 5 ? 1 : 0) + (night ? 1 : 0), r: d.r,
@@ -45,7 +45,7 @@ function relocate(e) {
   e.x = f.x; e.y = f.y; e.detour = 0; e.near = dist(f, p); e.noGain = 0; e.blockAgo = 99; e.blocked = false;
 }
 function spawnBoss(type, x, y, enraged) {
-  const f = freeSpot(x, y), b = spawnEnemy(type, f.x, f.y), S = REGION_DEFS[G.regionKey], m = Math.min(G.time / 60, 20);
+  const f = freeSpot(x, y), b = spawnEnemy(type, f.x, f.y), S = REGION_DEFS[G.regionKey], m = Math.min(enemyMinutes(), 20);
   b.hp = b.maxHp = Math.ceil(ETYPES[type].hp * S.hpMul * (S.bossMul || 1) * (1 + m * 0.06) * (enraged ? 1.4 : 1));
   if (enraged) { b.speed *= 1.3; b.dmg += 1; b.enraged = true; }
   b.boss = true; curReg().bossesLeft++; curReg().state = 'awake';
@@ -59,7 +59,8 @@ const BOSS_ENTRANCES = {
   king_shroomp: { color: '#fee761', line: 'THE SPORE CROWN STIRS', move: 'stomp' },
   ww_hollow_oak_boss: { color: '#63c74d', line: 'THE ROOTS REMEMBER', move: 'roots' },
   grand_spook: { color: '#b55088', line: 'A CHILL BETWEEN WORLDS', move: 'ghost' },
-  bone_knight: { color: '#c0cbdc', line: 'THE LAST OATH IS DRAWN', move: 'salute' }
+  bone_knight: { color: '#c0cbdc', line: 'THE LAST OATH IS DRAWN', move: 'salute' },
+  gravekeeper: { color: '#3e8948', line: 'THE DIGGING STOPS', move: 'stomp' }
 };
 function updateBossIntro(dt) {
   const intro = G.bossIntro;
@@ -126,30 +127,32 @@ function wakeBosses(enraged) {
   if (curReg().state !== 'sleep') return;
   if(G.regionKey==='meadow'&&!meadowBossReady()) return;
   if(G.regionKey==='woods'&&(G.map.campState!=='restored'||G.map.lodgeState==='fighting')) return;
+  if(fieldOn()&&!enraged){startRingArena();return;}   // the slice: the stone ring is an arena (field.js)
   const S = REGION_DEFS[G.regionKey], p = G.player, st = G.map.stone;
   S.bosses.forEach((t, i) => {
     const a = i / S.bosses.length * Math.PI * 2 + 1;
     if (enraged) spawnBoss(t, p.x + Math.cos(a) * 260, p.y + Math.sin(a) * 200, true);
     else spawnBoss(t, st.x + Math.cos(a) * 60, st.y + 40 + Math.sin(a) * 30, false);
   });
-  G.banner = null; G.shake = 0;
+  G.banner = null; G.bannerQ = []; G.shake = 0;
   for (let i = 0; i < 6; i++) spawnAround(pick(S.pool(99)));
 }
 function updateSpawns(dt) {
+  if(SLICE)updateField(dt);
   if(gatewayActive()){updateGatewayRitual(dt);return;}
   if(G.map.rooms){updateCrypt(dt);return;}
   const m = (G.time-curReg().enterT) / 60, S = REGION_DEFS[G.regionKey], R = curReg(), M = G.map, p = G.player;
   if (!G.begun) return;
   G.spawnT -= dt;
   const cap = R.night ? 220 : 160;
-  if (G.spawnT <= 0 && G.enemies.length < cap && !(G.regionKey==='woods'&&(M.campState==='fighting'||M.lodgeState==='fighting'))) {
+  if (!fieldOn() && G.spawnT <= 0 && G.enemies.length < cap && !(G.regionKey==='woods'&&(M.campState==='fighting'||M.lodgeState==='fighting'))) {
     G.spawnT = Math.max(0.14, 1.2 - m * 0.13) / (R.night ? 2 : 1);
     const n = 1 + Math.floor(m * 0.7);
     for (let i = 0; i < n; i++) spawnAround(pick(S.pool(m)));
   }
   const dm = M.stone ? Math.hypot(p.x - M.stone.x, p.y - M.stone.y) : 9e9;
   if (R.state === 'sleep' && dm < 100) wakeBosses(false);
-  if (R.state !== 'cleared' && !R.night && (G.regionKey!=='meadow'||meadowBossReady()) && (G.regionKey!=='woods'||M.campState==='restored'&&M.lodgeState!=='fighting')) {
+  if (!fieldOn() && R.state !== 'cleared' && !R.night && (G.regionKey!=='meadow'||meadowBossReady()) && (G.regionKey!=='woods'||M.campState==='restored'&&M.lodgeState!=='fighting')) {
     R.T -= dt;
     if (R.T <= 0) {
       R.T = 0; R.night = true; banner('NIGHT FALLS. '+S.name+' TURNS ON YOU.', '#b55088'); SFX.night(); G.shake = 0.4;
@@ -175,4 +178,20 @@ function updateSpawns(dt) {
   for (const g of M.gates) if (Math.abs(p.x - g.x) < 40 && Math.abs(p.y - g.y) < 34) G.nearGate = g;
   G.nearHome = R.state === 'cleared' && dm < 40;
 }
-function banner(msg, color) { G.banner = { msg, color, t: 2.8 }; }
+// Banners take turns on the message row (hud.js), never painted over each other: the newest speaks at once, and
+// one it cut short comes back after it; a queued one gives way after a short read. The same words again only
+// keep them up a little longer.
+function banner(msg, color) {
+  const b = G.banner, q = G.bannerQ || (G.bannerQ = []);
+  if (b?.msg === msg) { b.t = 2.8; b.color = color; return; }
+  if (q.some(o => o.msg === msg)) return;
+  if (b && (b.age || 0) < 1.6) q.unshift(b);
+  G.banner = { msg, color, t: 2.8, age: 0 };
+  if (q.length > 3) q.pop();
+}
+function tickBanner(dt) {
+  const b = G.banner, q = G.bannerQ || [];
+  if (!b) { if (q.length) G.banner = q.shift(); return; }
+  b.t -= dt; b.age = (b.age || 0) + dt;
+  if (b.t <= 0 || (q.length && b.age >= 1.6)) G.banner = q.shift() || null;
+}

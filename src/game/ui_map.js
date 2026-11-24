@@ -9,6 +9,7 @@ function atlasSession() {
   Object.assign(worldAtlas,{selected:G.regionKey,tab:'waypoints'});
 }
 function openWorldMap(){
+  if(G.map&&G.map.rooms){banner('THE CRYPT MAP IS THE CORNER MAP','#c0cbdc');return;}   // the atlas paints the whole grid: both floors and the secret rooms. Underground, the corner map (cryptRoomShown) is the map.
   if(!META.journey.owned){banner(journeyReminder(),'#fee761');return;}
   atlasSession();atlasRemember();
   worldAtlas.mode='local';   // the map always opens on the local atlas (R switches to the world); each scale keeps its own place

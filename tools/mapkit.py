@@ -19,9 +19,9 @@ Props are anchored by name at a tile: prop(x, y, "oak").
 """
 import json, math, os, sys
 
-SOLID = set('XMhFw#B')         # blocks walking
+SOLID = set('XMhFw#BC')        # blocks walking (C: the crypt's cracked wall, solid until broken)
 WATER = set('w~')
-LEGEND = set("G,'opcqSw~=XRMhfFsd#DBu")
+LEGEND = set("G,'opcqSw~=XRMhfFsd#DBuOxCW")   # crypt: O pit, x crumbling floor, C cracked wall ('~' is its deep water), W wet floor (drained basin, puddle)
 
 # preview colours, roughly what the real tiles will read as at 1:1
 COL = {
@@ -30,7 +30,8 @@ COL = {
     'w': (18, 78, 137), '~': (0, 153, 219), '=': (184, 111, 80),
     'X': (90, 105, 136), 'R': (139, 155, 180), 'M': (192, 203, 220), 'h': (38, 92, 66),
     'f': (254, 231, 97), 'F': (26, 62, 46), 's': (245, 203, 160), 'd': (116, 63, 57),
-    '#': (58, 68, 102), 'D': (90, 105, 136), 'u': (44, 232, 245), 'B': (38, 43, 68),
+    '#': (58, 68, 102), 'D': (90, 105, 136), 'W': (62, 82, 120), 'u': (44, 232, 245), 'B': (38, 43, 68),
+    'O': (10, 8, 20), 'x': (154, 120, 96), 'C': (80, 70, 96),
 }
 PROP_COL = {   # preview dots; the game draws real sprites
     'oak': (38, 92, 66), 'willow': (62, 137, 72), 'blossom': (246, 117, 122), 'pine': (26, 62, 46),

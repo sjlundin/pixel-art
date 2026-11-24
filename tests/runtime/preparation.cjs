@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const load = require('../harness.cjs');
+const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 const close = (a, b, why = '') => assert(Math.abs(a - b) < 1e-8, `${why}: ${a} != ${b}`);
 const plain = x => JSON.parse(JSON.stringify(x));
 function buy(ms, key, shop) {

@@ -10,7 +10,7 @@ function newGame(spawnKey) {
   // Older saves may already have Violet selected, with no NPC duplicate to visit.
   if(META.hero==='violet'&&heroOpen('violet')&&!META.story.woodsLead&&(META.gatewayLegacy||regionClears('woods'))){META.story.woodsLead=true;saveMeta();}
   const hd = HEROES[META.hero] || HEROES.pip, hk = HEROES[META.hero] ? META.hero : 'pip', rank = masteryRank(hk);
-  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0) + (META.story.cryptHeart ? 2 : 0);   // the crypt's Heart Container
+  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0) + (META.story.cryptHeart && !SLICE ? 2 : 0);   // the slice's Warden gives his Oath instead   // the crypt's Heart Container
   G = {
     regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, acorns: 0,
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
@@ -51,13 +51,14 @@ function newGame(spawnKey) {
 // Armor keeps its immediate heart grant; re-syncing cannot heal or refill spent revives.
 function syncShrineStats() {
   const before = G.shrineStats, p = G.player, m = G.mods;
-  for (const [target, field, key, step, multiply] of [
+  for (let [target, field, key, step, multiply] of [
     [p, 'maxHp', 'armor', 2], [p, 'hp', 'armor', 2],
     [p, 'speed', 'haste', .05, true], [p, 'magnet', 'magnet', 8], [p, 'xpMul', 'xp', .07],
     [m, 'dmg', 'might', .08, true], [m, 'cd', 'cooldown', -.05, true],
     [m, 'area', 'area', .07, true], [m, 'amount', 'amount', 1],
     [m, 'luck', 'luck', .005], [m, 'greed', 'greed', .15], [m, 'revives', 'revive', 1],
   ]) {
+    if (SLICE && SLICE_SHRINE[key]) step *= SLICE_SHRINE[key];   // the slice halves the continuous blessings (field.js)
     const old = before[key] || 0, now = statLv(key);
     if (old === now) continue;
     if (multiply) target[field] *= (1 + now * step) / (1 + old * step);
@@ -110,6 +111,7 @@ function beginRun() {
   banner(worldObjective(), '#fee761');
   if (used.length) saveMeta();
   recomputeRes();
+  if (SLICE) G.kit = snapshotBuild();   // the slice's arena kit: everything is set, nothing yet gathered (field.js)
   beginCombatStats();
 }
 const curReg = () => G.reg[G.regionKey];
@@ -163,7 +165,7 @@ function endRun(home) {
   for (const h of HERO_ORDER) if (heroOpen(h) && !before.includes(h)) G.notes.push(`${HEROES[h].name.toUpperCase()} JOINS THE HALL OF HEROES!`);
   saveMeta();
 }
-function gameOver() { G.state = 'over'; endRun(false); }
+function gameOver() { if (SLICE && arenaDefeat()) return; G.state = 'over'; endRun(false); }
 function continueExpedition() {
   G.choice = null; G.choiceAt = 0; G.state = 'play'; touch = null; SFX.select();
 }
@@ -194,6 +196,7 @@ function waypointPosition(key) {
 function enterRegion(key,arrival) {
   if(gatewayActive())stopGatewayRitual(false);
   G.recall = null;
+  if(G.regionKey==='crypt'&&G.arena?.kind==='crypt')arenaEnd('THE CRYPT POWER FADES');
   const old=G.regionKey;
   curReg().leftAt=G.time;
   G.map.entities=Object.fromEntries(REGION_ENTITY_LISTS.map(k=>[k,G[k]]));

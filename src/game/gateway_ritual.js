@@ -56,6 +56,7 @@ function startGatewayRitual() {
   if(!G.map.runegate.open)openGate(G.map.runegate);
   G.map.ritual={state:'active',elapsed:0,flame:100,hitAgo:6,nextWave:0,wave:0,phase:-1,x:148*TS+8,y:92*TS+8};
   combatCheckpoint('ritual-start');
+  arenaBegin('ritual');   // the slice: the ritual is an arena with its own build (field.js)
   // Summoned creatures have their own budget; previous wandering crowds cannot stack onto it.
   G.enemies=G.enemies.filter(e=>e.boss);G.projectiles=[];G.bolts=[];
   G.player.inv=Math.max(G.player.inv,2);
@@ -66,6 +67,7 @@ function stopGatewayRitual(success) {
   r.state=success?'complete':'failed';
   combatCheckpoint(success ? 'ritual-complete' : 'ritual-failed');
   G.enemies=G.enemies.filter(e=>!e.ritual);G.bolts=[];G.spawnT=5;
+  if(G.arena?.kind==='ritual')arenaEnd('THE CANDLE POWER FADES');
   if(success){
     META.story.gatewayPowered=true;saveMeta();
     if(!G.map.runegate.open)openGate(G.map.runegate);

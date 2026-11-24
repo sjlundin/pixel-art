@@ -3,7 +3,7 @@ const SOLID_CH = new Set('XMhFw#B');
 const GRASSY = new Set("G,'o"), PATHY = new Set('p'), COBBLE = new Set('cq'), WATERY = new Set('w~=');
 const CANOPY = new Set('F'), HEDGE = new Set('h'), CLIFFY = new Set('XM#'), MOUNTAIN = new Set('#'), CROP = new Set('fd');
 const FACE_H = 2;            // a raised mass shows two courses of face on its south side
-const TSHEETS = ['mw_tiles', 'mw_tiles_village', 'mw_tiles_pond', 'mw_tiles_cliff', 'tiles_canopy', 'mw_tiles_farm', 'mw_tiles_stair', 'mw_tiles_desert', 'mw_water', 'mw_ground', 'zen_gravel', 'zen_path', 'ww_ground', 'ww_stream', 'ww_construction', 'crypt_tiles'];
+const TSHEETS = ['mw_tiles', 'mw_tiles_village', 'mw_tiles_pond', 'mw_tiles_cliff', 'tiles_canopy', 'mw_tiles_farm', 'mw_tiles_stair', 'mw_tiles_desert', 'mw_water', 'mw_ground', 'zen_gravel', 'zen_path', 'ww_ground', 'ww_stream', 'ww_construction', 'crypt_tiles', 'crypt2_tiles'];
 const TS_WATER = 8;          // the animated one: its frame is looked up every draw
 function tframe(name, anim) { const s = sheets[name]; return s.anim(anim).from; }
 

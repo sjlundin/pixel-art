@@ -28,6 +28,7 @@ function cutIndex(M) {
 // cut everything within `r` of (x, y); returns how many things fell
 function cutAt(x, y, r, by) {
   if (!G.begun || inWard(G.player.x, G.player.y)) return 0;
+  if (G.map.rooms) cryptHit(x, y, r, by);   // cracked walls, orbs, levers (crypt.js)
   const M = G.map, cuts = cutIndex(M); if (!cuts.size) return 0;
   let n = 0, grass = 0;
   const x0 = Math.floor((x - r) / TS), x1 = Math.floor((x + r) / TS), y0 = Math.floor((y - r) / TS), y1 = Math.floor((y + r) / TS);
@@ -68,6 +69,7 @@ function updateCuttables(dt) {
       const a = swordAngle(pr, pr.t);
       cutAt(pr.x + Math.cos(a) * reach * 0.7, pr.y + Math.sin(a) * reach * 0.7 + 4, 7, 'sword');
     } else if (pr.type === 'whip' && pr.t < 0.2) cutAt(pr.x, pr.y + 4, 10, 'whip');
+    else if (G.map.rooms && pr.dmg > 0) cryptHit(pr.x, pr.y, 5, 'weapon');   // a flying weapon strikes an orb or a lever (crypt.js)
   }
   updateBits(dt);
 }

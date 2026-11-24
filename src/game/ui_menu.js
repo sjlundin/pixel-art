@@ -160,7 +160,7 @@ function renderKeeperMenu(m,dt){
   menuCtx.fillStyle='rgba(24,20,37,.65)';menuCtx.fillRect(0,0,MENU_W,MENU_H);
   uiPanel(32,20,896,398);uiText(m.kind==='errand'?m.t.who:m.t.title,54,42,MENU_INK.gold,20);
   if(m.kind==='codex')uiText(`${menuItems(m).length} FORMULAS`,856,43,MENU_INK.good,12,'right');
-  else if(m.kind!=='errand'){uiSprite('acorn','idle',786,52,24);uiText(META.acorns,856,43,MENU_INK.gold,18,'right');}
+  else if(m.kind!=='errand'&&m.kind!=='note'){uiSprite('acorn','idle',786,52,24);uiText(META.acorns,856,43,MENU_INK.gold,18,'right');}
   uiButton('X',878,34,34,34,()=>closeMenu());
   const rows=keeperRows(m);let footer=null;
   if(m.kind==='errand')footer=drawQuestDialogue(m,rows[m.sel]);
@@ -169,9 +169,9 @@ function renderKeeperMenu(m,dt){
   uiPanel(32,426,896,96,false,true);if(m.t.npc)uiSprite(m.t.npc,'talk',82,474,64);
   uiText(m.t.who,128,438,MENU_INK.gold,16);
   if(m.msg){m.msg.t-=dt;if(m.msg.t<=0)m.msg=null;}
-  const line=m.msg?m.msg.text:footer||m.t.line;
+  const line=m.msg?m.msg.text:footer||(m.kind==='note'?'':m.t.line);   // a note or sign is read once, in the panel above
   uiParagraph(line,128,462,766,m.msg?(m.msg.bad?MENU_INK.bad:MENU_INK.good):MENU_INK.body,14,18);
-  uiText(m.kind==='errand'?'! NEW QUEST   ? READY TO FINISH   ESC: LEAVE':rows.length>MENU_PAGE_SIZE?'UP/DOWN: SELECT   LEFT/RIGHT: PAGE   ENTER: CONFIRM   ESC: LEAVE':'ARROWS: SELECT   ENTER: CONFIRM   ESC: LEAVE',480,526,MENU_INK.body,12,'center');
+  uiText(m.kind==='note'?'ENTER OR ESC: STOP READING':m.kind==='errand'?'! NEW QUEST   ? READY TO FINISH   ESC: LEAVE':rows.length>MENU_PAGE_SIZE?'UP/DOWN: SELECT   LEFT/RIGHT: PAGE   ENTER: CONFIRM   ESC: LEAVE':'ARROWS: SELECT   ENTER: CONFIRM   ESC: LEAVE',480,526,MENU_INK.body,12,'center');
 }
 function hideKeeperMenu(){menuReady=false;menuHitRegions=[];}
 

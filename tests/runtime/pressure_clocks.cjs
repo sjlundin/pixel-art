@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),load=require('../harness.cjs');
+const assert=require('node:assert/strict'),load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 (async()=>{
  for(const onboarding of [true,false]){
   const m=await load({onboarding});m.META.journey.owned=true;m.META.story.gateLead=true;m.G.openingThought=false;

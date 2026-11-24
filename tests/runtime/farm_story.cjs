@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const load=require('../harness.cjs');
+const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 (async()=>{
  const ms=await load(),g=()=>ms.G;
  const talk=role=>{const k=g().map.keepers.find(k=>k.role===role);ms.warp((k.x-8)/16,(k.y-8)/16);g().enemies=[];ms.tick(1);assert.equal(ms.HUB.near.role,role);ms.press('Enter');ms.press('Enter');};

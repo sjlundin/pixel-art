@@ -277,6 +277,9 @@ def woods_ground(ch,get,x,y):
 
 def render(key, crop=None, scale=1, layers_dir=None):
     reg = json.load(open(os.path.join(ROOT, 'demo', 'regions', key + '.json')))
+    if key == 'crypt':   # the dungeon's own plan view (real tiles, labelled stand-ins for its objects)
+        import crypt_view
+        return crypt_view.render(reg, crop, scale, frame, MAN)
     T, w, h = reg['terrain'], reg['w'], reg['h']
     get = lambda x, y: T[y][x] if 0 <= x < w and 0 <= y < h else 'F'
     x0, y0, cw, chh = crop if crop else (0, 0, w, h)

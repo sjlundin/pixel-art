@@ -47,7 +47,7 @@ function update(dt) {
   updateEnvironment(dt);
   const p = G.player, M = G.map, wasInWard = inWard(G.player.x,G.player.y);
   { const R = curReg(); G.night = R.night; G.questT = R.T; G.bossesUp = R.state !== 'sleep'; }
-  G.questShow = Math.max(0, G.questShow - dt);
+  if (G.questShow > 0 && hudMessage()?.kind === 'quest') G.questShow = Math.max(0, G.questShow - dt);   // it waits while the row is busy (hud.js)
   // stepping out of the Ward is what begins a run
   if (!G.begun && !inWard(p.x, p.y)) beginRun();
   // Enemy strength and wave size use this clock; safe time in town is not run time.
@@ -92,7 +92,8 @@ function update(dt) {
   if(inWard(p.x,p.y)){
     if(G.begun && !wasInWard) { goHome(); return; }
     G.nearGate=null;G.nearHome=false;
-    if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
+    tickBanner(dt);
+    G.shake=Math.max(0,G.shake-dt);   // the ward returns before the shared decay below
     return;
   }
   updateSpawns(dt);
@@ -115,6 +116,7 @@ function update(dt) {
     recordCombatSlow(e, dt);
     const spd = e.speed * (e.slow > 0 ? 0.5 : 1);
     let vx = dx / dd * spd, vy = dy / dd * spd;
+    if (e.pack) ({ vx, vy } = packSteer(e, vx, vy, dd, spd, dt));   // a field pack beast (field.js)
     if (d.still) { vx = vy = 0; }
     // a walker on a detour steps sideways along whatever blocked it instead of pushing into it
     if (e.detour > 0) { e.detour -= dt; vx = -dy / dd * spd * e.side; vy = dx / dd * spd * e.side; }
@@ -167,15 +169,15 @@ function update(dt) {
     if (M.rooms) cryptConfine(e);
     e.kx *= Math.pow(0.02, dt); e.ky *= Math.pow(0.02, dt);
     e.flip = vx < -1 ? true : vx > 1 ? false : e.flip;
-    if (dd < e.r + 5) hurtPlayer(e.dmg, e.x, e.y);
+    if (dd < e.r + 5 && !e.air) hurtPlayer(e.dmg, e.x, e.y);   // a leaping boss is overhead (boss_patterns.js)
     // Out of sight, no headway on the hero for three seconds and still running into things: it spawned behind a
     // treeline or wandered into a pocket. Bring it back from a side it can come from rather than let it pile up there.
-    if (!d.fly && !e.boss && !d.still) {
+    if (!d.fly && !e.boss && !d.still && !e.pack) {
       if (dd < e.near - 2) { e.near = dd; e.noGain = 0; } else e.noGain += dt;
       e.blockAgo = e.blocked ? 0 : e.blockAgo + dt;
       if (e.noGain > 3 && e.blockAgo < 1.5 && offScreen(e.x, e.y)) relocate(e);
     }
-    if (dd > 560 && !e.boss) relocate(e);
+    if (dd > 560 && !e.boss && !e.pack) relocate(e);
   }
   G.enemies = G.enemies.filter(e => !e.dead);
   // storm bolts land a moment after the flash
@@ -195,7 +197,7 @@ function update(dt) {
       else if (pk.kind === 'magnet') { for (const o of G.pickups) if (o.kind.startsWith('gem')) o.pull = true; addText('MAGNET!', p.x, p.y - 14, '#2ce8f5'); }
       else if (pk.kind === 'clock') { G.freeze = 4; addText('FREEZE!', p.x, p.y - 14, '#2ce8f5'); SFX.freeze(); }
       else if (pk.kind === 'bomb_crate') { explode(p.x, p.y, Math.max(10, Math.round(30 * G.mods.dmg)), 70, false, 'fire', 0, combatSource('pickup:bomb_crate')); addText('KABOOM!', p.x, p.y - 14, '#f77622'); }
-      else if (pk.kind === 'key' || pk.kind === 'crypt_heart') cryptPickup(pk);
+      else if (pk.kind === 'key' || pk.kind === 'crypt_heart' || pk.kind === 'warden_oath') cryptPickup(pk);
       else if (pk.kind === 'chest') { addText('TREASURE!', p.x, p.y - 14, '#fee761'); G.acorns += 3; openChest(false); addFx('levelup', 'burst', pk.x, pk.y); }
     }
   }
@@ -215,7 +217,8 @@ function update(dt) {
     }
     G.acorns += vault ? 10 : 3;
     addText(vault ? 'VAULT TREASURE!' : 'TREASURE!', p.x, p.y - 14, '#fee761');
-    addFx('levelup', 'burst', q.x, q.y); openChest(vault);
+    addFx('levelup', 'burst', q.x, q.y);
+    if (fieldQuiet() && !vault) G.acorns += 7; else openChest(vault);   // the slice's field chests hold acorns, not levels
     return;
   }
   // fx & texts
@@ -223,12 +226,13 @@ function update(dt) {
   G.fx = G.fx.filter(f => f.sheet === 'ice_bloom' ? f.t < 450 : !sheets[f.sheet].done(f.anim, f.t));
   for (const t of G.texts) { t.t += dt; t.y -= 22 * dt; }
   G.texts = G.texts.filter(t => t.t < 0.7);
-  if (G.banner) { G.banner.t -= dt; if (G.banner.t <= 0) G.banner = null; }
+  tickBanner(dt);
   G.shake = Math.max(0, G.shake - dt);
 }
 // Boss signature moves. King: spore bursts of shroomps, faster when hurt. Spook: blinks next to you and calls ghosts.
 // Knight: winds up, then charges; calls skeletons.
 function bossBrain(e, dt, dx, dy, dd) {
+  if (SLICE && patternBoss(e, dt, dx, dy, dd)) return;   // the slice's pattern bosses (boss_patterns.js)
   e.cd1 -= dt; e.cd2 -= dt;
   if(e.type==='ww_hollow_oak_boss' && e.cd1<=0){e.cd1=8;for(let i=0;i<3;i++){const p=freeSpot(e.x+Math.cos(i*2.094)*32,e.y+Math.sin(i*2.094)*32);spawnEnemy('ww_briarling',p.x,p.y);}addText('ROOTS AWAKEN!',e.x,e.y-24,'#c98ee6');}
   if (e.type === 'king_shroomp') {
@@ -241,6 +245,8 @@ function bossBrain(e, dt, dx, dy, dd) {
     if (e.cd1 <= 0 && !e.wind && !e.rush) { e.cd1 = 4.5; e.wind = 0.6; e.flash = 0.6; addText('!', e.x, e.y - 24, '#e43b44'); }
     if (e.wind > 0 && e.wind - dt <= 0) { e.rush = 0.7; e.vx = dx / dd * 230; e.vy = dy / dd * 230; }
     if (e.cd2 <= 0) { e.cd2 = 12; for (let i = 0; i < 3; i++) spawnEnemy('skeleton', e.x + rnd(-20, 20), e.y + rnd(-16, 16)); addText('RISE!', e.x, e.y - 22, '#c0cbdc'); }
+  } else if (e.type === 'gravekeeper') {   // classic: he only walks and calls the buried (his patterns are the slice's, crypt_gravekeeper.js)
+    if (e.cd2 <= 0) { e.cd2 = 11; for (let i = 0; i < 2; i++) spawnEnemy('skeleton', e.x + rnd(-20, 20), e.y + rnd(-16, 16)); addText('RISE!', e.x, e.y - 22, '#c0cbdc'); }
   }
 }
 function gainXp(v) {

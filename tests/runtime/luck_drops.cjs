@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const load = require('../harness.cjs');
+const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 const rewards = ['heart', 'acorn', 'magnet', 'clock', 'bomb_crate'];
 // Adjacent representable doubles catch '<' versus '<=' and microscopic gaps/overlaps.
 function adjacent(x, direction) {

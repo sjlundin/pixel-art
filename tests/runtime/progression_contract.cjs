@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),load=require('../harness.cjs');
+const assert=require('node:assert/strict'),load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
 const saved=ms=>JSON.parse(ms.storage.get('meadow_file_1'));
 function confirm(ms,role,extra=()=>true){
  const k=ms.G.map.keepers.find(k=>k.role===role&&extra(k));assert(k,role);
