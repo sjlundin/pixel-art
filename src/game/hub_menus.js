@@ -29,7 +29,7 @@ function menuItems(m) {
   const unlockItem=u=>Object.assign({permanent:true,owned:!!META.unlocks[u.key],gated:(u.req||0)>clearedRegions(),icon:(x,y)=>{const s=sheets[u.weapon];s.drawFrame(iconFrame(u.weapon),x,y,{alpha:META.unlocks[u.key]?1:.5});}},u);
   if (m.kind === 'shrine') for (const k of STAT_ORDER) {
     const d = STATS[k], lv = d.automatic ? rerollLimit() : statLv(k), cap = d.automatic ? rerollLimit() : statCap(k), maxed = lv >= d.max, capped = lv >= cap;
-    items.push({ key: k, name: d.name, desc: d.desc, automatic: !!d.automatic, lv, max: d.max, cap, maxed, capped, req: d.req || 0, cost: maxed ? 0 : d.cost * (lv + 1), icon: (x, y) => sheets[d.sheet || 'ui_stat'].draw(k, 0, x, y, { scale: 2 }) });
+    items.push({ key: k, name: d.name, desc: shrineDesc(k), automatic: !!d.automatic, lv, max: d.max, cap, maxed, capped, req: d.req || 0, cost: maxed ? 0 : d.cost * (lv + 1), icon: (x, y) => sheets[d.sheet || 'ui_stat'].draw(k, 0, x, y, { scale: 2 }) });
   } else if (m.kind === 'shop') {
     for (const it of SHOPS[m.t.shop]) items.push(Object.assign({}, it, { owned: META.boosts[it.key] || 0, icon: (x, y) => drawIcon(it.icon, x, y) }));
     for(const u of UNLOCKS.filter(u=>u.vendor===m.t.shop)) items.push(unlockItem(u));

@@ -134,8 +134,9 @@ function atlasIcon(kind,x,y,color,size=7) {
 function atlasButton(label,x,y,w,fn,selected=false,color=ATLAS_COL.gold,disabled=false,h=28) {
   const g=menuCtx;
   uiSurface(x,y,w,h,selected);
-  const lines=uiLines(label,w-12,10);
-  lines.forEach((line,i)=>uiText(line,x+w/2,y+(h-lines.length*11)/2+i*11,disabled?'#8b9bb4':selected?color:ATLAS_COL.pale,10,'center'));
+  let size=10,lines=uiLines(label,w-12,size);
+  while(lines.length>1&&size>8){size--;lines=uiLines(label,w-12,size);}   // a label shrinks a step or two before it wraps
+  lines.forEach((line,i)=>uiText(line,x+w/2,y+(h-lines.length*(size+1))/2+i*(size+1),disabled?'#8b9bb4':selected?color:ATLAS_COL.pale,size,'center'));
   if(!disabled)atlas.buttons.push({x,y,w,h,fn,label});
 }
 function atlasClick(p) {

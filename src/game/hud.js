@@ -88,7 +88,10 @@ function drawHud() {
   for (; j < MAX_PASSIVES; j++) { drawPanel(W - 28 - j * 22, H - 28, 22, 22, false); ctx.fillStyle = 'rgba(24,20,37,0.45)'; ctx.fillRect(W - 28 - j * 22 + 3, H - 25, 16, 16); }
   let rx = 6; for (const e in G.res) { text(RESONANCE[e].name, rx, H - 36, ELEMENTS[e].color, 5); rx += RESONANCE[e].name.length * 5 + 6; }
   const bosses = G.enemies.filter(e => e.boss);
+  const heroUnderBar = Math.abs(G.player.x - aimCamera.x - W / 2) < 72 && G.player.y - aimCamera.y < 58 + bosses.length * 14;
+  if (heroUnderBar) ctx.globalAlpha = 0.3;
   bosses.forEach((b, n) => { text((b.enraged ? 'ENRAGED ' : '') + ETYPES[b.type].title, W / 2, 30 + n * 14, b.enraged ? '#b55088' : '#e43b44', 6, 'center'); ctx.fillStyle = '#181425'; ctx.fillRect(W / 2 - 61, 38 + n * 14, 122, 6); ctx.fillStyle = b.enraged ? '#b55088' : '#e43b44'; ctx.fillRect(W / 2 - 60, 39 + n * 14, Math.max(0, Math.round(120 * b.hp / b.maxHp)), 4); });
+  ctx.globalAlpha = 1;
   drawMessageRow(hudMessage());
   if (G.fast) text('FAST x4', W / 2, 250, '#f77622', 6, 'center');
   if (manualSwordAim && aimPointer && G.state === 'play' && !HUB.menu) {
@@ -115,8 +118,10 @@ function hudMessage() {
 }
 function hudPrompt() {
   if (G.nearHome) return { kind: 'prompt', msg: 'ENTER: STEP INTO THE WAYSTONE AND GO HOME', color: (G.frame / 20 | 0) % 2 ? '#2ce8f5' : '#ffffff', alpha: 1 };
+  if (G.ringAsk) return { kind: 'prompt', msg: 'THE RING IS QUIET. E: CALL ' + ETYPES[REGION_DEFS[G.regionKey].bosses[0]].title + ' OUT AGAIN', color: '#c98ee6', alpha: 1 };
   const g = G.nearGate; if (!g) return null;
   const r = REGION_DEFS[g.to];
+  if (SLICE && !g.open && g.to === 'woods' && heroOpen('violet')) return { kind: 'prompt', msg: META.story.gatewayLead ? 'THE FALLEN OAK IS SHUT. SEAL THE SOUTHEAST ARCH WITH ALDER FIRST.' : 'THE FALLEN OAK IS SHUT. VIOLET, IN TOWN, KNOWS WHAT STIRS BEYOND IT.', color: '#c98ee6', alpha: 1 };
   if (!g.open && g.sealed) return { kind: 'prompt', msg: g.sealed, color: '#c98ee6', alpha: 1 };
   const msg = g.open && r?.interior ? `DESCEND INTO ${r.name}` : g.open && G.map.rooms ? 'CLIMB THE STAIR BACK TO THE MEADOW' : g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND` + (r?.future ? ' (NOT BUILT YET: ' + r.hint + ')' : '');
   return { kind: 'prompt', msg, color: '#c0cbdc', alpha: 1 };

@@ -4,8 +4,8 @@ const gatewayAvailable = () => !!META.story.morrel && heroOpen('violet');
 const gatewayActive = () => G?.regionKey==='meadow' && G.map.ritual?.state==='active';
 function gatewayDetail() {
   const s=META.story,r=G.maps.meadow?.ritual;
-  if(s.gatewayReward)return s.alderGrimoire?'Alder has joined Maple Garden. Gateway, Duplicator pool and recipe grimoire: unlocked permanently. C: Codex. Next: Fallen Oak trail to Lanternrest.':'Alder has joined Maple Garden. Meet him east of the town fountain for his recipe grimoire. Gateway and Duplicator pool: unlocked permanently; the gift rank lasts this expedition.';
-  if(s.gatewayPowered)return 'The gateway is unlocked permanently. Open the chest behind the southeast rune arch to unlock the Duplicator power pool and gain a rank for this expedition.';
+  if(s.gatewayReward)return s.alderGrimoire?'Alder has joined Maple Garden. Gateway, Duplicator pool and recipe grimoire: unlocked permanently. C: Codex. Next: Fallen Oak trail to Lanternrest.':'Alder has joined Maple Garden. Meet him east of the town fountain for his recipe grimoire. The arch is sealed for good. The Duplicator (+1 projectile) can now turn up among your upgrades, and you carry one rank of it for the rest of this expedition.';
+  if(s.gatewayPowered)return 'The arch is sealed for good. Open the chest in front of it: the Duplicator (+1 projectile) joins your upgrades, with one rank for this expedition.';
   if(r?.state==='active')return 'Keep the Covenant Candle alive until the rune ring fills. Stay inside the circle; hits weaken the flame. Leaving pauses the ring and drains the candle.';
   if(!s.gatewayLead)return 'Before the Woods, speak to Violet in the town square about the southeast gateway.';
   return (r?.state==='failed'?'The candle went out. Retry with the Wizard. ':'')+'Play as Violet and meet Grand Wizard Alder at the southeast rune arch. Keep his candle alight until the rune ring fills.';
@@ -33,9 +33,9 @@ function gatewayMenuItem(role) {
   if(role==='gatewayFarewell')return {key:'errand',name:'Alder joins Maple Garden',desc:gatewayDetail(),icon:'holy_book',cost:0};
   if(role==='alderTown')return {key:'errand',name:META.story.alderGrimoire?'Open your recipe grimoire':'Alder\'s recipe grimoire',desc:META.story.alderGrimoire?'C opens the Codex anywhere. Recover Elwin\'s lost book from the Root Archive for its book power and final formula.':'A gift for tending the flame: seven special weapon recipes and permanent Codex access. Learn which weapon and charm belong together. C opens the Codex on your travels.',icon:'holy_book',cost:0};
   return {key:'errand',name:role==='gatewayLead'?'The Covenant Candle':META.story.gatewayPowered?'The Wizard\'s chest':G.heroKey!=='violet'?'Violet must carry the flame':'Keep the candle alive',
-    desc:role==='gatewayLead'?'Choose Violet and gather upgrades on the way to the southeast rune arch. Meet Grand Wizard Alder and summon a ward before following the creatures into Whispering Woods.':META.story.gatewayPowered?gatewayDetail():G.heroKey!=='violet'?'Choose Violet in the town square, then return to Alder at the southeast gateway.':
+    desc:role==='gatewayLead'?(SLICE?'Choose Violet and meet Grand Wizard Alder at the southeast rune arch. Hold his candle through a summoning to seal the arch, before following the creatures into Whispering Woods.':'Choose Violet and gather upgrades on the way to the southeast rune arch. Meet Grand Wizard Alder and summon a ward before following the creatures into Whispering Woods.'):META.story.gatewayPowered?gatewayDetail():G.heroKey!=='violet'?'Choose Violet in the town square, then return to Alder at the southeast gateway.':
     G.enemies.some(e=>e.boss&&!e.dead)?'Defeat the awakened King before beginning the summoning. Alder will keep the candle safe.':
-    'Keep the candle alight until the rune ring fills. Hits weaken the flame; leaving drains it and pauses the ring. Avoid hits inside to recover. If it goes out, speak to Alder to retry. Reward: permanent Duplicator pool and a rank this expedition. Then meet me in town for a recipe grimoire.',icon:'arc_rune_lantern',cost:0};
+    'Keep the candle alight until the rune ring fills. Hits weaken the flame; leaving drains it and pauses the ring. Avoid hits inside to recover. If it goes out, speak to Alder to retry. Reward: the Duplicator (+1 projectile) joins your upgrades for good, with one rank this expedition. Then meet me in town for a recipe grimoire.',icon:'arc_rune_lantern',cost:0};
 }
 function claimAlderGrimoire() {
   if(!META.story.gatewayReward||!inWard(G.player.x,G.player.y))return;
@@ -72,7 +72,7 @@ function stopGatewayRitual(success) {
     META.story.gatewayPowered=true;saveMeta();
     if(!G.map.runegate.open)openGate(G.map.runegate);
     addFx('arc_ember_burst','burst',r.x,r.y);SFX.clear();
-    banner('GATEWAY KINDLED! OPEN THE CHEST BEHIND THE ARCH.','#2ce8f5');
+    banner('GATEWAY KINDLED! OPEN THE CHEST IN FRONT OF THE ARCH.','#2ce8f5');
   }else banner('THE CANDLE WENT OUT - RETURN TO ALDER TO RETRY','#ffb4a3');
 }
 function hurtGatewayCandle() {

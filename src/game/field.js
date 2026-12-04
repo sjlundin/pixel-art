@@ -54,6 +54,9 @@ const FIELD_RING = {
 // Shrine blessings were sized for runs that lose everything; in the slice they stack under permanent progress, so
 // the continuous ones count half (armor: one half-heart a rank). Counts (amount, revive) and the small odds stay whole.
 const SLICE_SHRINE = { armor: 0.5, haste: 0.5, magnet: 0.5, xp: 0.5, might: 0.5, cooldown: 0.5, area: 0.5 };
+// what the shrine tells the player a rank gives here: the halved steps written out, never the classic numbers
+const SLICE_SHRINE_DESC = { might: '+4% weapon damage', armor: '+1 half heart at the start', haste: '+2.5% move speed', magnet: '+4 gem pull range in arenas', xp: '+3.5% experience in arenas', cooldown: '-2.5% weapon cooldown', area: '+3.5% weapon size' };
+const shrineDesc = k => (SLICE && SLICE_SHRINE_DESC[k]) || STATS[k].desc;
 // Every arena starts from the kit, so its first summoning opens at the pressure of an ordinary expedition's
 // first minute and ramps from there. The crypt's later trials keep their numbers: the hall's levels carry into them.
 if (SLICE) Object.assign(CRYPT.waves.hall, { pool: ['skeleton', 'bat', 'shroomp', 'shroomp'], burst: [1, 2], every: 2.4 });
@@ -114,7 +117,7 @@ function arenaBegin(kind) {
 function arenaEnd(msg) {
   const A = G.arena; if (!A) return;
   G.arena = null; G.hazards = []; restoreBuild(A.snap);
-  if (msg) addText(msg, G.player.x, G.player.y - 22, '#c0cbdc');
+  if (msg) banner(msg, '#c0cbdc');   // on the message row, never floating over the sprites
 }
 
 // Called from gameOver: in the slice a fall inside an arena costs the attempt, not the expedition.
@@ -375,6 +378,6 @@ function fieldObjective() {
   if (A?.kind === 'ring') return A.phase === 'summon' ? 'SURVIVE THE SUMMONING INSIDE THE RING - THE GUARDIAN COMES NEXT' : 'DEFEAT ' + ETYPES[REGION_DEFS[A.region].bosses[0]].title;
   if (A) return null;
   if (G.regionKey === 'meadow' && kingFallen() && !META.story.emberLantern) return 'THE KING HAS FALLEN - THE SUNKEN CRYPT\'S SEAL IS BROKEN';
-  if (G.regionKey === 'meadow' && META.story.emberLantern && !trailOpen()) return 'BURN THE THORNS ON THE FALLEN OAK TRAIL (Q)';
+  if (G.regionKey === 'meadow' && META.story.emberLantern && META.story.woodsLead && !trailOpen()) return 'BURN THE THORNS ON THE FALLEN OAK TRAIL (Q)';   // only once the gate behind them will open
   return null;
 }

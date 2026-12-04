@@ -138,6 +138,7 @@ function wakeBosses(enraged) {
   for (let i = 0; i < 6; i++) spawnAround(pick(S.pool(99)));
 }
 function updateSpawns(dt) {
+  G.ringAsk = false;   // set again below, only while the hero stands at a quiet ring
   if(SLICE)updateField(dt);
   if(gatewayActive()){updateGatewayRitual(dt);return;}
   if(G.map.rooms){updateCrypt(dt);return;}
@@ -151,7 +152,10 @@ function updateSpawns(dt) {
     for (let i = 0; i < n; i++) spawnAround(pick(S.pool(m)));
   }
   const dm = M.stone ? Math.hypot(p.x - M.stone.x, p.y - M.stone.y) : 9e9;
-  if (R.state === 'sleep' && dm < 100) wakeBosses(false);
+  // a guardian already beaten is never walked into: its ring wakes again only when the hero asks at the stone (E, input.js)
+  const beaten = fieldOn() && regionClears(G.regionKey) > 0;
+  G.ringAsk = beaten && R.state === 'sleep' && dm < 100 && !G.arena && (G.regionKey !== 'meadow' || meadowBossReady()) && (G.regionKey !== 'woods' || (M.campState === 'restored' && M.lodgeState !== 'fighting'));
+  if (R.state === 'sleep' && dm < 100 && !beaten) wakeBosses(false);
   if (!fieldOn() && R.state !== 'cleared' && !R.night && (G.regionKey!=='meadow'||meadowBossReady()) && (G.regionKey!=='woods'||M.campState==='restored'&&M.lodgeState!=='fighting')) {
     R.T -= dt;
     if (R.T <= 0) {
@@ -166,7 +170,7 @@ function updateSpawns(dt) {
     SFX.pickup(); addFx('levelup', 'burst', bc.x, bc.y - 4);
     if (R.beacons >= M.beacons.length && M.runegate && !M.runegate.open) {
       if(G.regionKey==='meadow'){META.story.beacons=true;saveMeta();}
-      openGate(M.runegate); banner(M.key==='woods'?'BEACON GATE OPEN. THE ARCHIVE IS ACCESSIBLE.':META.gatewayLegacy?'BEACON GATE OPEN. VAULT TREASURE ACCESSIBLE.':'BEACON GATE OPEN. RITUAL UNLOCKS THE CHEST.', '#2ce8f5'); SFX.clear();
+      openGate(M.runegate); banner(M.key==='woods'?'BEACON GATE OPEN. THE ARCHIVE IS ACCESSIBLE.':META.gatewayLegacy?'BEACON GATE OPEN. VAULT TREASURE ACCESSIBLE.':'ALL THREE BEACONS BURN. FAR TO THE SOUTHEAST, AN OLD ARCH STIRS.', '#2ce8f5'); SFX.clear();
     } else banner(`BEACON ${R.beacons} / ${M.beacons.length} LIT`, '#fee761');
   }
   // the ford camp: lighting it unlocks it as a spawn point for good

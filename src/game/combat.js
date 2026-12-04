@@ -81,7 +81,7 @@ function killEnemy(e) {
     else if (R.bossesLeft <= 0) {   // region cleared: dawn breaks there, and the way home opens in a moment
       R.state = 'cleared'; R.night = false; R.clearT = G.time; if (!G.cleared.includes(e.region)) G.cleared.push(e.region);
       if(e.region==='meadow'&&META.story.rescue&&!META.story.violet){META.story.violet=true;saveMeta();G.notes.push('VIOLET IS SAFE! MEET HER IN THE TOWN SQUARE.');}
-      banner(G.risk ? 'QUEST COMPLETE! DAWN BREAKS.' : 'QUEST COMPLETE!', '#fee761'); G.choiceAt = G.time + 2.2;
+      banner(G.risk ? 'QUEST COMPLETE! DAWN BREAKS.' : 'QUEST COMPLETE!', '#fee761'); G.choiceAt = G.time + 1;
     } else banner(`${ETYPES[e.type].title} FALLS! ${R.bossesLeft} LEFT`, '#fee761');
   } else {
     // The shorter summoning preserves build growth while its waves arrive sooner.

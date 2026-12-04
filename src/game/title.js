@@ -42,9 +42,10 @@ function renderTitle(dt) {
   sheets.star.draw('fly', title.t * 1000, W / 2 - 160, 62); sheets.star.draw('fly', title.t * 1000 + 100, W / 2 + 160, 62);
   text('2.0 THE REALM', W / 2 + 128, 92, '#c0cbdc', 8, 'center');
   if ((title.t * 2 | 0) % 2 === 0) text('PRESS ENTER OR TAP TO ENTER THE MAPLE GARDEN', W / 2, 126, '#c0cbdc', 8, 'center');
-  text('WASD / ARROWS TO MOVE  -  SHIFT: ROLL  -  AUTO ATTACK  -  V: SWORD AIM  -  M: MAP', W / 2, 148, '#8b9bb4', 6, 'center');
+  text('WASD / ARROWS: MOVE  -  SHIFT: ROLL  -  AUTO ATTACK', W / 2, 144, '#8b9bb4', 6, 'center');
+  text('V: SWORD AIM  -  M: MAP  -  E: TALK', W / 2, 153, '#8b9bb4', 6, 'center');
   text(SLICE ? 'EXPLORE THE FIELD. GROW IN THE ARENAS. EARN TOOLS THAT OPEN THE WORLD.'
-    : 'CLEAR REGIONS TO GROW. CARRY WOODS DISCOVERIES HOME TO SECURE THEM.', W / 2, 160, '#8b9bb4', 6, 'center');
+    : 'CLEAR REGIONS TO GROW. CARRY WOODS DISCOVERIES HOME TO SECURE THEM.', W / 2, 165, '#8b9bb4', 6, 'center');
 }
 
 

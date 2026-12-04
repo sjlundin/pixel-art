@@ -119,6 +119,7 @@ function routePress(k) {
     if (G.bossIntro) return;
     if (HUB.near) { openKeeper(HUB.near); return; }
     if (G.nearHome) { openChoice(true); return; }
+    if (G.ringAsk) { G.ringAsk = false; wakeBosses(false); return; }   // call a beaten guardian out again (spawning.js)
     if (G.nearGate && travelGate(G.nearGate)) return;
   }
   if ((k === 'Shift' || k === ' ') && G.state === 'play') { tryRoll(); return; }

@@ -31,7 +31,7 @@ const ETYPES = {
   king_shroomp: { hp: 600, speed: 20, dmg: 3, xp: 80, r: 13, boss: true, title: 'KING SHROOMP', weak: ['fire'], about: 'Bursts spores of shroomps. Faster when hurt.' },
   grand_spook: { hp: 440, speed: 34, dmg: 2, xp: 80, r: 12, boss: true, fly: true, alpha: 0.85, title: 'GRAND SPOOK', weak: ['fire', 'holy'], resist: ['steel'], about: 'Blinks to your side and calls its ghosts.' },
   gravekeeper: { hp: 520, speed: 24, dmg: 2, xp: 60, r: 12, boss: true, tank: true, title: 'THE GRAVEKEEPER', weak: ['fire', 'holy'], resist: ['frost'], about: 'Slams his shovel, lobs skulls, calls the buried.' },
-  bone_knight: { hp: 680, speed: 26, dmg: 3, xp: 90, r: 13, boss: true, tank: true, title: 'BONE KNIGHT', weak: ['shock'], resist: ['fire'], about: 'Winds up, then charges. Raises skeletons.' },
+  bone_knight: { hp: 680, speed: 26, dmg: 3, xp: 90, r: 13, boss: true, tank: true, title: 'THE WARDEN', weak: ['shock'], resist: ['fire'], about: 'Winds up, then charges. Raises skeletons.' },
 };
 const ENEMY_ORDER = Object.keys(ETYPES);
 function elemMul(type, elem) { const d = ETYPES[type]; return d.weak && d.weak.includes(elem) ? WEAK_MUL : d.resist && d.resist.includes(elem) ? RESIST_MUL : 1; }

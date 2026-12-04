@@ -15,7 +15,7 @@ function newGame(spawnKey) {
     regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, acorns: 0,
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
     reg: {}, cleared: [], risk: false, begun: false, night: false, questT: 0, bossesUp: false,
-    choice: null, choiceAt: 0, questShow: 0, objectiveShown: null, nearHome: false, nearGate: null, sealedNear: null,
+    storyStart: Object.assign({}, META.story), choice: null, choiceAt: 0, questShow: 0, objectiveShown: null, nearHome: false, nearGate: null, sealedNear: null,
     ended: false, lost: null, rerolls: rerollLimit(), rerollCapacity: rerollLimit(), res: {}, holyKills: 0, vaultRoll: false,
     shrineStats: {},
     player: { x: 0, y: 0, hp, maxHp: hp, speed: hd.speed + (hk === 'fern' && rank >= 2 ? 10 : 0),

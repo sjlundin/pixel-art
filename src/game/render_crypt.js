@@ -279,6 +279,8 @@ function drawCryptMini() {
   const oy = Math.min(...rooms.map(r => r.ty)), rowsN = (Math.max(...rooms.map(r => r.ty + r.th)) - oy) / 17;
   const pt = (tx, ty) => [Math.round(gx + tx / 30 * sx), Math.round(gy + (ty - oy) / 17 * sy)];
   const pw = 3 * sx + 18, ph = Math.ceil(rowsN) * sy + 2;   // a dark backing panel under the whole map and its floor label: room decor never shows through
+  const cam = cryptCamera(), hx = cam ? G.player.x - cam.x : 999, hy = cam ? G.player.y - cam.y : 999;
+  if (hx < gx + pw + 12 && hy < gy + ph + 22) ctx.globalAlpha = 0.22;   // the hero, and whatever they came for, show through it
   ctx.fillStyle = '#181425'; ctx.fillRect(gx - 3, gy - 3, pw + 2, ph + 2);
   ctx.fillStyle = 'rgba(24,20,37,0.94)'; ctx.fillRect(gx - 2, gy - 2, pw, ph);
   text('B' + fl, gx + 3 * sx + 2, gy, '#8b9bb4', 6);
@@ -302,6 +304,7 @@ function drawCryptMini() {
     if (m.kind === 'boss') { ctx.fillStyle = '#e43b44'; ctx.fillRect(x - 1, y - 1, 3, 3); } else { ctx.fillStyle = '#181425'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = '#fee761'; ctx.fillRect(x - 1, y - 1, 2, 2); }
   }
   if ((G.frame / 15 | 0) % 2 === 0) { const [x, y] = pt(G.player.x / TS, G.player.y / TS); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 1, 3, 3); }
+  ctx.globalAlpha = 1;
 }
 // the item held high: the hero faces you with the prize overhead, rays turning behind it
 function drawItemGetHero(p, s, y) {

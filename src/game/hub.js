@@ -36,7 +36,7 @@ function worldObjective() {
   if(G.map?.rooms)return cryptObjective();
   if(SLICE){const o=fieldObjective();if(o)return o;}
   if(G.regionKey==='meadow'&&META.story.gatewayReward&&!META.story.alderGrimoire)return 'MEET ALDER EAST OF THE TOWN FOUNTAIN - A GRIMOIRE GIFT - M: MAP';
-  if(G.regionKey==='meadow'&&gatewayAvailable()&&!META.story.gatewayReward)return gatewayActive()?'KEEP THE COVENANT CANDLE ALIVE - STAY INSIDE THE RUNES':META.story.gatewayPowered?'GATEWAY KINDLED - OPEN THE CHEST BEHIND THE ARCH':META.story.gatewayLead?'VIOLET: MEET ALDER AT THE SOUTHEAST GATEWAY - M: MAP':'TALK TO VIOLET - A FLAME BEFORE THE WOODS';
+  if(G.regionKey==='meadow'&&gatewayAvailable()&&!META.story.gatewayReward)return gatewayActive()?'KEEP THE COVENANT CANDLE ALIVE - STAY INSIDE THE RUNES':META.story.gatewayPowered?'GATEWAY KINDLED - OPEN THE CHEST IN FRONT OF THE ARCH':META.story.gatewayLead?'VIOLET: MEET ALDER AT THE SOUTHEAST GATEWAY - M: MAP':'TALK TO VIOLET - A FLAME BEFORE THE WOODS';
   if(!canAdventure())return META.journey.owned?'TALK TO TAM BESIDE THE SOUTH GATE':'FETCH YOUR MAP FROM TAM BY THE SOUTH GATE';
   if(G.carriedBook&&!META.story.bookRecovered)return 'LOST BOOK RECOVERED - RETURN HOME AT LANTERNREST';
   if(G.regionKey==='meadow'&&!G.begun&&META.story.bookRecovered&&!META.story.bookHandedIn)return 'BRING THE LOST BOOK TO ELWIN AT THE SPELL PAVILION';
