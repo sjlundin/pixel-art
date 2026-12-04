@@ -40,7 +40,7 @@ if (DBG) window.__MS = {
   ENEMY_DROP_BANDS, enemyDropKind,
   SLICE, FIELD, FIELD_PACKS, fieldOn, fieldQuiet, enemyMinutes, throwEmber, giveLantern, startRingArena, arenaDefeat, gainXp, giveOath, oathRiposte, BOSS_PAT, patternBoss, kingFallen, trailOpen, hazardHits, addHazard, signText, hudMessage, banner,
   ROLL, tryRoll, rollReady, cutAt, cutIndex, CRYPT, CRYPT_MECH, cryptRoomAt, cryptCamera, cryptHit, cryptSolve, cryptFall, cryptDrain, shrineDesc, expeditionWon, regionClears, cryptGloom, cryptRoomDark, PIT, DRAIN, GRAVEKEEPER, cryptBreakSecret, cryptSecretsLine, cryptSecretTotal, cryptCompassMarks, cryptGiveMap, cryptGiveCompass, cryptSetRoom, cryptTakeStairs, cryptRoomShown, drawCryptMini, drawCryptFloor, cryptSortables, solveTrial, smashPot, closeItemGet, killEnemy, atlasEntries,
-  spawnSpot, relocate, compAt, clearWalk, offScreen, spawnEnemy, spawnBoss, damageEnemy, hurtPlayer, markSolidDirty,
+  spawnSpot, relocate, compAt, clearWalk, offScreen, reachSpot, homeComp, walkClear, navDir, navField, solidAt, spawnEnemy, spawnBoss, damageEnemy, hurtPlayer, markSolidDirty,
   choose: c => { if (G && G.state === 'choice' && c === 'home') goHome(); },
   warp: (x, y) => { G.player.x = x * TS + 8; G.player.y = y * TS + 8; if (!G.begun && !inWard(G.player.x, G.player.y)) beginRun(); },
   toStone: () => { const st = G.map.stone; G.player.x = st.x; G.player.y = st.y + TS * 3; if (!G.begun) beginRun(); },

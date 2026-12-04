@@ -164,9 +164,12 @@ function updateField(dt) {
     const hx = def.x * TS + 8, hy = def.y * TS + 8;
     if (pk.state === 'home' && Math.hypot(p.x - hx, p.y - hy) < FIELD.wake) {
       pk.state = 'up';
+      // every member on the open ground round home, never in a prop or a pocket beside it; a home placed on a
+      // landmark itself (the mill, the ford rocks, a clump of trees) means the nearest ground beside it
+      const hc = homeComp(hx, hy), h = reachSpot(hx, hy, hc);
       def.kinds.forEach((k, i) => {
-        const a = i / def.kinds.length * Math.PI * 2, f = freeSpot(hx + Math.cos(a) * 18, hy + Math.sin(a) * 12);
-        const e = spawnEnemy(k, f.x, f.y); e.pack = key; e.home = { x: hx, y: hy }; e.wob = a; pk.members.push(e);
+        const a = i / def.kinds.length * Math.PI * 2, f = ETYPES[k].fly ? freeSpot(h.x + Math.cos(a) * 18, h.y + Math.sin(a) * 12) : reachSpot(h.x + Math.cos(a) * 18, h.y + Math.sin(a) * 12, hc);
+        const e = spawnEnemy(k, f.x, f.y); e.pack = key; e.home = { x: h.x, y: h.y }; e.wob = a; pk.members.push(e);
       });
     }
     if (pk.state === 'up' && pk.members.every(e => e.dead)) {

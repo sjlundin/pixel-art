@@ -115,10 +115,16 @@ function update(dt) {
     if (e.burn > 0) { e.burn -= dt; e.burnT -= dt; if (e.burnT <= 0) { e.burnT = 0.5; damageEnemy(e, e.burnDmg, 0, 0, 'fire', true, e.combatBurnSource); if (e.dead) continue; } }
     recordCombatSlow(e, dt);
     const spd = e.speed * (e.slow > 0 ? 0.5 : 1);
-    let vx = dx / dd * spd, vy = dy / dd * spd;
+    // a walker heads down the route to the hero (world.js navDir): straight at them over open ground, round whatever
+    // stands between otherwise; flyers and bosses cross terrain and keep the bee-line
+    const walker = !d.fly && !e.boss, nav = walker && !d.still ? navDir(e) : null;
+    const ux = nav ? nav.x : dx / dd, uy = nav ? nav.y : dy / dd;
+    if (walker && solidAt(e.x, e.y + 3)) Object.assign(e, reachSpot(e.x, e.y, compAt(p.x, p.y + 3)));   // feet in a wall (something closed on it): step out to open ground
+    let vx = ux * spd, vy = uy * spd;
     if (e.pack) ({ vx, vy } = packSteer(e, vx, vy, dd, spd, dt));   // a field pack beast (field.js)
     if (d.still) { vx = vy = 0; }
     // a walker on a detour steps sideways along whatever blocked it instead of pushing into it
+    if (nav) e.detour = 0;   // the sidestep is only for a walker with no route to follow
     if (e.detour > 0) { e.detour -= dt; vx = -dy / dd * spd * e.side; vy = dx / dd * spd * e.side; }
     if (d.hop) { const ph = (e.at % 500) / 500; const f = ph < 0.5 ? (d.hopMul || 1.8) : 0.2; vx *= f; vy *= f; }
     if (d.wobble) { e.wob += dt * 6; vx += Math.cos(e.wob) * 30; vy += Math.sin(e.wob * 1.3) * 30; }
@@ -130,10 +136,12 @@ function update(dt) {
         if (e.aimT <= 0) { e.aim = null; e.charge = 1.3; SFX.shoot(); }
       } else {
         if (e.charge <= 0) {
-          if (dd < 220) { e.vx = dx / dd * spd * 2.4; e.vy = dy / dd * spd * 2.4; e.aim = { x: e.x + e.vx * 0.5, y: e.y + e.vy * 0.5 }; e.aimT = 0.5; e.flash = 0.5; e.flip = dx < 0; beep(240, 0.1, 'square', 0.03, 260); }
-          else e.charge = 1.3;
+          if (dd < 220) { e.vx = ux * spd * 2.4; e.vy = uy * spd * 2.4; e.aim = { x: e.x + e.vx * 0.5, y: e.y + e.vy * 0.5 }; e.aimT = 0.5; e.flash = 0.5; e.flip = e.vx < 0; beep(240, 0.1, 'square', 0.03, 260); }
+          else { e.charge = 1.3; e.vx = e.vy = 0; }   // out of range: the last roll is over, it does not coast on across the map
         }
-        const f = e.charge > 0.8 ? 1 : 0.15; vx = e.vx * f; vy = e.vy * f;
+        // between rolls it creeps on its last heading; with nothing in range to roll at it walks like any other beast
+        // (down the route to the hero, or packSteer's way home) instead of standing where the last roll left it
+        if (e.vx || e.vy || dd < 220) { const f = e.charge > 0.8 ? 1 : 0.15; vx = e.vx * f; vy = e.vy * f; }
       }
     }
     if (d.hover) {   // storm cloud: hang above and to the side, then drop a bolt where you stand

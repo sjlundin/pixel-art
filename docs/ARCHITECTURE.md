@@ -93,7 +93,7 @@ by name).
 | `regions.js` | `REGION_DEFS` / `REGION_ORDER`: the registry of authored regions (names, tiers, clocks, pools) |
 | `terrain.js` | autotiling of terrain characters onto tilesets; mirrors `tools/render_region.py` |
 | `props.js` | `PROPS` (sprite, anim, anchor, shadow, solid footprint, keeper `npc`/`menu`), garden and farm tables, minimap colours |
-| `world.js` | `buildWorld` (region JSON to a live map: tiles, props, keepers, objects, gates, beacons), `openGate`, collision (`solidAt`, `footBlocked`, `freeSpot`), reachability (`buildComps`, `compAt`, `clearWalk`, `offScreen`) |
+| `world.js` | `buildWorld` (region JSON to a live map: tiles, props, keepers, objects, gates, beacons), `openGate`, collision (`solidAt`, `footBlocked`, `freeSpot`), reachability (`buildComps`, `compAt`, `clearWalk`, `offScreen`), where a walker may be put (`reachSpot`, `homeComp`), the walk to the hero (`navField` flood from the hero's tile, `navDir` heading for one walker, `walkClear`) |
 | `storage.js` | safe localStorage access, per-key pending snapshots, read cache, retry/conflict protection and truthful failure wording |
 | `meta.js` | save files and migration, `STATS`, `HEROES`, `SHOPS`, `UNLOCKS`, `BOOK_FORMULAS`, `parseMeta`/`useFile`/`saveMeta`, reroll allowance, `weaponOpen` |
 | `run.js` | `newGame`, spawn points, `beginRun`/`endRun`/`runStake`, story routes, waypoints and fast travel, `enterRegion`/`travelGate`, `startRun`/`returnToWard` |

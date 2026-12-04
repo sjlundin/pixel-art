@@ -186,6 +186,38 @@ function buildComps(M) {
     id++;
   }
   M.comp = comp; M.compDirty = false;
+  M.compSize = new Int32Array(id); for (let i = 0; i < N; i++) if (comp[i] >= 0) M.compSize[comp[i]]++;
+}
+// A walker stands on the point 3 px under its centre (update.js tests solidAt(x, y + 3)), so a spot is only free for
+// it when THAT point is on open ground: freeSpot alone can hand back a centre whose foot is in the tile below.
+// reachSpot is the nearest place a walker can stand that belongs to walkable region `comp` (any open ground when
+// comp < 0 or nothing of it is near), so nothing is ever placed in a wall or in a walled-off pocket beside it.
+function reachSpot(x, y, comp) {
+  const M = G.map; x = clamp(x, 40, M.pw - 40); y = clamp(y, 40, M.ph - 40);
+  const ok = c => c >= 0 && (comp < 0 || c === comp);
+  if (ok(compAt(x, y + 3))) return { x, y };
+  const tx = Math.floor(x / TS), ty = Math.floor((y + 3) / TS);
+  for (let r = 1; r < 14; r++) {
+    let best = null, bd = 1e9;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+      const xx = (tx + dx) * TS + 8, yy = (ty + dy) * TS + 8, dd = Math.hypot(xx - x, yy - y - 3);
+      if (dd < bd && ok(compAt(xx, yy))) { best = { x: xx, y: yy - 3 }; bd = dd; }
+    }
+    if (best) return best;
+  }
+  return comp >= 0 ? reachSpot(x, y, -1) : { x, y };
+}
+// The walkable region a hand-placed group belongs to: the biggest one touching the tiles round its home, so a home
+// tile that is itself a prop, or beside a fenced pocket, still means "the open ground here". A home set right inside
+// a building or a clump of trees looks further out, ring by ring, until it finds ground.
+function homeComp(x, y) {
+  const M = G.map; let best = -1;
+  for (let r = 2; r <= 8 && best < 0; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const c = compAt(x + dx * TS, y + dy * TS);
+    if (c >= 0 && (best < 0 || M.compSize[c] > M.compSize[best])) best = c;
+  }
+  return best;
 }
 function markSolidDirty() { if (G && G.map) { G.map.compDirty = true; G.map.navRevision=(G.map.navRevision||0)+1; } }
 function compAt(px, py) {   // region id of the tile under a point; -1 for solid or off the map
@@ -198,6 +230,74 @@ function clearWalk(x0, y0, x1, y1) {   // can a straight walker get from a to b 
   const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.hypot(dx, dy) / 6);
   for (let i = 1; i < n; i++) { const t = i / n; if (solidAt(x0 + dx * t, y0 + dy * t)) return false; }
   return true;
+}
+// The same question for the way a walker really moves (one axis at a time, update.js): sampled every 4 px, and a
+// step that changes tile on both axes at once needs both of the tiles it squeezes between open, so a route never
+// threads the corner where two solid tiles touch diagonally (clearWalk says yes there, and the walker jams).
+function walkClear(x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+  let px = x0, py = y0;
+  for (let i = 1; i <= n; i++) {
+    const x = x0 + dx * i / n, y = y0 + dy * i / n;
+    if (solidAt(x, y) || solidAt(x, py) || solidAt(px, y)) return false;
+    px = x; py = y;
+  }
+  return true;
+}
+// The way to the hero on foot. A flood from the tile under the hero's feet gives every open tile within NAV.R tiles
+// its walking distance (4-connected, the same rule as buildComps); it is redone when the hero changes tile, when
+// solidity changes, and twice a second regardless. navDir turns it into a heading for one walker: straight at the
+// hero when nothing is in the way, otherwise at the farthest tile down the route it can walk to in a straight line.
+// null means "no route known" (in a wall, out of range, cut off): the caller keeps its own heading.
+const NAV = { R: 40, S: 81, dist: new Int16Array(81 * 81), queue: new Int32Array(81 * 81), map: null, key: '', t: 0, ox: 0, oy: 0 };
+function navField() {
+  const M = G.map, p = G.player, { R, S, dist, queue } = NAV, hx = Math.floor(p.x / TS), hy = Math.floor((p.y + 3) / TS);
+  const key = hx + ',' + hy + ',' + (M.navRevision || 0);
+  if (NAV.map === M && NAV.key === key && Math.abs(G.time - NAV.t) < 0.5) return NAV;
+  NAV.map = M; NAV.key = key; NAV.t = G.time; NAV.ox = hx - R; NAV.oy = hy - R;
+  dist.fill(-1);
+  const open = (lx, ly) => { const x = NAV.ox + lx, y = NAV.oy + ly; return lx >= 0 && ly >= 0 && lx < S && ly < S && x >= 0 && y >= 0 && x < M.tw && y < M.th && !M.solid[y * M.tw + x]; };
+  if (!open(R, R)) return NAV;
+  let head = 0, tail = 1; queue[0] = R * S + R; dist[R * S + R] = 0;
+  while (head < tail) {
+    const i = queue[head++], lx = i % S, ly = (i / S) | 0, d = dist[i] + 1;
+    if (open(lx - 1, ly) && dist[i - 1] < 0) { dist[i - 1] = d; queue[tail++] = i - 1; }
+    if (open(lx + 1, ly) && dist[i + 1] < 0) { dist[i + 1] = d; queue[tail++] = i + 1; }
+    if (open(lx, ly - 1) && dist[i - S] < 0) { dist[i - S] = d; queue[tail++] = i - S; }
+    if (open(lx, ly + 1) && dist[i + S] < 0) { dist[i + S] = d; queue[tail++] = i + S; }
+  }
+  return NAV;
+}
+const NAV4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function navDir(e) {
+  const p = G.player, fx = e.x, fy = e.y + 3, gx = p.x, gy = p.y + 3;
+  let tx = gx, ty = gy;
+  if (!walkClear(fx, fy, gx, gy)) {
+    const N = navField(), S = N.S, tw = G.map.tw;
+    let lx = Math.floor(fx / TS) - N.ox, ly = Math.floor(fy / TS) - N.oy;
+    if (lx < 0 || ly < 0 || lx >= S || ly >= S) return null;
+    let d = N.dist[ly * S + lx];
+    if (d <= 0) return null;
+    const hl = Math.hypot(gx - fx, gy - fy) || 1, ux = (gx - fx) / hl, uy = (gy - fy) / hl;
+    for (let step = 0; step < 10 && d > 0; step++) {
+      let bx = -1, by = -1, bs = -9;
+      for (const [ax, ay] of NAV4) {   // one tile nearer; of two equally near, the one more towards the hero
+        const x = lx + ax, y = ly + ay;
+        if (x < 0 || y < 0 || x >= S || y >= S || N.dist[y * S + x] !== d - 1) continue;
+        // the first step keeps to the tile chosen last time while it still leads nearer: two ways round a rock are
+        // often equally long, and a walker that re-chose every frame would dither in front of it
+        const s = ax * ux + ay * uy + (!step && (N.oy + y) * tw + N.ox + x === e.navTo ? 4 : 0); if (s > bs) { bs = s; bx = x; by = y; }
+      }
+      if (bx < 0) break;
+      const cx = (N.ox + bx) * TS + 8, cy = (N.oy + by) * TS + 8;
+      if (!step) e.navTo = (N.oy + by) * tw + N.ox + bx;
+      else if (!walkClear(fx, fy, cx, cy)) break;
+      tx = cx; ty = cy; lx = bx; ly = by; d--;
+    }
+    if (tx === gx && ty === gy) return null;
+  }
+  const l = Math.hypot(tx - fx, ty - fy);
+  return l < 0.5 ? null : { x: (tx - fx) / l, y: (ty - fy) / l };
 }
 function offScreen(x, y) {   // well outside anything the camera can show, so nothing the hero can see ever teleports
   const p = G.player, M = G.map, cx = clamp(p.x - W / 2, 0, M.pw - W), cy = clamp(p.y - H / 2 + 6, 0, M.ph - H);

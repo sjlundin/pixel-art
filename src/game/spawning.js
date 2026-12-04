@@ -1,7 +1,7 @@
 // ------------------------------------------------------------ spawning
 function spawnEnemy(type, x, y) {
   const d = ETYPES[type], mins = enemyMinutes(), S = REGION_DEFS[G.regionKey], night = curReg().night;
-  if (!d.fly && !d.boss && solidAt(x, y + 3)) ({ x, y } = freeSpot(x, y));   // a walker never starts inside a tree (the King's spores fly out of him wherever he stands)
+  if (!d.fly && !d.boss && solidAt(x, y + 3)) ({ x, y } = reachSpot(x, y, compAt(G.player.x, G.player.y + 3)));   // a walker never starts with its feet in a tree (the King's spores fly out of him wherever he stands)
   const e = { id: G.nextId++, type, x, y, near: 1e9, noGain: 0, blockAgo: 99, detour: 0, blocked: false, hp: Math.ceil(d.hp * (1 + Math.min(mins, 14) * 0.4) * S.hpMul * (night ? 1.5 : 1)), maxHp: 0,
     speed: d.speed * (1 + Math.min(0.5, mins * 0.06)) * (night ? 1.2 : 1), dmg: d.dmg + (mins > 5 ? 1 : 0) + (night ? 1 : 0), r: d.r,
     region: G.regionKey, at: rnd(0, 1000), flash: 0, kx: 0, ky: 0, flip: false, wob: rnd(0, 6.28), charge: 0, vx: 0, vy: 0,
