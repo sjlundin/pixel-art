@@ -1,5 +1,5 @@
 // ------------------------------------------------------------ pattern bosses (the field-and-arena slice)
-// In field and arena (not ?classic=1) the three guardians fight in patterns instead of walking at you: each big attack is shown before it
+// The three guardians fight in patterns instead of walking at you: each big attack is shown before it
 // lands (a lane, an arc, circles on the ground, a ring rolling outward) and is meant to be rolled through, every hit
 // costs a full heart, and each boss has three phases that add moves as its health falls. bossBrain (update.js) hands
 // the slice's bosses here; movement still runs through the ordinary enemy step (e.wind holds still, e.rush drives).
@@ -217,7 +217,7 @@ function giveOath() {
 // hurtPlayer calls this when a roll's opening dodged a hit; once per roll
 function oathRiposte() {
   const p = G.player, r = p.roll;
-  if (!SLICE || !META.story.wardenOath || !r || r.riposte) return;
+  if (!META.story.wardenOath || !r || r.riposte) return;
   r.riposte = true;
   const dmg = Math.max(4, Math.round(8 * G.mods.dmg));
   for (const e of G.enemies) {

@@ -112,7 +112,7 @@ function routePress(k) {
   const lk = k.toLowerCase();
   if (lk === 'h' && ['play','pause'].includes(G.state)) { startRecall(); return; }
   if (lk === 'c' && G.state === 'play' && !G.bossIntro) { openCodex(); return; }
-  if (lk === 'q' && G.state === 'play' && SLICE) { throwEmber(); return; }   // the Ember Lantern (field.js)
+  if (lk === 'q' && G.state === 'play') { throwEmber(); return; }   // the Ember Lantern (field.js)
   if (lk === 'v' && (G.state === 'play' || G.state === 'pause')) { toggleSwordAim(); return; }
   if (lk === 'm' || k === 'Tab') { if (G.state === 'play'||G.state==='pause') { openWorldMap(); SFX.select(); } else if (G.state === 'map') G.state = 'play'; return; }
   if ((lk === 'e' || k === 'Enter' || k === ' ') && G.state === 'play') {

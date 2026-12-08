@@ -4,7 +4,7 @@
 // the big ones) and slides to the next through a doorway; a trial room drops its shutters, a crowd is summoned through
 // sigils (each shows where a beast will stand before it does), and when the summoning ends and the last beast falls the
 // shutters rise and the reward appears. Hand-placed packs wake with a room; bosses seal theirs. Keys, chests, solved
-// puzzles and secrets are this expedition; the lantern and the Warden's Oath (or the classic Heart Container) are
+// puzzles and secrets are this expedition; the lantern and the Warden's Oath are
 // permanent. Each room's one mechanic lives in its own fragment (crypt_blocks.js, crypt_fire.js, ...) and registers in
 // CRYPT_MECH: { id, setup(M), update(dt), drawFloor(camx, camy), sortables(), light(pool), hit(x, y, r, by), enter(room),
 // leave(room), solve(group) }, all optional. A sortable is { sy, crypt: { draw() } }. cryptHit is called every frame a
@@ -186,7 +186,7 @@ function cryptOpenChest(f, cx, cy) {
   else if (c === 'key') { M.keys++; itemGet({ sheet: 'key', anim: 'idle', scale: 1.2, title: 'A SMALL KEY!', lines: ['IT OPENS ANY ONE LOCKED DOOR.'], life: 'THIS EXPEDITION' }); }
   else if (c === 'map') cryptGiveMap();   // crypt_secrets.js
   else if (c === 'compass') cryptGiveCompass();
-  else if (c === 'lantern' && SLICE && !META.story.emberLantern) giveLantern();   // the slice's dungeon item
+  else if (c === 'lantern' && !META.story.emberLantern) giveLantern();   // the dungeon item
   else if (c === 'lantern') { G.acorns += f.amount || 6; addText('TREASURE!', p.x, p.y - 14, '#fee761'); openChest(true); }
   else { const n = f.amount || 10; G.acorns += n; addText('+' + n + ' ACORNS', p.x, p.y - 14, '#fee761'); }
 }
@@ -264,21 +264,15 @@ function cryptBossFell(e) {
   banner('THE WARDEN FALLS! ' + cryptSecretsLine(), '#fee761');
   // the prize rises on the warden's circle, clear of the fight's debris; the way out opens just below it
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-  if (SLICE && !META.story.wardenOath) { G.pickups.push({ kind: 'warden_oath', x: cx, y: cy - 4, t: 0 }); addFx('levelup', 'burst', cx, cy - 4); }   // the slice's prize
-  else if (!SLICE && !META.story.cryptHeart) { G.pickups.push({ kind: 'crypt_heart', x: cx, y: cy - 4, t: 0 }); addFx('levelup', 'burst', cx, cy - 4); }
+  if (!META.story.wardenOath) { G.pickups.push({ kind: 'warden_oath', x: cx, y: cy - 4, t: 0 }); addFx('levelup', 'burst', cx, cy - 4); }   // the Warden's prize
   else { G.acorns += 10; openChest(true); }
   M.warp = { x: cx, y: cy + 52, t: 0 };
 }
-// update.js hands crypt pickups here: the small key and the Heart Container
+// update.js hands crypt pickups here: the small key and the Warden's Oath
 function cryptPickup(pk) {
   const M = G.map, p = G.player;
   if (pk.kind === 'key') { M.keys++; addText('SMALL KEY', p.x, p.y - 16, '#fee761'); SFX.key(); return; }
   if (pk.kind === 'warden_oath') { giveOath(); return; }
-  if (pk.kind === 'crypt_heart') {
-    META.story.cryptHeart = true; saveMeta();
-    p.maxHp += 2; p.hp = p.maxHp;
-    itemGet({ sheet: 'crypt_heart', anim: 'idle', scale: 1.4, title: 'A HEART CONTAINER!', lines: ['YOUR LIFE GROWS BY ONE HEART,', 'ON THIS AND EVERY EXPEDITION.'], life: progressUnsaved() ? 'UNLOCKED - NOT YET SAVED' : 'UNLOCKED PERMANENTLY' });
-  }
 }
 // pots shatter under the blade or a roll (cuttables.js finds them): a shard burst and the old games' generosity
 function smashPot(f) {

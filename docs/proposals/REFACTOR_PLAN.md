@@ -1,7 +1,9 @@
 # Refactor plan: one toolchain, one game, easy to grow and ship
 
-Written 2026-12-04, after the code critique of the same day. Status: phase 0 built 2026-12-08
-(`docs/log/2026-12-08-refactor-phase-0.md`); phases 1 to 6 proposed.
+Written 2026-12-04, after the code critique of the same day. Status: phases 0 and 1 built 2026-12-08
+(`docs/log/2026-12-08-refactor-phase-0.md`, `2026-12-08-refactor-phase-1.md`); phases 2 to 6 proposed. Phase 1
+differs from the text below in three places, listed in its note: a few files on the delete list turned out to be
+live and were kept, the art library split moved to phase 4, and the clock and night leftovers are a follow-up.
 
 ## 1. Goal
 

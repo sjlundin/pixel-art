@@ -40,7 +40,6 @@ function drawHud() {
   text(pressure.clock,W/2,2,qc,6,'center');
   text(gatewayActive()?'FILL THE RING':!G.begun ? '--:--' : cleared ? 'DAWN' : R.night ? 'NIGHT' : fmtTime(R.T),W/2,12,qc,gatewayActive()?7:10,'center');
   }
-  if(!gatewayActive()&&!M.rooms&&!fieldOn())text(G.begun?'PRESSURE '+fmtTime(G.time)+(pressure.extraDamage?' +HIT':''):'SAFE IN TOWN',W/2,25,'#c0cbdc',6,'center');
   if (G.risk && (G.frame / 20 | 0) % 2 === 0) text('ALL AT STAKE', W / 2 + 40, 10, '#e43b44', 6);
   sheets.ui_icons.draw('skull', 0, W - 60, 12); text(String(G.kills), W - 52, 8, '#ffffff');
   // the bank is always the number you own; what this run has picked up rides underneath until the expedition ends (active runs cannot resume after reload)
@@ -121,7 +120,7 @@ function hudPrompt() {
   if (G.ringAsk) return { kind: 'prompt', msg: 'THE RING IS QUIET. E: CALL ' + ETYPES[REGION_DEFS[G.regionKey].bosses[0]].title + ' OUT AGAIN', color: '#c98ee6', alpha: 1 };
   const g = G.nearGate; if (!g) return null;
   const r = REGION_DEFS[g.to];
-  if (SLICE && !g.open && g.to === 'woods' && heroOpen('violet')) return { kind: 'prompt', msg: META.story.gatewayLead ? 'THE FALLEN OAK IS SHUT. SEAL THE SOUTHEAST ARCH WITH ALDER FIRST.' : 'THE FALLEN OAK IS SHUT. VIOLET, IN TOWN, KNOWS WHAT STIRS BEYOND IT.', color: '#c98ee6', alpha: 1 };
+  if (!g.open && g.to === 'woods' && heroOpen('violet')) return { kind: 'prompt', msg: META.story.gatewayLead ? 'THE FALLEN OAK IS SHUT. SEAL THE SOUTHEAST ARCH WITH ALDER FIRST.' : 'THE FALLEN OAK IS SHUT. VIOLET, IN TOWN, KNOWS WHAT STIRS BEYOND IT.', color: '#c98ee6', alpha: 1 };
   if (!g.open && g.sealed) return { kind: 'prompt', msg: g.sealed, color: '#c98ee6', alpha: 1 };
   const msg = g.open && r?.interior ? `DESCEND INTO ${r.name}` : g.open && G.map.rooms ? 'CLIMB THE STAIR BACK TO THE MEADOW' : g.open && r && !r.future ? `FOLLOW THE TRAIL TO ${r.name}` : g.open ? `${g.label || 'THE GATE'} STANDS OPEN` : `${g.label || 'THE GATE'}: ${r ? r.name : 'BEYOND'} LIES BEYOND` + (r?.future ? ' (NOT BUILT YET: ' + r.hint + ')' : '');
   return { kind: 'prompt', msg, color: '#c0cbdc', alpha: 1 };

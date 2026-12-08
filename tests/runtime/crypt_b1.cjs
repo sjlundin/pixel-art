@@ -75,7 +75,7 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs'), 
     }
     release(); return false;
   };
-  assert(ms.SLICE, 'the default game'); assert.equal(M.room.id, 'entry'); assert(!ms.META.story.emberLantern, 'no lantern yet');
+  assert.equal(M.room.id, 'entry'); assert(!ms.META.story.emberLantern, 'no lantern yet');
   p.maxHp = 60; p.hp = 60;   // the debug API keeps the hero alive: nothing else
 
   // ================================================================ the stair hall: the tablet, read with E

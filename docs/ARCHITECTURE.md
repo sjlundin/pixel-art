@@ -7,20 +7,17 @@ in the tree alongside other agents, `docs/design/` says what the game is meant t
 
 ```
 art/            production sprite definitions: text grids in Lua, one file per topic
-  world/        asset-pack notes, pack builders, the Lumenwild atlas plate, pixel_brush.lua helpers
-  prototypes/   isolated art studies; Python pixel recipes in tools/ build their review assets
+  world/        pixel_brush.lua, the drawing helpers procedural art files load
 aseprite/       BUILT .aseprite files, one per sprite (committed: Aseprite is a custom build)
-export/         BUILT sheets <name>.png + Aseprite json, manifest.json, catalogs of the asset packs
+export/         BUILT sheets <name>.png + Aseprite json, manifest.json
 src/            the game: page.html shell + game/*.js fragments bundled in game/ORDER.txt order
-demo/           the served web root: index.html (BUILT, not tracked), regions/*.json (BUILT, committed),
-                the *-review.html pages that drive the game for visual review
+demo/           the served web root: index.html (BUILT, not tracked), regions/*.json (BUILT, committed)
 tools/          build and pipeline scripts (Aseprite Lua, Python, sh)
   regions/      one hand-composed region script per region (mapkit brushes -> demo/regions/<key>.json)
-tests/          runtime/ (headless Node) and browser/ (Playwright) suites, harness, runner
+tests/          runtime/ (headless Node) and browser/ (Playwright) suites, harness, runner, golden/ (what the
+                refactor is held to: recorded simulation runs, frame hashes, region copies)
 docs/           this file, AGENTS.md, design/ (of record), guides/, features/ (delivery notes),
-                proposals/ (not built), log/ (one note per session)
-archive/        retired: the Astra art-director mailbox and its pack tool, the 2026-09-09 macro-grid
-                realm sketch, the old village mockup. Nothing routes through archive/.
+                proposals/ (REFACTOR_PLAN.md is in progress), log/ (one note per session)
 scratch/        ignored by git: previews, screenshots, throwaway scripts
 ```
 
@@ -54,17 +51,8 @@ source (`art/*.lua`, `tools/regions/*.py`, `src/`) and rebuild; never hand-edit 
 derived art is committed because rebuilding it needs the custom Aseprite build; `demo/index.html` is
 not, because every code change would rewrite a 770 KB file.
 
-The asset packs (`tools/build_farm.py`, `tools/build_living_landscape.py`, `tools/build_garden.py`,
-`art/world/build_woods.py`, `art/world/build_pack.py`) are catalog generators: they call the same
-`tools/build.lua` (with `only=`) and `render_region.py`, then write searchable HTML catalogs and
-contact sheets under `export/<pack>/` or `art/world/<pack>/`. Their sprite sources are the ordinary
-`art/*.lua` files; the copies of `.aseprite`/`.png` files inside a pack folder are review output.
-
-`tools/build_arcana.py` builds only the three Arcana art files (`61_arcana_fx.lua`, `82_arcana_ui.lua`,
-`99_arcana_world.lua`) through the same pipeline. It exports `arc_*` sheets, uses `tools/preview.lua`
-for a six-times frame plate, and generates an animated catalog plus a dialogue vignette in
-`export/arcana/`. It does not change game code or region placement. `--catalog-only` reuses existing
-exports. The preview controls and sheet/tag contracts are checked by `tests/browser/arcana.cjs`.
+The pack catalogs, the 48px hero studies, the review pages, `archive/` and classic mode were deleted on
+2026-12-08 (phase 1 of `docs/proposals/REFACTOR_PLAN.md`); the `pre-refactor` git tag has them.
 
 ## 3. The game: src/game
 
@@ -111,7 +99,7 @@ by name).
 | `crypt_floors.js` | the crypt's floors: `roomCam` (one fixed screen per room, following the hero inside a bigger one), stairs and their fade, `cryptFall` (arena defeat: wake at the floor's checkpoint, everything solved kept), which rooms the corner map shows |
 | `crypt_blocks.js`, `crypt_fire.js`, `crypt_pegs.js`, `crypt_traps.js`, `crypt_pits.js`, `crypt_gravekeeper.js` | room mechanics that register in `CRYPT_MECH`: sarcophagi and plates; braziers, the dark and each room's gloom (`cryptGloom`); orb and pegs; blade traps; the Sinking Gallery's crumbling slabs and pit falls; the Gravekeeper's patterns (registered into `BOSS_MOVES` when a crypt is built) |
 | `crypt_water.js`, `crypt_secrets.js` | the cistern's lever and its animated drain (it waits for the hero), B2's puddle drips; the Forgotten Spring; cracked walls (a roll or the ember breaks a secret door), tablets read with E, the secrets count |
-| `field.js` | field and arena, the default game (`SLICE`; `?classic=1` turns it off and plays the old blend): field packs (`packSteer`), no waves/clock/XP in the meadow and the Woods, the clean arena kit (`G.kit`, `arenaBegin`/`arenaEnd`, `arenaDefeat` from `gameOver`) for the crypt, the boss rings and the Covenant Candle, the gated order (crypt after the King, the Fallen Oak trail's thorns), halved shrine blessings (`SLICE_SHRINE`), the Ember Lantern (Q), brambles and caches; [feature note](features/FIELD_SLICE.md) |
+| `field.js` | field and arena, the only game since classic mode was deleted on 2026-12-08: field packs (`packSteer`), no waves/clock/XP in the meadow and the Woods, the clean arena kit (`G.kit`, `arenaBegin`/`arenaEnd`, `arenaDefeat` from `gameOver`) for the crypt, the boss rings and the Covenant Candle, the gated order (crypt after the King, the Fallen Oak trail's thorns), halved shrine blessings (`SLICE_SHRINE`), the Ember Lantern (Q), brambles and caches; [feature note](features/FIELD_SLICE.md) |
 | `boss_patterns.js` | the slice's pattern bosses (`patternBoss` from `bossBrain`): telegraphed hazards (circle, lane, arc, wave) through `hurtPlayer`, three phases for the Warden, the King and the Hollow Oak, and the Warden's Oath riposte (`oathRiposte` from a roll's dodge) |
 | `update.js` | `moveDir`/`botDir` (debug autopilot), `update(dt)` (the simulation step), `bossBrain`, `gainXp` |
 | `render_map.js` | `drawMap` (visible terrain), prop shadows |
@@ -150,8 +138,8 @@ game" names the table or function each kind of content goes into.
 `?dbg=1` puts `window.__MS` on the page (`src/game/debug.js`). It is what the tests, the review pages
 and a hidden browser pane use: `start(spawnKey)`, `ward()`, `warp(tx, ty)`, `toStone()`, `tick(n)`
 (advances the simulation headless, auto-picking level-ups, stopping at choice screens and open
-menus), `render()`, `menu(kind)`, `press(key)`, `choose('home')`, `inspect(tx, ty)` (combat-free
-review state used by `demo/*-review.html`), plus the state objects and data tables. `?headless=1`
+menus), `render()`, `menu(kind)`, `press(key)`, `choose('home')`, `inspect(tx, ty)` (a combat-free
+review state), plus the state objects and data tables. `?headless=1`
 keeps the game from starting its own animation loop so a test controls time. `TRACE.text`, set
 through `__MS.trace`, records every menu text draw for layout checks.
 
@@ -186,35 +174,11 @@ bible: `docs/design/WORLD.md`.
   If inputs change during assembly, it asks for another build. A failed game build is shown as an
   HTTP 503 on reload so the previous page cannot be mistaken for a successful current preview.
 
-## 7. Higher-density character studies
+## 7. Playable heroes
 
-`tools/build_character_density.py` builds the initial three-hero 48px experiment in
-`art/prototypes/character-density/`. `tools/pip_refinement_art.py` authors Pip's second pass;
-`tools/build_pip_refinement.py` builds `art/prototypes/pip-refinement/`, with layered Aseprite
-sources imported by `tools/import_pip_refinement.lua`. These are separate from the production
-Lua/manifest pipeline initially; approved Pip now enters that pipeline through `art/13_pip_refined.lua`.
-`python tools/build_pip_refinement.py --production` rebuilds the source strip, production Aseprite,
-exported sheet and bundle. The Lua adapter reads the committed strip and its timing metadata.
-
-`demo/pip-review.html` and its CSS/JS compare the three Pip versions. `pip-review-combat.js` drives
-the existing `__MS` API in a private game snapshot at `scratch/pip-refinement/game.html`, built
-from `build_demo.build_html()` without altering the game's script. `pip-review-memory.js` runs
-before that snapshot's scripts to isolate every localStorage operation. The review adapter
-substitutes the original and study sheets without changing simulation. Production now also uses a
-960×540 backing canvas with 480×270 logical coordinates. `Sheet.sourceW/sourceH` crop physical
-pixels; `w/h` divide by optional manifest `pixelDensity` for logical placement. Optional animation
-`durations` preserve authored per-frame timing. Pip uses `pip_refined` in gameplay, town and menus. `--preview-only` rebundles this snapshot;
-`--use-built-game` explicitly uses the existing demo bundle during concurrent asset rebuilding.
-
-The regression suite is `tests/browser/pip_refinement.cjs`; it uses real simulation and exports
-comparison screenshots to the test run's `pip-refinement/` folder through `shotDir()`; its preview
-input remains at `scratch/pip-refinement/game.html`. Details: `docs/features/PIP_REFINEMENT.md`.
-
-Fern and Violet now enter the same production pipeline through `art/14_hero_density.lua`,
-which reads their committed 48px strips and timing metadata. `python tools/build_character_density.py
---production` regenerates the studies, exports `fern_density` / `violet_density` and bundles the game.
-All three `HEROES` entries own their production sheet selection; town and rescue keepers reuse it.
-Since 2026-10-02 production uses the native 24px sheets from `art/15_heroes_24.lua` (`pip_24`, `violet_24`,
-`fern_24`); the 48px pipelines above are kept for the studies only.
-The standard is in `docs/features/HERO_DENSITY.md`; `tests/browser/hero_density.cjs` checks the
-shared density contract, timing, menu crops, rescue bindings and playable movement.
+Production uses the native 24px sheets from `art/15_heroes_24.lua` (`pip_24`, `violet_24`, `fern_24`) on a
+960x540 backing canvas with 480x270 logical coordinates. `Sheet.sourceW/sourceH` crop physical pixels; `w/h`
+divide by an optional manifest `pixelDensity`. Optional animation `durations` keep authored per-frame timing.
+Each `HEROES` entry owns its sheet; town and rescue keepers reuse it. The standard is in
+`docs/features/HERO_DENSITY.md`; `tests/browser/hero_density.cjs` and `pip_production.cjs` check frames, timing,
+menu crops and playable movement. The 48px studies that led here were deleted on 2026-12-08.

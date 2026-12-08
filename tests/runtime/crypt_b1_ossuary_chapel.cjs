@@ -11,7 +11,6 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   const room = id => g.map.rooms.find(r => r.id === id);
   const at = (tx, ty, dx = 8, dy = 8) => { p.x = tx * 16 + dx; p.y = ty * 16 + dy; g.map.room = ms.cryptRoomAt(p.x, p.y + 4); g.enemies = []; ms.tick(1); };
   const solidAt = (x, y) => g.map.solid[y * g.map.tw + x];
-  assert(ms.SLICE, 'the default game');
 
   g.reg.meadow.state = 'cleared'; ms.tick(1);
   ms.travelGate(g.map.gates.find(q => q.to === 'crypt'));

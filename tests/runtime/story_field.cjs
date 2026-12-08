@@ -1,12 +1,11 @@
 // The story spine in the default field-and-arena game (field.js; docs/features/FIELD_SLICE.md): Morrel's beacons
 // lit in a calm field, the town lead, Violet's rescue in the King's ring (an arena from the clean kit), Violet
 // recruited, the crypt opening once the King has fallen, and the Covenant Candle as an arena whose fall costs only
-// the attempt. farm_story and gateway_ritual keep the same journey under ?classic=1.
+// the attempt. farm_story and gateway_ritual walk parts of the same journey in more detail.
 const assert = require('node:assert/strict'), load = require('../harness.cjs');
 (async () => {
   const ms = await load(), g = () => ms.G;
   const talk = role => { const k = g().map.keepers.find(k => k.role === role); ms.warp((k.x - 8) / 16, (k.y - 8) / 16); g().enemies = g().enemies.filter(e => e.pack); ms.tick(1); assert.equal(ms.HUB.near.role, role); ms.press('Enter'); ms.press('Enter'); };
-  assert(ms.SLICE, 'field and arena is the default game');
 
   // ---- Morrel's beacons in the field: no waves, no clock, no XP while you light them
   ms.toStone(); ms.tick(1); assert.equal(g().reg.meadow.state, 'sleep');

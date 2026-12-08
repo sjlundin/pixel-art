@@ -205,7 +205,7 @@ function update(dt) {
       else if (pk.kind === 'magnet') { for (const o of G.pickups) if (o.kind.startsWith('gem')) o.pull = true; addText('MAGNET!', p.x, p.y - 14, '#2ce8f5'); }
       else if (pk.kind === 'clock') { G.freeze = 4; addText('FREEZE!', p.x, p.y - 14, '#2ce8f5'); SFX.freeze(); }
       else if (pk.kind === 'bomb_crate') { explode(p.x, p.y, Math.max(10, Math.round(30 * G.mods.dmg)), 70, false, 'fire', 0, combatSource('pickup:bomb_crate')); addText('KABOOM!', p.x, p.y - 14, '#f77622'); }
-      else if (pk.kind === 'key' || pk.kind === 'crypt_heart' || pk.kind === 'warden_oath') cryptPickup(pk);
+      else if (pk.kind === 'key' || pk.kind === 'warden_oath') cryptPickup(pk);
       else if (pk.kind === 'chest') { addText('TREASURE!', p.x, p.y - 14, '#fee761'); G.acorns += 3; openChest(false); addFx('levelup', 'burst', pk.x, pk.y); }
     }
   }
@@ -237,24 +237,14 @@ function update(dt) {
   tickBanner(dt);
   G.shake = Math.max(0, G.shake - dt);
 }
-// Boss signature moves. King: spore bursts of shroomps, faster when hurt. Spook: blinks next to you and calls ghosts.
-// Knight: winds up, then charges; calls skeletons.
+// Bosses fight in telegraphed patterns (boss_patterns.js, BOSS_MOVES). A boss without patterns yet falls through to
+// its signature move here. Spook: blinks next to you and calls ghosts.
 function bossBrain(e, dt, dx, dy, dd) {
-  if (SLICE && patternBoss(e, dt, dx, dy, dd)) return;   // the slice's pattern bosses (boss_patterns.js)
+  if (patternBoss(e, dt, dx, dy, dd)) return;
   e.cd1 -= dt; e.cd2 -= dt;
-  if(e.type==='ww_hollow_oak_boss' && e.cd1<=0){e.cd1=8;for(let i=0;i<3;i++){const p=freeSpot(e.x+Math.cos(i*2.094)*32,e.y+Math.sin(i*2.094)*32);spawnEnemy('ww_briarling',p.x,p.y);}addText('ROOTS AWAKEN!',e.x,e.y-24,'#c98ee6');}
-  if (e.type === 'king_shroomp') {
-    if (e.hp < e.maxHp * 0.5) e.speed = Math.max(e.speed, ETYPES.king_shroomp.speed * 1.6 * (e.enraged ? 1.3 : 1));
-    if (e.cd1 <= 0) { e.cd1 = 7; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; const s = spawnEnemy('shroomp', e.x + Math.cos(a) * 22, e.y + Math.sin(a) * 22); s.kx = Math.cos(a) * 120; s.ky = Math.sin(a) * 120; } addFx('poof', 'poof', e.x, e.y - 8); addText('SPORES!', e.x, e.y - 22, '#b55088'); }
-  } else if (e.type === 'grand_spook') {
+  if (e.type === 'grand_spook') {
     if (e.cd1 <= 0) { e.cd1 = 5; const a = rnd(0, 6.283), f = freeSpot(G.player.x + Math.cos(a) * 64, G.player.y + Math.sin(a) * 64); addFx('poof', 'poof', e.x, e.y); e.x = f.x; e.y = f.y; addFx('poof', 'poof', e.x, e.y); e.flash = 0.15; }
     if (e.cd2 <= 0) { e.cd2 = 9; for (let i = 0; i < 3; i++) spawnEnemy('ghost', e.x + rnd(-20, 20), e.y + rnd(-16, 16)); addText('BOO!', e.x, e.y - 22, '#c0cbdc'); }
-  } else if (e.type === 'bone_knight') {
-    if (e.cd1 <= 0 && !e.wind && !e.rush) { e.cd1 = 4.5; e.wind = 0.6; e.flash = 0.6; addText('!', e.x, e.y - 24, '#e43b44'); }
-    if (e.wind > 0 && e.wind - dt <= 0) { e.rush = 0.7; e.vx = dx / dd * 230; e.vy = dy / dd * 230; }
-    if (e.cd2 <= 0) { e.cd2 = 12; for (let i = 0; i < 3; i++) spawnEnemy('skeleton', e.x + rnd(-20, 20), e.y + rnd(-16, 16)); addText('RISE!', e.x, e.y - 22, '#c0cbdc'); }
-  } else if (e.type === 'gravekeeper') {   // classic: he only walks and calls the buried (his patterns are the slice's, crypt_gravekeeper.js)
-    if (e.cd2 <= 0) { e.cd2 = 11; for (let i = 0; i < 2; i++) spawnEnemy('skeleton', e.x + rnd(-20, 20), e.y + rnd(-16, 16)); addText('RISE!', e.x, e.y - 22, '#c0cbdc'); }
   }
 }
 function gainXp(v) {

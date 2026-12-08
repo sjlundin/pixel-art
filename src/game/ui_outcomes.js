@@ -20,7 +20,7 @@ function renderExpeditionOutcome(mode) {
   uiSurface(12,12,936,516,false,true);
   uiSprite(G.hero.sheet,mode==='death'?'hurt':'idle',80,52,48);
   uiText(choice?'THE WAY HOME OPENS':home?'HOME SAFE!':'EXPEDITION ENDED',480,32,home||choice?'#fee761':'#e43b44',22,'center');
-  uiText(SLICE?`${G.hero.name}   /   ${fmtTime(G.time)}   /   ${G.kills} KILLS`:`${G.hero.name}   /   ${fmtTime(G.time)}   /   LEVEL ${G.level}   /   ${G.kills} KILLS`,480,66,'#bbcbdc',12,'center');
+  uiText(`${G.hero.name}   /   ${fmtTime(G.time)}   /   ${G.kills} KILLS`,480,66,'#bbcbdc',12,'center');
   const row=(s,x,y,color=MENU_INK.body)=>uiParagraph(s,x,y,404,color,UI_TYPE.body,20);
   uiText(choice?'BANK WHEN THIS EXPEDITION ENDS':lost?'LEGACY RISK RESULT':'BANKED PROGRESS',40,104,'#fee761',12);
   let y=row(`${choice?runStake().total:G.earned} acorns${choice?' so far':''}`,40,132,'#ffffff')+10;
@@ -48,17 +48,16 @@ function renderExpeditionOutcome(mode) {
       const b=choiceBtnRect(i),selected=G.choice.sel===i,x=b.x*2,by=b.y*2;
       uiSurface(x,by,b.w*2,b.h*2,selected);
       uiText(i?'KEEP EXPLORING':'GO HOME',x+b.w,by+16,'#fee761',18,'center');
-      uiText(i?(SLICE?'The expedition goes on':'Keep this expedition build'):'Secure carried discoveries',x+b.w,by+50,'#a2e89a',12,'center');
+      uiText(i?'The expedition goes on':'Secure carried discoveries',x+b.w,by+50,'#a2e89a',12,'center');
     }
   }else{
-    uiText(SLICE?'WHAT RESETS':'TEMPORARY EXPEDITION POWER',40,356,'#2ce8f5',12);
-    row(SLICE?'Arena levels, crypt keys and opened rooms, and field pickups reset. Used supplies are spent.':'Levels, selected powers and field pickups reset. Used supplies are spent.',40,382);
+    uiText('WHAT RESETS',40,356,'#2ce8f5',12);
+    row('Arena levels, crypt keys and opened rooms, and field pickups reset. Used supplies are spent.',40,382);
     if(!won.length)row('Previously unlocked heroes, routes, quest milestones and power pools remain unlocked.',500,356,'#a2e89a');
   }
   if(choice){
     uiText('HOME / DEATH / T: BANK ACORNS, CLEARS AND MASTERY. RELOAD DOES NOT BANK.',480,430,'#bbcbdc',11,'center');
     uiText('Unlocked milestones remain. Carry discoveries home.',480,452,'#a2e89a',11,'center');
-    if(!SLICE)uiText('Levels and selected powers last this expedition.',480,474,'#bbcbdc',10,'center');
   }else if(G.carriedBook||(META.story.bookRecovered&&!META.story.bookHandedIn))uiText('Book recovery and giving the book to Elwin are separate steps.',480,452,'#bbcbdc',11,'center');
   if(choice)uiText('ARROWS / ENTER: CHOOSE   ESC: CONTINUE',40,496,MENU_INK.muted,12);
   else uiButton('Return to Maple Garden [Enter]',40,484,620,38,()=>onPress('Enter'));

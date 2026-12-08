@@ -1,6 +1,6 @@
-// ------------------------------------------------------------ field and arena (the game since 2026-10-06)
-// The two halves of the game, alternated instead of blended (docs/features/FIELD_SLICE.md). It began as the ?slice=1
-// experiment; Sebastian adopted it after playtesting, and ?classic=1 now plays the old blend, where nothing here runs. Willow Meadows and the Whispering Woods are the FIELD: no
+// ------------------------------------------------------------ field and arena
+// The two halves of the game, alternated instead of blended (docs/features/FIELD_SLICE.md). The older blended game
+// (waves, a clock and XP everywhere) was removed on 2026-12-08. Willow Meadows and the Whispering Woods are the FIELD: no
 // wave spawner and no nightfall clock, only hand-placed packs that idle at home, chase when you come close, drop
 // hearts and acorns (no XP), and stay dead for the expedition. Levels live in ARENAS: the Sunken Crypt, each
 // region's boss ring and the Covenant Candle all start from the same clean KIT (hero, mastery, shrine stats and the
@@ -8,7 +8,6 @@
 // they end. Falling in an arena costs that attempt, never the expedition. The way through is gated, Zelda-style: the
 // crypt opens once the King has fallen, its armory holds the Ember Lantern (Q), and the lantern's fire clears the
 // thorn wall on the Fallen Oak trail to the Woods. Boss fights themselves live in boss_patterns.js.
-const SLICE = !/[?&]classic/.test(location.search);   // the default game since 2026-10-06; ?classic=1 plays the old blend
 const FIELD = {
   wake: 420,       // a pack stands up when the hero comes this close to its home
   aggro: 96,       // and gives chase this close (or the moment one of them is hit)
@@ -54,16 +53,16 @@ const FIELD_RING = {
 // Shrine blessings were sized for runs that lose everything; in the slice they stack under permanent progress, so
 // the continuous ones count half (armor: one half-heart a rank). Counts (amount, revive) and the small odds stay whole.
 const SLICE_SHRINE = { armor: 0.5, haste: 0.5, magnet: 0.5, xp: 0.5, might: 0.5, cooldown: 0.5, area: 0.5 };
-// what the shrine tells the player a rank gives here: the halved steps written out, never the classic numbers
+// what the shrine tells the player a rank gives here: the halved steps written out, never the listed full steps
 const SLICE_SHRINE_DESC = { might: '+4% weapon damage', armor: '+1 half heart at the start', haste: '+2.5% move speed', magnet: '+4 gem pull range in arenas', xp: '+3.5% experience in arenas', cooldown: '-2.5% weapon cooldown', area: '+3.5% weapon size' };
-const shrineDesc = k => (SLICE && SLICE_SHRINE_DESC[k]) || STATS[k].desc;
+const shrineDesc = k => SLICE_SHRINE_DESC[k] || STATS[k].desc;
 // Every arena starts from the kit, so its first summoning opens at the pressure of an ordinary expedition's
 // first minute and ramps from there. The crypt's later trials keep their numbers: the hall's levels carry into them.
-if (SLICE) Object.assign(CRYPT.waves.hall, { pool: ['skeleton', 'bat', 'shroomp', 'shroomp'], burst: [1, 2], every: 2.4 });
-const fieldOn = () => SLICE && !!FIELD_PACKS[G?.regionKey];
+Object.assign(CRYPT.waves.hall, { pool: ['skeleton', 'bat', 'shroomp', 'shroomp'], burst: [1, 2], every: 2.4 });
+const fieldOn = () => !!FIELD_PACKS[G?.regionKey];
 const fieldQuiet = () => fieldOn() && !G.arena;           // the field proper: no gems, no levels
 // enemy strength reads arena time in the slice (each arena starts fresh), nothing in the field, run time otherwise
-function enemyMinutes() { return !SLICE ? G.time / 60 : G.arena ? (G.time - G.arena.t0) / 60 : fieldOn() ? 0 : G.time / 60; }
+function enemyMinutes() { return G.arena ? (G.time - G.arena.t0) / 60 : fieldOn() ? 0 : G.time / 60; }
 const kingFallen = () => regionClears('meadow') > 0 || G.reg.meadow?.state === 'cleared';
 // the trail wall counts as burnt for anyone who has already been through to the Woods
 const trailOpen = () => !!META.story.ember_trail || !!META.camps.lanternrest || !!META.waypoints.woods;
@@ -107,7 +106,7 @@ function restoreBuild(s) {
   recomputeRes();
 }
 function arenaBegin(kind) {
-  if (!SLICE || G.arena) return;
+  if (G.arena) return;
   const snap = snapshotBuild();
   G.arena = { kind, region: G.regionKey, t0: G.time, snap, sigils: [], phase: null, left: 0, spawnT: 0 };
   restoreBuild(G.kit || snap);                          // every arena starts from the same clean kit
@@ -271,7 +270,7 @@ function giveLantern() {
   itemGet({ sheet: 'ember_lantern', anim: 'idle', scale: 1.6, gold: true, title: 'YOU FOUND THE EMBER LANTERN!', lines: ['PRESS Q TO THROW ITS EMBER.', 'FIRE BURNS BRAMBLES - EVEN ON THE WESTERN TRAIL.'], life: progressUnsaved() ? 'UNLOCKED - NOT YET SAVED' : 'UNLOCKED PERMANENTLY' });
 }
 function throwEmber() {
-  if (!SLICE || !META.story.emberLantern || G.bossIntro || (G.emberCd || 0) > 0) return false;
+  if (!META.story.emberLantern || G.bossIntro || (G.emberCd || 0) > 0) return false;
   const p = G.player, f = p.face;
   G.emberCd = FIELD.ember.cd;
   (G.embers || (G.embers = [])).push({ x: p.x + f.x * 8, y: p.y - 2 + f.y * 8, vx: f.x * FIELD.ember.speed, vy: f.y * FIELD.ember.speed, life: FIELD.ember.life, t: 0 });
@@ -357,7 +356,7 @@ function drawFieldWorld() {
 }
 // HUD: the lantern in the corner, and in the field a calm label (no clock) or the arena's status
 function drawLanternHud() {
-  if (!SLICE || !META.story.emberLantern) return;
+  if (!META.story.emberLantern) return;
   const x = 16, y = H - 40, ready = !(G.emberCd > 0);   // above the weapon slots
   sheets.ember_lantern.draw('idle', ready ? G.time * 1000 : 0, x, y, { alpha: ready ? 1 : 0.45 });
   text('Q', x + 8, y + 2, ready ? '#fee761' : '#8b9bb4', 6);

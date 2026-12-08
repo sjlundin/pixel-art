@@ -93,8 +93,8 @@ the two lantern puzzles both come after the lantern.
   Keys, solved puzzles, opened chests, the drained cistern and found secrets are kept this expedition; the room
   you fell in resets its fight (trial to idle, mini-boss or boss to full health). *Flagged for Sebastian: this
   is a deliberate change from v1's whole-crypt reset; the fights themselves are not easier.*
-* **Lifetime.** As v1: rooms, keys, map, compass, secrets are this expedition; the lantern and the Oath (or the
-  classic Heart Container) are permanent.
+* **Lifetime.** As v1: rooms, keys, map, compass, secrets are this expedition; the lantern and the Oath are
+  permanent.
 
 ## Art (in `art/99_crypt_depths.lua`, fixed palette, 1px K outline on props and the Gravekeeper, none on tiles)
 

@@ -9,8 +9,8 @@ contract for agents, not a claim that every quality target is already met. Read
 game worked against itself. Travel felt mindless, searching under swarm pressure was frustrating,
 quest outcomes swung on upgrade luck, and every return felt like starting over. The fix,
 playtested twice and adopted, alternates the two halves instead of blending them. The rules are in
-[FIELD_SLICE.md](../features/FIELD_SLICE.md). `?classic=1` still plays the old blend. Where this
-document and the classic sections below disagree, field and arena wins.
+[FIELD_SLICE.md](../features/FIELD_SLICE.md). The old blend was deleted on 2026-12-08. Where this
+document's older sections disagree, field and arena wins.
 
 ## 1. The player promise
 
@@ -175,11 +175,8 @@ the exit, the safe movement space and the direction of incoming threats.
 ### Explain what makes the world harder
 
 In field and arena, field enemies never scale (`enemyMinutes()` is 0) and an arena's enemies scale
-with that arena's own time from minute 0. The paragraph below describes `?classic=1`.
-
-In the classic game, ordinary enemy stats use expedition time, enemy pools use regional elapsed time, and the
-visible countdown can wait for quest readiness. The ritual has its own waves and local enemy stats.
-These are separate systems. Do not add another timer until their relationship is explained and
+with that arena's own time from minute 0. The ritual has its own waves and local enemy stats.
+Do not add another timer until their relationship is explained and
 tested through an ordinary fresh-save journey.
 
 New pressure phases need a visible cue and a defined start, stop and retry rule. Time spent reading

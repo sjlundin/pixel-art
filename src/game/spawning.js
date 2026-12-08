@@ -139,31 +139,18 @@ function wakeBosses(enraged) {
 }
 function updateSpawns(dt) {
   G.ringAsk = false;   // set again below, only while the hero stands at a quiet ring
-  if(SLICE)updateField(dt);
+  updateField(dt);
   if(gatewayActive()){updateGatewayRitual(dt);return;}
   if(G.map.rooms){updateCrypt(dt);return;}
-  const m = (G.time-curReg().enterT) / 60, S = REGION_DEFS[G.regionKey], R = curReg(), M = G.map, p = G.player;
+  // From here on the region is a field (Willow Meadows, the Whispering Woods): hand-placed packs only (field.js).
+  // The wave spawner and the nightfall clock of the old blended game were removed on 2026-12-08.
+  const R = curReg(), M = G.map, p = G.player;
   if (!G.begun) return;
-  G.spawnT -= dt;
-  const cap = R.night ? 220 : 160;
-  if (!fieldOn() && G.spawnT <= 0 && G.enemies.length < cap && !(G.regionKey==='woods'&&(M.campState==='fighting'||M.lodgeState==='fighting'))) {
-    G.spawnT = Math.max(0.14, 1.2 - m * 0.13) / (R.night ? 2 : 1);
-    const n = 1 + Math.floor(m * 0.7);
-    for (let i = 0; i < n; i++) spawnAround(pick(S.pool(m)));
-  }
   const dm = M.stone ? Math.hypot(p.x - M.stone.x, p.y - M.stone.y) : 9e9;
   // a guardian already beaten is never walked into: its ring wakes again only when the hero asks at the stone (E, input.js)
   const beaten = fieldOn() && regionClears(G.regionKey) > 0;
   G.ringAsk = beaten && R.state === 'sleep' && dm < 100 && !G.arena && (G.regionKey !== 'meadow' || meadowBossReady()) && (G.regionKey !== 'woods' || (M.campState === 'restored' && M.lodgeState !== 'fighting'));
   if (R.state === 'sleep' && dm < 100 && !beaten) wakeBosses(false);
-  if (!fieldOn() && R.state !== 'cleared' && !R.night && (G.regionKey!=='meadow'||meadowBossReady()) && (G.regionKey!=='woods'||M.campState==='restored'&&M.lodgeState!=='fighting')) {
-    R.T -= dt;
-    if (R.T <= 0) {
-      R.T = 0; R.night = true; banner('NIGHT FALLS. '+S.name+' TURNS ON YOU.', '#b55088'); SFX.night(); G.shake = 0.4;
-      if (R.state === 'sleep') wakeBosses(true);
-      for (const e of G.enemies) if (!e.boss) { e.hp = e.maxHp = Math.ceil(e.hp * 1.5); e.speed *= 1.2; e.dmg++; }
-    }
-  }
   // beacons: walk up to light one, all three open the vault
   for (const bc of M.beacons) if (!bc.lit && Math.abs(p.x - bc.x) < 20 && Math.abs(p.y - bc.y) < 22) {
     bc.lit = true; bc.d = Object.assign({}, bc.d, { a: 'lit' }); R.beacons++;

@@ -13,7 +13,6 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   const room = id => g.map.rooms.find(r => r.id === id), furn = (kind, extra = () => true) => g.map.furniture.find(f => f.kind === kind && extra(f));
   const at = (tx, ty, dx = 8, dy = 4) => { p.x = tx * 16 + dx; p.y = ty * 16 + dy; p.roll = null; p.rollCd = 0; g.enemies = []; g.map.room = ms.cryptRoomAt(p.x, p.y + 4); };   // feet in the middle of the tile
   const solidAt = (x, y) => g.map.solid[y * g.map.tw + x];
-  assert(ms.SLICE, 'the default game');
   g.reg.meadow.state = 'cleared'; ms.tick(1);
   ms.travelGate(g.map.gates.find(q => q.to === 'crypt'));
   assert.equal(g.regionKey, 'crypt'); p.hp = p.maxHp = 60; g.spawnT = 1e9; g.mods.guardCd = 0; g.mods.revives = 0;

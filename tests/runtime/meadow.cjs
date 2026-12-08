@@ -2,7 +2,7 @@
 // DOM-free Node harness (tests/harness.cjs). Only the meadow is loaded and a legacy single save is
 // seeded, as when this suite was written.
 const fs=require('fs'),path=require('path');
-const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
+const load=require('../harness.cjs');
 const root=path.resolve(__dirname,'../..');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'export/manifest.json')));
 const noop=()=>{};
@@ -13,12 +13,21 @@ const noop=()=>{};
  const dismiss=()=>{if(ms.G&&ms.G.waypointTutorial)ms.press('Enter');};
  // Menus are addressed by item key: the wizard's list starts with a quest entry once the book lead is known.
  const pick=key=>{const i=ms.menuItems(ms.HUB.menu).findIndex(it=>it.key===key);if(i<0)throw Error('Menu lacks '+key);ms.HUB.menu.sel=i;};
- ms.start('ward');dismiss();const m=ms.G.map;
+ ms.start('ward');dismiss();
+ const reach=m=>{const start=m.objects.start,queue=[[start.x,start.y]],seen=new Set([start.y*m.tw+start.x]);
+   for(let i=0;i<queue.length;i++){const [x,y]=queue[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,k=yy*m.tw+xx;if(xx>=0&&yy>=0&&xx<m.tw&&yy<m.th&&!m.solid[k]&&!seen.has(k)){seen.add(k);queue.push([xx,yy]);}}}
+   return seen;};
+ const targetsOf=m=>[['arena',88,76],['farm beacon',43,60],['orchard beacon',132,50],['pond beacon',26,80],['camp',160,76],['west approach',12,82],['east approach',168,72],...m.keepers.map(k=>[k.who,Math.floor(k.x/16),Math.floor(k.y/16)])];
+ const blockedIn=m=>{const seen=reach(m);return targetsOf(m).filter(([,x,y])=>!seen.has(y*m.tw+x));};
+ // On a save that has never been west, the thorn wall on the Fallen Oak trail (field.js) is the only thing between
+ // the start and any target: the west approach lies behind it, everything else is reachable.
+ const walled=blockedIn(ms.G.map);
+ if(JSON.stringify(walled)!==JSON.stringify([['west approach',12,82]]))throw Error('With the trail wall up only the west approach may be cut off: '+JSON.stringify(walled));
+ // The map itself is checked with the wall burnt, the way the game opens it (META.story.ember_trail, read when the world is built).
+ ms.META.story.ember_trail=true;ms.start('ward');dismiss();const m=ms.G.map;
  for(const p of m.props){const s=manifest.find(v=>v.name===p.d.s);if(!s||!s.anims.some(a=>a.name===p.d.a))throw Error('Missing prop art '+p.name);}
- const start=m.objects.start,queue=[[start.x,start.y]],seen=new Set([start.y*m.tw+start.x]);
- for(let i=0;i<queue.length;i++){const [x,y]=queue[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,k=yy*m.tw+xx;if(xx>=0&&yy>=0&&xx<m.tw&&yy<m.th&&!m.solid[k]&&!seen.has(k)){seen.add(k);queue.push([xx,yy]);}}}
- const targets=[['arena',88,76],['farm beacon',43,60],['orchard beacon',132,50],['pond beacon',26,80],['camp',160,76],['west approach',12,82],['east approach',168,72],...m.keepers.map(k=>[k.who,Math.floor(k.x/16),Math.floor(k.y/16)])];
- const blocked=targets.filter(([,x,y])=>!seen.has(y*m.tw+x));if(blocked.length)throw Error('Unreachable runtime targets: '+JSON.stringify(blocked));
+ const seen=reach(m),targets=targetsOf(m);
+ const blocked=blockedIn(m);if(blocked.length)throw Error('Unreachable runtime targets: '+JSON.stringify(blocked));
  // The expanded farm must keep its doorways, equipment and central route accessible.
  const farmTargets=[['barn',30,70],['granary',45,50],['drying shed',29,49],['henhouse',25,70],
    ['mill door',55,65],['farm crossing',38,58],['mill lane',49,69]];
@@ -164,7 +173,7 @@ const noop=()=>{};
  const free=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){if(x<2||y<2||x>=gm.tw-2||y>=gm.th-2||gm.solid[y*gm.tw+x])return false;}return true;};
  const ward=gm.objects.ward,stone=gm.stone;
  const findField=(w,h)=>{for(let y=ward.y1+3;y<gm.th-h-2;y++)for(let x=2;x<gm.tw-w-2;x++){if(!free(x,y,w,h))continue;const cx=(x+w/2)*16,cy=(y+h/2)*16;if(Math.hypot(cx-stone.x,cy-stone.y)<200)continue;if(ms.compAt(cx,cy)!==ms.compAt(g.player.x,g.player.y+4))continue;return {x,y};}throw Error('No open field of '+w+'x'+h+' tiles');};
- const quiet=()=>{g.enemies.length=0;g.spawnT=1e9;g.weapons={};g.player.inv=999;g.state='play';};
+ const quiet=()=>{g.enemies.length=0;g.weapons={};g.player.inv=999;g.state='play';};
  const walkTo=(e,limit)=>{let t=0;while(t<limit&&Math.hypot(e.x-g.player.x,e.y-g.player.y)>20){ms.tick(1);t+=1/60;if(g.state!=='play')throw Error('Run state changed during walk test: '+g.state);}return t;};
  const put=(tiles,v)=>{for(const [x,y] of tiles)gm.solid[y*gm.tw+x]=v;ms.markSolidDirty();};
  { const f=findField(7,11),tx=f.x+3,ty=f.y+5;put([[tx,ty]],1);quiet();

@@ -81,49 +81,38 @@ wire new sprites into the game.
 [The Ranger Journal and Heart of the Woods](docs/features/HEART_OF_THE_WOODS.md),
 [Farm, spring and garden progression](docs/features/FARM_STORY.md),
 [Weapon polish and balance](docs/features/WEAPON_BALANCE.md),
-[The Maple Garden](docs/features/GARDEN.md) ([live review page](demo/garden-review.html)),
+[The Maple Garden](docs/features/GARDEN.md),
 [Whispering Woods](docs/features/WHISPERING_WOODS.md).
-
-[Arcana asset library](docs/features/ARCANA_ASSETS.md): spell effects, enchanted props, menu and dialogue sprites (art only).
 
 **Proposals** (`docs/proposals/`, not built): [Open-world progression and zone
 challenges](docs/proposals/OPEN_WORLD_PROGRESSION.md), [NPC introduction and progression
 plan](docs/proposals/NPC_PROGRESSION_PLAN.md).
 
-**Art packs and references** (catalogs are generated; notes sit next to their sources in `art/world/`):
-[Arcana animated catalog](export/arcana/index.html) ([all frames at 6×](export/arcana/all-frames-6x.png)),
+**References:**
 [World and local map concept](art/inspiration/2026-09-14/07-world-and-local-map.md) (proposed Quests / Waypoints sidebar and destination navigation),
-[Playable-character density standard and production builds](docs/features/HERO_DENSITY.md),
-[Pip’s approved 48px design and live combat comparison](demo/pip-review.html) ([48px study and build notes](art/prototypes/pip-refinement/README.md)),
-[Windmill Farm](export/windmill-farm/index.html) ([placement and rebuild guide](art/world/WINDMILL-FARM.md)),
-[Living Landscape sprite library](export/living-landscape/index.html) (132 named assets across five sheets, now
-planted in Willow Meadows), [Whispering Woods pack](art/world/whispering-woods/index.html)
-([brief](art/world/WHISPERING-WOODS.md)), [Updated assembled meadow](export/meadow-polished/index.html)
-([notes](art/world/MEADOW-POLISH.md)), [Lumenwild production asset catalog](export/lumenwild-pack/index.html)
-([integration contract](art/world/PACK.md)), [The Lumenwild visual atlas](art/world/index.html) (an
-art-direction plate and explorer, [notes](art/world/README.md); not the playable geography).
+[Playable-character density standard and production builds](docs/features/HERO_DENSITY.md).
+The generated pack catalogs, the 48px hero studies and the review pages were deleted on 2026-12-08
+([refactor plan](docs/proposals/REFACTOR_PLAN.md)); the `pre-refactor` git tag has them.
 
 ## Layout
 
 | Path | What |
 |------|------|
 | `art/*.lua` | Sprite definitions, the only art source. One letter per pixel, palette in `tools/build.lua`; `art/world/pixel_brush.lua` for procedural pieces. |
-| `art/world/` | Asset-pack notes and builders, the Lumenwild plate and explorer, editable Aseprite assemblies. |
+| `art/world/pixel_brush.lua` | Shared drawing helpers that the procedural art files load. |
 | `aseprite/` | Built `.aseprite` files, one per sprite (committed because Aseprite is a custom build). Rebuilt from `art/`, never hand-edited. |
-| `export/` | Built sheets `<name>.png` + Aseprite JSON, `manifest.json` (sorted by name, one entry per line), generated pack catalogs. |
+| `export/` | Built sheets `<name>.png` + Aseprite JSON, `manifest.json` (sorted by name, one entry per line). |
 | `src/page.html`, `src/game/*.js` | The game. Fragments bundled in `src/game/ORDER.txt` order into one IIFE; table of fragments in `docs/ARCHITECTURE.md`. |
-| `demo/` | The served web root: `index.html` (built, not tracked), `regions/*.json` (built by `tools/regions/<key>.py`, one row/prop per line), `*-review.html` pages that drive the game for visual review. |
+| `demo/` | The served web root: `index.html` (built, not tracked), `regions/*.json` (built by `tools/regions/<key>.py`, one row/prop per line). |
 | `tools/build.lua` | `art/*.lua` -> `aseprite/` + `export/manifest.json`; `only=`, `out=`, `manifest=`, `root=` script params; works from any directory. |
 | `tools/export.sh` | Every `.aseprite` -> `export/<name>.png` (horizontal strip) + `<name>.json`. |
 | `tools/preview.lua` | Contact sheet of all frames, scaled (`--script-param scale=6 --script-param only=hero,slime`). |
 | `tools/build_demo.py` | The bundler (`npm run build`); `--check`, `--js-only`, `--out <html>`, `--if-stale`; input fingerprints and atomic page writes. |
 | `tools/serve.py` | Dev server (`npm run dev`, `npm run serve`, `.claude/launch.json`). On start and on every page load it regenerates stale regions, rebuilds changed art (with Aseprite) and a stale bundle; picks the next free port when 8765 is busy; `POST /shot` saves canvas PNGs. |
 | `tools/mapkit.py`, `tools/regions/*.py`, `tools/render_region.py` | Region brushes, one hand-composed region per script, the real-tile renderer that gates wiring. |
-| `tools/build_farm.py`, `build_living_landscape.py`, `build_garden.py`, `art/world/build_woods.py`, `build_pack.py` | Pack catalog generators on top of `build.lua`. |
 | `tools/art_status.py` | After a rebuild: which `aseprite/` and `export/` changes are real and which are byte noise (`--revert`). |
 | `tests/` | `runtime/` (headless Node through `harness.cjs`), `browser/` (Playwright through `browser.cjs`), `run.cjs`. |
 | `docs/` | `AGENTS.md`, `ARCHITECTURE.md`, `design/`, `guides/`, `features/`, `proposals/`, `log/`. |
-| `archive/` | Retired: the Astra art-director mailbox and its pack tool (`archive/astra/`), the 2026-09-09 macro-grid realm sketch, the old village mockup. |
 | `.claude/` | `launch.json` (`demo` / `demo-alt` serve on 8765 / 8766), `settings.json` (permission allowlist for the build and test commands). |
 | `scratch/` | Ignored: previews, screenshots, throwaway scripts. |
 
@@ -180,7 +169,7 @@ Lumenwild sheets):
 * **Long grass** (`art/99_long_grass.lua`): `long_grass` tuft_a/b/c + stubble, the cuttable grass of terrain `'`.
 * **Arcana** (`art/61_arcana_fx.lua`, `82_arcana_ui.lua`, `99_arcana_world.lua`): 18 optional sheets / 62 frames;
   rune seal, frost/ember/leaf bursts, comet, crescent, spell glints; six enchanted props; nine-slice panels,
-  loadout slots, six spell icons, dialogue bubbles and markers. Rebuild with `python tools/build_arcana.py`.
+  loadout slots, six spell icons, dialogue bubbles and markers.
   Exported artwork only; no gameplay or region integration.
 * **Tiles** 16x16 `tiles`: 3 grass, dirt, 4 edges, 4 outer + 4 inner corners (autotile-ready),
   bush, rock, fence, sign, tallgrass, mushrooms, stump. Plus tree 32x32 and water 16x16x2.
@@ -209,12 +198,10 @@ Lumenwild sheets):
     `acorn` 8x8 meta currency, `ui_lock` (locked/open), `ui_panel_gold` 24x24 (gold/wood), `ui_bubble` (dots/alert/coin).
 * **Windmill Farm** (`art/99_windmill_farm.lua`): 25 sheets, 85 named entries, 111 frames: barn, granary, drying shed,
   mill-yard equipment, supplies, crops in three growth stages, fences, gate, 16 irrigation masks, hen, rooster, goose,
-  cat. [Catalog](export/windmill-farm/index.html), [contact sheet](export/windmill-farm/contact-sheet.png),
-  [placement and rebuild guide](art/world/WINDMILL-FARM.md); `demo/map-review.html` has Windmill, Barn yard and
-  Harvest rows shortcuts.
+  cat.
 * **Living Landscape** (`art/99_living_landscape.lua`): 132 named assets across five sheets (ground materials, edge
   masks, details, plants, trees), planted in ten authored beds in Willow Meadows.
-  [Catalog](export/living-landscape/index.html), [build and placement guide](docs/features/LIVING_LANDSCAPE.md).
+  [Build and placement guide](docs/features/LIVING_LANDSCAPE.md).
 * **Whispering Woods** (`art/99_whispering_woods.lua`), **Maple Garden** (`art/99_zen_garden.lua`,
   `art/12_garden_characters.lua`), **meadow polish** (`art/99_meadow_polish.lua`, `art/99_opening_landmarks.lua`) and
   **Lumenwild** (`art/96_lumenwild.lua`, `art/97_lumenwild_terrain.lua`, `art/98_lumenwild_objects.lua`): see the packs above.

@@ -1,8 +1,7 @@
-// Field and arena, the default game (src/game/field.js, boss_patterns.js): calm fields of hand-placed packs in the
+// Field and arena (src/game/field.js, boss_patterns.js): calm fields of hand-placed packs in the
 // meadow and the Woods (no waves, no clock, no XP), arenas that always start from the clean expedition kit and hand
 // the field build back, falls that cost only the attempt, the gated order (King -> crypt -> lantern -> the Fallen
-// Oak trail), pattern bosses with telegraphed hazards, the Warden's Oath riposte, halved shrine blessings, and an
-// ?classic=1 that still plays the old blend.
+// Oak trail), pattern bosses with telegraphed hazards, the Warden's Oath riposte and halved shrine blessings.
 const assert = require('node:assert/strict'), load = require('../harness.cjs');
 (async () => {
   const ms = await load({ search: '?dbg=1' }), g = ms.G, p = g.player;
@@ -10,7 +9,6 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   const walk = (k, until, max = 600) => { key('keydown', k); let i = 0; while (i < max && !until()) { ms.tick(1); i++; } key('keyup', k); return i; };
   const levelUps = () => { while (g.state === 'levelup') ms.press('1'); };
   const fall = () => { p.inv = 0; p.roll = null; g.mods.revives = 0; g.mods.guardCd = 0; ms.hurtPlayer(999, null); };
-  assert(ms.SLICE, 'field and arena is the default');
 
   // ---- the meadow field: a pack stands at home, mills about, wakes when the hero comes close; no waves, no clock
   const def = ms.FIELD_PACKS.meadow.find(d => d.id === 'green_w');
@@ -151,17 +149,10 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   Object.assign(rv.META.story, { morrel: true, bossLead: true, rescue: true }); rg.enemies = []; rv.toStone(); rv.tick(2);
   assert.equal(rg.arena?.kind, 'ring'); assert.equal(rg.mods.revives, 0, 'an arena does not hand a spent revive back');
 
-  // ---- shrine blessings count half in the slice
+  // ---- the continuous shrine blessings count half
   const save = () => new Map([['meadow_file_1', JSON.stringify({ book: { version: 1 }, stats: { might: 2 } })]]);
-  const s = await load({ search: '?dbg=1', storage: save() }), c = await load({ storage: save(), classic: true });
+  const s = await load({ search: '?dbg=1', storage: save() });
   const base = ms.HEROES.pip.dmgMul;
-  assert(Math.abs(s.G.mods.dmg - base * (1 + 2 * 0.08 * 0.5)) < 1e-9, 'slice: half Might ' + s.G.mods.dmg);
-  assert(Math.abs(c.G.mods.dmg - base * (1 + 2 * 0.08)) < 1e-9, 'classic: full Might ' + c.G.mods.dmg);
-
-  // ---- ?classic=1 still plays the old blend: waves come, the clock runs
-  const plain = await load({ classic: true }), q = plain.G;
-  assert(!plain.SLICE);
-  plain.warp(88, 60); q.player.hp = q.player.maxHp = 60; plain.tick(600);
-  assert(q.enemies.length > 0 && q.enemies.every(e => !e.pack), 'waves spawn as before');
+  assert(Math.abs(s.G.mods.dmg - base * (1 + 2 * 0.08 * 0.5)) < 1e-9, 'half Might ' + s.G.mods.dmg);
   console.log('field slice ok: packs, clean kits, gated crypt, pattern King and Warden, Oath, trail, Woods field, shrine');
 })().catch(e => { console.error(e); process.exit(1); });

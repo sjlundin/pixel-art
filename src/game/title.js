@@ -44,8 +44,7 @@ function renderTitle(dt) {
   if ((title.t * 2 | 0) % 2 === 0) text('PRESS ENTER OR TAP TO ENTER THE MAPLE GARDEN', W / 2, 126, '#c0cbdc', 8, 'center');
   text('WASD / ARROWS: MOVE  -  SHIFT: ROLL  -  AUTO ATTACK', W / 2, 144, '#8b9bb4', 6, 'center');
   text('V: SWORD AIM  -  M: MAP  -  E: TALK', W / 2, 153, '#8b9bb4', 6, 'center');
-  text(SLICE ? 'EXPLORE THE FIELD. GROW IN THE ARENAS. EARN TOOLS THAT OPEN THE WORLD.'
-    : 'CLEAR REGIONS TO GROW. CARRY WOODS DISCOVERIES HOME TO SECURE THEM.', W / 2, 165, '#8b9bb4', 6, 'center');
+  text('EXPLORE THE FIELD. GROW IN THE ARENAS. EARN TOOLS THAT OPEN THE WORLD.', W / 2, 165, '#8b9bb4', 6, 'center');
 }
 
 

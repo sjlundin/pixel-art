@@ -11,7 +11,7 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   const M = g.map, room = id => M.rooms.find(r => r.id === id), furn = (kind, extra = () => true) => M.furniture.find(f => f.kind === kind && extra(f));
   const at = (tx, ty) => { p.x = tx * 16 + 8; p.y = ty * 16 + 8; p.roll = null; p.rollCd = 0; ms.cryptSetRoom(ms.cryptRoomAt(p.x, p.y + 4)); g.enemies = []; g.roomShift = null; };
   const solidAt = (x, y) => M.solid[y * M.tw + x];
-  assert(ms.SLICE); ms.META.story.emberLantern = true; p.hp = p.maxHp = 8; g.mods.guardCd = 0; g.mods.revives = 0;
+  ms.META.story.emberLantern = true; p.hp = p.maxHp = 8; g.mods.guardCd = 0; g.mods.revives = 0;
 
   // ---- B2 is dressed: cold lamps not torches (the Warden's Hall keeps its fire), moss, rubble, the spring's crystals
   const kinds = id => new Set(M.furniture.filter(f => f.room === id).map(f => f.kind));

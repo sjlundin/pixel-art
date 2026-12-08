@@ -5,7 +5,6 @@
 const assert = require('node:assert/strict'), load = require('../harness.cjs');
 (async () => {
   const ms = await load({ search: '?dbg=1' }), g = () => ms.G, S = ms.META.story;
-  assert(ms.SLICE);
 
   // ---- the shrine's words match its halved steps
   assert.equal(ms.shrineDesc('might'), '+4% weapon damage'); assert.equal(ms.shrineDesc('armor'), '+1 half heart at the start');

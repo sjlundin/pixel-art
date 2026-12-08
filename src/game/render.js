@@ -31,7 +31,7 @@ function render() {
   drawGardenWind(camx,camy,false);
   drawGatewayCircle();
   drawCryptFloor(camx, camy);
-  if (SLICE) drawFieldWorld();
+  drawFieldWorld();
   if(G.regionKey==='woods'&&M.errands?.tools.done) {
     for(const [i,a] of ['rope','stone','knife'].entries())sheets.ww_lost_tools.draw(a,0,(153+i)*TS+8,49*TS+8);
   }
@@ -50,7 +50,7 @@ function render() {
   // Match the hero's planted feet to base-anchored props and keepers, even for taller hero art.
   if (G.state !== 'over') { sh.draw('idle', 0, p.x, p.y + 7, recallShadow()); list.push({ sy: p.y + 8, player: true }); }
   if (M.rooms) list.push(...cryptSortables());
-  if (SLICE) list.push(...fieldSortables());
+  list.push(...fieldSortables());
   for (const pk of G.pickups) list.push({ sy: pk.kind === 'chest' ? pk.y + 6 : pk.y - 1000, pk });
   list.sort((a, b) => a.sy - b.sy);
   for (const it of list) {

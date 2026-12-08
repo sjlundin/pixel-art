@@ -1,9 +1,10 @@
 # Field and arena
 
-Status: **BUILT, the default game since 2026-10-06.** Built 2026-10-02 as the `?slice=1` experiment and reworked
-the same day after Sebastian's first playtest. After round 2 his verdict was "slice works, build on it": the flag
-was flipped, and `?classic=1` now plays the old blend (waves, XP gems, the nightfall clock) for comparison and for
-the classic regression suites. The code still calls the mode `SLICE`.
+Status: **BUILT, the only game since 2026-12-08.** Built 2026-10-02 as the `?slice=1` experiment and reworked
+the same day after Sebastian's first playtest. After round 2 his verdict was "slice works, build on it" and it
+became the default on 2026-10-06. The old blend (waves, XP gems, the nightfall clock) stayed playable as
+`?classic=1` until 2026-12-08, when it was deleted; the `pre-refactor` git tag has it. A few names still say
+`SLICE` (`SLICE_SHRINE`).
 
 ## Why
 
@@ -22,7 +23,7 @@ His first slice playtest found three problems, all addressed in round 2:
 
 ## How to play it
 
-`npm run dev`. The old blend is `?classic=1` (for example `http://localhost:8765/demo/?classic=1`).
+`npm run dev`.
 
 ## Rules
 
@@ -73,21 +74,17 @@ repetition we are trying to remove:
   slipped in a roll's opening frames triggers a riposte: a burst of `8 × might` (double on bosses) within 48px,
   knockback and an interrupt, and a 1.5s slow within 96px. Once per roll.
 * **Ember caches** in Thornhollow and the Hayloft glade: 25 acorns each, banked once.
-* The classic Heart Container does not apply in the slice, not even from an existing save.
+* The old Heart Container is gone: a save that had one gets no extra hearts from it.
 
 **Shrine blessings** count half for the continuous stats (`SLICE_SHRINE`: armor gives one half-heart a rank;
 might, cooldown, area, haste, magnet and XP are halved). Amount, revive, luck and greed stay whole. Growth levels
 never reach an arena.
 
-## Under `?classic=1`
+## Tests
 
-Everything above is inert. Visible in both modes: the glades and their necks are carved in `meadow.py`, so in the
-classic game they are open, empty clearings; the trail wall exists only as runtime brambles in field and arena.
-
-Twelve runtime suites and three browser suites (`farm`, `preparation`, `pressure_clocks`) test classic rules such as
-waves, XP gems, the clock waking the boss and full shrine stats. They load with `classic: true` (runtime harness) or
-`classic=1` (browser query) and stay as regression cover for the old blend. `field_slice` and `story_field` cover the
-default game. Because the
+`field_slice` and `story_field` were written for this game. The suites that once ran under `classic: true` were
+ported to it on 2026-12-08: cases about waves, the region clock, XP in the field, the Heart Container and
+full-strength shrine stats were dropped, the rest now run here. Because the
 region change shifted the world's random rolls, `upgrade_rewards`' magnet test now counts gems only.
 
 ## Evidence

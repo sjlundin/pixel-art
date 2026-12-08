@@ -5,7 +5,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
  try{
   const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await openGame(page, 'farm', { query: 'dbg=1&headless=1&classic=1' });   // the classic blend; story_field covers the default
+  await openGame(page, 'farm');
   const out=shotDir('farm-story');
   await page.evaluate(()=>{__MS.start('ward');__MS.inspect(39,60);__MS.render();});
   await page.screenshot({path:path.join(out,'morrel.png')});
@@ -15,7 +15,7 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
   await page.screenshot({path:path.join(out,'spring.png')});
   const saved=await page.evaluate(()=>{
    const ms=__MS;ms.G.state='play';ms.HUB.menu=null;
-   for(const b of ms.G.map.beacons){ms.warp(b.tx,b.ty);ms.G.enemies=[];ms.tick(1);}
+   for(const b of ms.G.map.beacons){ms.warp(b.tx,b.ty);ms.tick(1);}
    ms.warp(39,60);ms.tick(1);ms.press('Enter');ms.press('Enter');
    ms.useFile(1);const recruited=ms.META.story.morrel,tonic=ms.META.boosts.tonic;
    ms.useFile(2);const other=!!ms.META.story.morrel;ms.useFile(1);ms.ward();
@@ -33,12 +33,14 @@ const {launch, openGame, shotDir} = require('../browser.cjs');
   await page.keyboard.press('Escape');
   await page.evaluate(()=>{
    const ms=__MS;ms.G.state='play';ms.warp(91,33);ms.tick(1);ms.press('Enter');ms.press('Enter');
-   ms.warp(85,69);ms.G.enemies=[];ms.tick(1);ms.press('Enter');ms.render();
+   ms.warp(85,69);ms.tick(1);ms.press('Enter');ms.render();
   });
   await page.screenshot({path:path.join(out,'violet-rescue.png')});
   await page.evaluate(()=>{
+   // accepting seals the King's ring (an arena): skip the summoning, let his entrance play out, then fell him
    const ms=__MS;ms.press('Enter');
-   ms.G.player.inv=1000;ms.tick(235);
+   ms.G.player.inv=1000;ms.G.arena.left=0;ms.tick(1);
+   for(let i=0;i<600&&ms.G.bossIntro;i++)ms.tick(1);
    for(const b of ms.G.enemies.filter(e=>e.boss))ms.damageEnemy(b,1e9);
    ms.ward();ms.warp(91,36);ms.tick(1);ms.press('Enter');ms.render();
   });

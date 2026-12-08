@@ -1,9 +1,11 @@
 // The Sunken Crypt (src/game/crypt.js, tools/regions/crypt.py) through the real simulation: the stair from the
-// meadow, the room-locked camera and its slide, shutter trials (seal, sigil tells, waves, the last beast, the
-// reward), keys and both locks, the map chest, the pit's mini-boss and the big chest's item-get, the Warden's Heart
-// Container (saved at once, +1 heart on later expeditions, no region clear or mastery), pots, the way out, and a
-// fresh crypt on the next expedition. Floors, stairs, secrets and falls are crypt_floors.cjs.
-const assert = require('node:assert/strict'), load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
+// meadow once the King has fallen, the room-locked camera and its slide, shutter trials (seal, sigil tells, waves,
+// the last beast, the reward), keys and both locks, the map chest, the pit's mini-boss and the big chest's item-get,
+// the Warden's Oath (saved at once, no extra heart, still held on later expeditions, no region clear or go-home
+// offer), pots, the way out, and a fresh crypt on the next expedition. The crypt is an arena (field.js): the hero is
+// armed after walking in, because an arena starts from the clean kit. Floors, stairs, secrets and falls are
+// crypt_floors.cjs; the sealed stair is crypt_seal.cjs; the kit, the riposte and the pattern Warden are field_slice.cjs.
+const assert = require('node:assert/strict'), load = require('../harness.cjs');
 (async () => {
   const ms = await load(), g = ms.G, p = g.player;
   const key = (type, k) => ms.events[type]({ key: k, preventDefault() {} });
@@ -11,16 +13,16 @@ const assert = require('node:assert/strict'), load = (o = {}) => require('../har
   const room = id => g.map.rooms.find(r => r.id === id);
   const at = (x, y) => { p.x = x; p.y = y; g.map.room = ms.cryptRoomAt(p.x, p.y + 4); };   // a test teleport that keeps the room's camera honest
   const meadow = g.map, gate = meadow.gates.find(q => q.to === 'crypt');
+  g.reg.meadow.state = 'cleared'; ms.tick(1);   // the King has fallen: his seal is off the stair (crypt_seal.cjs has the sealed door)
   assert(gate && gate.open, 'the crypt stair is an open passage in the meadow');
   assert(!ms.atlasEntries().some(e => e.region === 'crypt') || ms.worldAtlas.mode === 'local', 'an interior is not a world-map region');
-  ms.warp(gate.tx, gate.ty + 3); g.spawnT = 1e9; ms.tick(1);
-  const meadowT = g.reg.meadow.T;
+  ms.warp(gate.tx, gate.ty + 3); ms.tick(1);
   walk('ArrowUp', () => g.regionKey === 'crypt');
   assert.equal(g.regionKey, 'crypt'); assert.equal(g.map.room.id, 'entry', 'arrive in the stair hall');
   assert(!ms.META.waypoints.crypt, 'no waypoint for an interior');
-  // the entry is quiet: no roaming spawns, no clock
-  const cryptT = g.reg.crypt.T; ms.tick(600);
-  assert.equal(g.enemies.length, 0, 'nothing roams the crypt'); assert.equal(g.reg.crypt.T, cryptT); assert.equal(g.reg.meadow.T, meadowT);
+  // the entry is quiet: nothing roams
+  ms.tick(600);
+  assert.equal(g.enemies.length, 0, 'nothing roams the crypt');
   const cam = ms.cryptCamera(), entry = room('entry');
   assert(cam.x === entry.x && cam.y >= entry.y && cam.y <= entry.y + 2, 'the camera holds the room');
 
@@ -37,7 +39,7 @@ const assert = require('node:assert/strict'), load = (o = {}) => require('../har
   let sawSigil = false, firstSpawn = null;
   for (let i = 0; i < 400 && !firstSpawn; i++) { ms.tick(1); if (g.map.sigils.length) sawSigil = true; if (g.enemies.length) firstSpawn = g.enemies[0]; }
   assert(sawSigil && firstSpawn, 'a sigil burns before the first beast stands');
-  // beasts stay in the room, even fliers
+  // beasts stay in the room, even fliers (the hero is armed here, inside the arena: a build set in the meadow would not have walked in)
   g.weapons = { slash: 6, lightning: 6, holy_book: 5 }; g.bot = { goAt: 1e9 };
   for (let i = 0; i < 40 * 60 && hall.trial.state === 'waves'; i += 10) { ms.tick(10); for (const e of g.enemies) assert(e.x >= hall.x + 20 && e.x <= hall.x + hall.w - 20 && e.y >= hall.y + 30 && e.y <= hall.y + hall.h - 18, 'confined ' + e.type); }
   assert.notEqual(hall.trial.state, 'waves', 'the summoning ends');
@@ -110,22 +112,26 @@ const assert = require('node:assert/strict'), load = (o = {}) => require('../har
   assert.equal(g.cleared.length, clears2, 'the crypt is not a region clear (no mastery, no bank bonus)');
   assert.equal(g.choiceAt, 0, 'no go-home offer from the crypt');
   assert(g.map.doors.filter(d => d.rooms.includes('warden')).every(d => !d.shut));
-  const heart = g.pickups.find(k => k.kind === 'crypt_heart'); assert(heart, 'the Warden leaves a Heart Container');
+  const oath = g.pickups.find(k => k.kind === 'warden_oath'); assert(oath, 'the Warden leaves his Oath');
   assert.match(g.banner.msg, /SECRETS 0\/2/, 'the clear banner counts the secrets');
-  const max = p.maxHp; p.x = heart.x; p.y = heart.y + 6; ms.tick(3);
-  assert.equal(g.state, 'itemget'); assert.equal(p.maxHp, max + 2); assert.equal(p.hp, p.maxHp);
-  assert(ms.META.story.cryptHeart, 'unlocked permanently');
-  assert(JSON.parse(ms.storage.get('meadow_file_1')).story.cryptHeart, 'and written to the save at once');
-  ms.tick(70); ms.press('Enter');
+  assert(!ms.META.story.wardenOath, 'not his until it is picked up');
+  const max = p.maxHp; p.x = oath.x; p.y = oath.y + 6; ms.tick(3);
+  assert.equal(g.state, 'itemget'); assert.equal(p.maxHp, max, 'the Oath is not a Heart Container');
+  assert(ms.META.story.wardenOath, 'unlocked permanently');
+  assert(JSON.parse(ms.storage.get('meadow_file_1')).story.wardenOath, 'and written to the save at once');
+  ms.tick(70); ms.press('Enter'); assert.equal(g.state, 'play');
 
   // out through the light, back on the river bank
   const w = g.map.warp; assert(w); p.x = w.x; p.y = w.y + 20;
   walk('ArrowUp', () => g.regionKey === 'meadow', 200);
   assert.equal(g.regionKey, 'meadow'); assert(Math.abs(p.x - gate.x) < 24 && p.y > gate.y, 'arrive below the stair');
 
-  // the next expedition: one more heart from the start, and a fresh crypt
-  ms.ward(); const g2 = ms.G;
-  assert.equal(g2.player.maxHp, ms.HEROES[g2.heroKey].hp + 2, 'the Heart Container lasts');
+  // the next expedition: the Oath is still held (a roll's opening strikes back), no heart came with it, and the crypt is fresh
+  ms.ward(); const g2 = ms.G, p2 = g2.player;
+  assert(ms.META.story.wardenOath, 'the Oath lasts'); assert.equal(p2.maxHp, ms.HEROES[g2.heroKey].hp, 'and it never was a heart');
+  const foe = ms.spawnEnemy('skeleton', p2.x + 20, p2.y); foe.hp = foe.maxHp = 500;
+  p2.inv = 0; p2.roll = { t: 0.05, dx: 1, dy: 0, dodged: false, dust: 0 }; ms.hurtPlayer(2, foe.x, foe.y);
+  assert(foe.hp < 500 && p2.roll.riposte, 'the riposte still answers on the next expedition'); p2.roll = null; g2.enemies = [];
   assert(!g2.maps.crypt, 'the crypt is rebuilt when next entered');
-  console.log('crypt ok: hall trial solved in', Math.round(g.time), 's of play; pit guardian, big key, Warden; heart saved');
+  console.log('crypt ok: hall trial solved in', Math.round(g.time), 's of play; pit guardian, big key, Warden; Oath saved');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -11,7 +11,6 @@ const assert = require('node:assert/strict'), load = require('../harness.cjs');
   const at = (tx, ty, dx = 8, dy = 8) => { p.x = tx * 16 + dx; p.y = ty * 16 + dy; g.map.room = ms.cryptRoomAt(p.x, p.y + 4); g.enemies = []; };
   const fall = () => { p.inv = 0; p.roll = null; g.mods.revives = 0; g.mods.guardCd = 0; ms.hurtPlayer(999, null); };
   const solidAt = (x, y) => g.map.solid[y * g.map.tw + x];
-  assert(ms.SLICE, 'the default game');
 
   // ---- into the crypt (the King has fallen): fourteen rooms on two floors in one grid, an arena from the kit
   g.reg.meadow.state = 'cleared'; ms.tick(1);

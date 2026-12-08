@@ -234,7 +234,7 @@ function drawCryptDark(camx, camy) {
   for (const h of G.hazards || []) pool(h.x, h.y, (h.r || 30) + 14, 0.7);
   for (const pr of G.projectiles) if (pr.type === 'fireball' || pr.type === 'lightning') pool(pr.x, pr.y, 40, 0.8);
   if (M.warp) pool(M.warp.x, M.warp.y - 10, 120, 1);
-  for (const pk of G.pickups) if (pk.kind === 'key' || pk.kind === 'crypt_heart') pool(pk.x, pk.y, 36, 0.7);
+  for (const pk of G.pickups) if (pk.kind === 'key') pool(pk.x, pk.y, 36, 0.7);
   cryptMech('light', pool);
   ctx.save(); ctx.imageSmoothingEnabled = false;
   if (gl.tint > 0.005) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(120,215,205,${Math.min(1, gl.tint * 4)})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }   // the vaults' air is green

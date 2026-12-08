@@ -10,7 +10,7 @@ function newGame(spawnKey) {
   // Older saves may already have Violet selected, with no NPC duplicate to visit.
   if(META.hero==='violet'&&heroOpen('violet')&&!META.story.woodsLead&&(META.gatewayLegacy||regionClears('woods'))){META.story.woodsLead=true;saveMeta();}
   const hd = HEROES[META.hero] || HEROES.pip, hk = HEROES[META.hero] ? META.hero : 'pip', rank = masteryRank(hk);
-  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0) + (META.story.cryptHeart && !SLICE ? 2 : 0);   // the slice's Warden gives his Oath instead   // the crypt's Heart Container
+  const hp = hd.hp + (hk === 'pip' && rank >= 2 ? 2 : 0);
   G = {
     regionKey: 'meadow', map: null, state: 'play', time: 0, frame: 0, kills: 0, acorns: 0,
     level: 1, xp: 0, xpNext: 8, hero: hd, heroKey: hk, rank, spawnKey: spawnKey || 'ward',
@@ -58,7 +58,7 @@ function syncShrineStats() {
     [m, 'area', 'area', .07, true], [m, 'amount', 'amount', 1],
     [m, 'luck', 'luck', .005], [m, 'greed', 'greed', .15], [m, 'revives', 'revive', 1],
   ]) {
-    if (SLICE && SLICE_SHRINE[key]) step *= SLICE_SHRINE[key];   // the slice halves the continuous blessings (field.js)
+    if (SLICE_SHRINE[key]) step *= SLICE_SHRINE[key];   // field and arena halves the continuous blessings (field.js)
     const old = before[key] || 0, now = statLv(key);
     if (old === now) continue;
     if (multiply) target[field] *= (1 + now * step) / (1 + old * step);
@@ -111,7 +111,7 @@ function beginRun() {
   banner(worldObjective(), '#fee761');
   if (used.length) saveMeta();
   recomputeRes();
-  if (SLICE) G.kit = snapshotBuild();   // the slice's arena kit: everything is set, nothing yet gathered (field.js)
+  G.kit = snapshotBuild();   // the arena kit: everything is set, nothing yet gathered (field.js)
   beginCombatStats();
 }
 const curReg = () => G.reg[G.regionKey];
@@ -165,7 +165,7 @@ function endRun(home) {
   for (const h of HERO_ORDER) if (heroOpen(h) && !before.includes(h)) G.notes.push(`${HEROES[h].name.toUpperCase()} JOINS THE HALL OF HEROES!`);
   saveMeta();
 }
-function gameOver() { if (SLICE && arenaDefeat()) return; G.state = 'over'; endRun(false); }
+function gameOver() { if (arenaDefeat()) return; G.state = 'over'; endRun(false); }
 function continueExpedition() {
   G.choice = null; G.choiceAt = 0; G.state = 'play'; touch = null; SFX.select();
 }

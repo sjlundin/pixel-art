@@ -7,7 +7,7 @@
 //                his hand and each skull visible in the air above its shadow. They land in sequence: walk out along the row.
 //   THE BURIED   once, when his health falls below half, three skeletons climb out round him.
 // The mausoleum in the middle of the pit is the cover: he walks round it, the skulls fly over it.
-// A build without his sheet falls back to the Bone Knight (cryptBossType, crypt.js). In ?classic=1 he walks and calls skeletons.
+// A build without his sheet falls back to the Bone Knight (cryptBossType, crypt.js).
 const GRAVEKEEPER = { slamR: 34, slamReach: 26, skullR: 15, skullGap: 30, lob: 40 };
 function gravekeeperToss(e, P) {
   const M = G.map, p = G.player, ph = P.phase, n = [3, 4, 5][ph - 1], a = aimAt(e, p.x, p.y + 4), first = [1.0, 0.9, 0.8][ph - 1];

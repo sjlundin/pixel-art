@@ -91,8 +91,8 @@ tab-switch focus loss at 1440×810 and 640×360. It uses real Chrome tabs and di
 emulation on both tabs for the hold/switch/release/return regression. `ui_hierarchy` covers long offers, fixed-size
 upgrade wrapping and full map details. `combat_readability` labels ordinary production spawning
 separately from 30/80/150 initial-enemy fixtures and writes `scenarios.json` for exact simulation
-comparison. `pressure_clocks` checks current/legacy countdown gates, global/regional scaling,
-paused reading, retries and ordinary pressure after the ritual. The hero-density browser suite also
+comparison. `pressure_clocks` checks that field enemies never scale, that an arena's enemies follow
+that arena's own time, paused reading, ritual retries and plain field enemies after the ritual. The hero-density browser suite also
 checks named hurt poses on results. See [contracts and inspected evidence](../docs/features/STABILIZATION_UX.md).
 
 Map changes: `npm run test:browser -- map world_travel` exercises the map, atlas layers, and travel
@@ -159,15 +159,6 @@ game's own animation loop, so the page only moves when the suite calls `__MS.tic
 `browser/pip_production.cjs` verifies all 15 production Pip frames pixel-for-pixel in both
 facings and white-flash rendering, animation boundaries, hero menu source crops, NPC selection,
 combat, input and responsive display. Screenshots are in the report's `pip-production/` folder.
-
-`browser/pip_refinement.cjs` exercises the isolated higher-density art preview. It uses Python
-to bundle a private, unchanged game snapshot (no Aseprite or Pillow needed for this test), then
-checks real crowd simulation, equal-frame sprite swaps, input, logical size and storage isolation.
-The sprite PNGs are built review assets under `art/prototypes/pip-refinement/`. During a concurrent
-asset rebuild, `node tests/browser/pip_refinement.cjs --use-built-game` explicitly tests against
-the saved demo bundle instead. That option is not silently enabled by the suite runner.
-Its specialized preview input still lives at `scratch/pip-refinement/game.html`; its screenshots use
-the run's `shotDir`. Avoid rebuilding that same review input in two sessions at once.
 
 `browser/hero_density.cjs` verifies all playable heroes at 48px source / 24px logical size,
 including all frames and facings, flashes, authored timing, menu crops, town/rescue sheet

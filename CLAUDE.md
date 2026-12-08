@@ -47,5 +47,6 @@ only, no Nintendo character copies. Difficulty is deliberately hard; do not soft
 Sebastian hands out the work and makes the aesthetic calls; Claude builds what is handed out and
 judges its own art against the scaled preview and `docs/design/ART_DIRECTION.md`. Nothing is called
 finished unseen or untested. Every session ends with a note in `docs/log/YYYY-MM-DD-<topic>.md` (one
-file per session; `PLAN.md` is edited by exact-match patches only). The `archive/` folder is history:
-the retired Astra art-director experiment and superseded sketches; nothing routes through it.
+file per session; `PLAN.md` is edited by exact-match patches only). Retired experiments (the
+Astra art-director mailbox, the pack catalogs, the 48px hero studies, classic mode) were deleted on
+2026-12-08; the `pre-refactor` git tag has them.

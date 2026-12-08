@@ -1,7 +1,10 @@
-const assert=require('node:assert/strict'),load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
+// The Covenant Candle (docs/features/GATEWAY_RITUAL.md, src/game/gateway_ritual.js): Violet's lead, Alder's ritual as an
+// arena (src/game/field.js), the candle's rules, a failed and a completed ritual, the chest's gift, Alder's grimoire in
+// town, saves, and a fall inside the ritual costing the attempt only. story_field has the kit and the field build round it.
+const assert=require('node:assert/strict'),load=require('../harness.cjs');
 function talk(ms,role){
   const k=ms.G.map.keepers.find(k=>k.role===role);
-  ms.warp((k.x-8)/16,(k.y-8)/16);ms.G.spawnT=1000;ms.tick(1);ms.press('Enter');
+  ms.warp((k.x-8)/16,(k.y-8)/16);ms.tick(1);ms.press('Enter');
   assert.equal(ms.HUB.menu.t.role,role);return k;
 }
 async function ready(seed){
@@ -22,7 +25,7 @@ async function ready(seed){
   const wizard=talk(ms,'grandWizard');assert(!ms.footBlocked(wizard.x,wizard.y),'Wizard must stand on walkable ground');
   assert(ms.mapFindRoute(ms.G.map,{x:88*16+8,y:48*16+8},wizard).length,'Wizard must be reachable from the town road');
   ms.press('Escape');assert(!ms.META.story.gatewayAccepted);
-  ms.press('Enter');ms.press('Enter');assert(ms.gatewayActive());
+  ms.press('Enter');ms.press('Enter');assert(ms.gatewayActive());assert.equal(ms.G.arena?.kind,'ritual','The ritual is an arena');
   assert(ms.G.map.runegate.open,'Wizard admits Violet into the ritual hollow');
   ms.G.player.inv=0;ms.hurtPlayer(1);assert.equal(ms.G.map.ritual.flame,72);
   ms.hurtPlayer(1);assert.equal(ms.G.map.ritual.flame,72,'Invulnerability must protect both carrier and candle');
@@ -31,7 +34,7 @@ async function ready(seed){
   const elapsed=ms.G.map.ritual.elapsed;ms.warp(135,92);ms.updateGatewayRitual(4);
   assert.equal(ms.G.map.ritual.elapsed,elapsed,'Outside time cannot charge the gate');
   ms.updateGatewayRitual(4);assert.equal(ms.G.map.ritual.state,'failed');assert(!ms.META.story.gatewayPowered);
-  assert(!ms.G.enemies.some(e=>e.ritual));
+  assert(!ms.G.enemies.some(e=>e.ritual));assert(!ms.G.arena,'The arena ends with the attempt');
   ms.G.enemies=[];talk(ms,'grandWizard');ms.press('Enter');assert(ms.gatewayActive());
   assert.equal(ms.G.map.ritual.elapsed,0);assert.equal(ms.G.map.ritual.flame,100);
   ms.warp(148,92);ms.tick(1);assert(!ms.G.map.props.find(p=>p.name==='vault').taken,'Chest stays sealed during ritual');
@@ -41,7 +44,7 @@ async function ready(seed){
   ms.G.player.inv=1000;ms.G.weapons={fireball:5,holy_book:5};ms.tick(8101);
   assert(ms.META.story.gatewayPowered);assert(ms.META.story.gatewayReward);assert(ms.META.unlocks.amount);
   assert.equal(ms.G.passives.amount,1);assert(ms.META.story.woodsLead);assert(ms.G.map.gates.find(g=>g.to==='woods').open);
-  assert.equal(ms.G.map.ritual.state,'complete');assert(!ms.G.reg.meadow.night);
+  assert.equal(ms.G.map.ritual.state,'complete');assert(!ms.G.arena,'The arena ends with the ritual');
   const mods=ms.G.mods.amount;ms.press('Enter');ms.tick(1);assert.equal(ms.G.mods.amount,mods,'Gift cannot be claimed twice');
   ms.save();const restored=await load({storage:ms.storage});assert(restored.META.story.gatewayReward);
   restored.G.passives={};assert.equal(restored.G.mods.amount,0,'The permanent unlock is an offer, not a free passive every run');
@@ -68,7 +71,14 @@ async function ready(seed){
   assert(!restored.codexOpen());assert(!restored.META.story.alderGrimoire);
   const retry=await ready('retry');retry.save();const reload=await load({storage:retry.storage});
   assert(reload.META.story.gatewayAccepted);assert(!reload.gatewayActive());assert(!reload.META.story.gatewayPowered);
-  retry.G.player.hp=1;retry.G.player.inv=0;retry.hurtPlayer(1);assert.equal(retry.G.state,'over');assert(!retry.gatewayActive());
+  // A fall inside the ritual costs the attempt, never the expedition (field.js arenaDefeat): the candle is out, Alder relights it.
+  const deaths=retry.META.deaths;retry.G.player.hp=1;retry.G.player.inv=0;retry.hurtPlayer(1);
+  assert.equal(retry.G.state,'play','A fall in the ritual ended the expedition');assert(!retry.G.ended);assert(!retry.gatewayActive());
+  assert.equal(retry.G.map.ritual.state,'failed');assert(!retry.G.arena);assert(!retry.G.enemies.some(e=>e.ritual));
+  assert.equal(retry.G.arenaFalls,1);assert.equal(retry.META.deaths,deaths+1);assert.equal(retry.G.player.hp,retry.G.player.maxHp);
+  assert(!retry.META.story.gatewayPowered);
+  retry.G.enemies=[];talk(retry,'grandWizard');retry.press('Enter');assert(retry.gatewayActive());assert.equal(retry.G.arena?.kind,'ritual');
+  assert.equal(retry.G.map.ritual.elapsed,0);assert.equal(retry.G.map.ritual.flame,100);
   const powered=await ready('powered');powered.warp(148,92);powered.stopGatewayRitual(true);powered.save();
   const pending=await load({storage:powered.storage});assert(pending.G.map.runegate.open);assert(!pending.META.story.gatewayReward);
   pending.G.passives={heart:1,might:1,area:1,cooldown:1};pending.warp(148,92);pending.tick(1);
@@ -85,5 +95,5 @@ async function ready(seed){
   assert.equal(cap.G.enemies.filter(e=>!e.dead).length,36);assert.equal(cap.G.map.ritual.phase,5);
   assert(cap.G.enemies.every(e=>e.dmg===1));
   assert.equal(cap.G.map.ritual.state,'active');cap.updateGatewayRitual(1);assert.equal(cap.G.map.ritual.state,'complete');
-  console.log('PASS: shortened ritual, candle rules, retry, town recruitment, reachable quest marker, permanent grimoire recipes, reload and save isolation.');
+  console.log('PASS: shortened ritual as an arena, candle rules, retry, a fall costing the attempt, town recruitment, reachable quest marker, permanent grimoire recipes, reload and save isolation.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

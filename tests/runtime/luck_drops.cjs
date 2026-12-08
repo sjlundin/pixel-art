@@ -1,5 +1,9 @@
+// The bonus roll of an ordinary kill (combat.js ENEMY_DROP_BANDS) and what Luck does to it. Checked where a kill is
+// worth the most, inside an arena (the King's ring, called out again at the stone): the guaranteed XP gem plus one
+// bonus roll. The field makes the same roll without the gem (field.js fieldQuiet), checked on the way to the ring.
+// Clover is taken inside the ring: an arena starts from the expedition kit, which carries the shrine's Luck only.
 const assert = require('node:assert/strict');
-const load = (o = {}) => require('../harness.cjs')({ ...o, classic: true });   // the classic blend (?classic=1); field_slice and story_field cover the default
+const load = require('../harness.cjs');
 const rewards = ['heart', 'acorn', 'magnet', 'clock', 'bomb_crate'];
 // Adjacent representable doubles catch '<' versus '<=' and microscopic gaps/overlaps.
 function adjacent(x, direction) {
@@ -36,8 +40,10 @@ function killAt(ms, roll, type = 'slime') {
   ms.damageEnemy(e, 100000, 0, 0, 'steel');
   assert(e.dead);
   const gems = g.pickups.filter(p => p.kind.startsWith('gem'));
-  assert.equal(gems.length, 1, 'Every ordinary kill still drops its XP gem');
-  assert.equal(gems[0].v, ms.ETYPES[type].xp);
+  if (g.arena) {
+    assert.equal(gems.length, 1, 'Every ordinary kill in an arena still drops its XP gem');
+    assert.equal(gems[0].v, ms.ETYPES[type].xp);
+  } else assert.equal(gems.length, 0, 'A kill in the field drops no XP gem, only its bonus roll');
   const bonus = g.pickups.filter(p => !p.kind.startsWith('gem'));
   assert(bonus.length <= 1, 'The one-roll contract cannot emit multiple bonus rewards');
   const n = g.pickups.length, kills = g.kills;
@@ -58,7 +64,20 @@ async function fixture(shrine, clover) {
     // Preserved high ranks in older saves are still supported, without opening current gates.
     ms.META.stats.luck = shrine; ms.save(); ms.useFile(1); ms.ward();
   }
-  ms.warp(88, 60); ms.G.spawnT = 10000;
+  ms.warp(88, 60);
+  // The field: the shrine's Luck, whole, and the same bands without a gem.
+  assert.equal(ms.fieldQuiet(), true);
+  assert(Math.abs(ms.G.mods.luck - shrine * .005) < 1e-12);
+  boundaries(ms, ms.G.mods.luck);
+  // Into the King's ring. He has been beaten on this save, so the ring wakes only when asked at the stone.
+  Object.assign(ms.META.story, {morrel: true, bossLead: true, rescue: true});
+  ms.toStone(); ms.tick(1);
+  assert(!ms.G.arena, 'A beaten guardian is not walked into');
+  assert.equal(ms.G.ringAsk, true);
+  ms.press('e');
+  assert.equal(ms.G.arena?.kind, 'ring');
+  assert.equal(ms.fieldQuiet(), false);
+  assert(Math.abs(ms.G.mods.luck - shrine * .005) < 1e-12, 'The arena kit carries the shrine Luck');
   for (let n = 0; n < clover; n++) {
     let choice;
     for (let i = 0; i < 300 && !choice; i++) choice = ms.rollChoices(false).find(c => c.key === 'luck');
@@ -76,6 +95,7 @@ async function fixture(shrine, clover) {
   let failed = 0; const combinations = [];
   for (let shrine = 0; shrine <= 5; shrine++) for (let clover = 0; clover <= 3; clover++) {
     const ms = await fixture(shrine, clover), luck = ms.G.mods.luck;
+    assert.equal(ms.G.arena?.kind, 'ring');
     const counts = Object.fromEntries([...rewards, 'none'].map(k => [k, 0]));
     for (let i = 0; i < 2000; i++) counts[killAt(ms, (i + .5) / 2000) || 'none']++;
     const expected = {heart: Math.round((.012 + luck) * 2000), acorn: Math.round((.068 + 3 * luck) * 2000),
@@ -92,16 +112,25 @@ async function fixture(shrine, clover) {
   assert.equal(failed, 0, `${failed}/24 Luck combinations lost or misallocated drops`);
   for (const a of combinations) for (const b of combinations) if (b.shrine >= a.shrine && b.clover >= a.clover)
     for (const k of rewards) assert(b.probabilities[k] + 1e-14 >= a.probabilities[k], `${k} cannot lose probability when a shrine/Clover rank is added`);
-  // Boss rewards are fixed, not eligible for the ordinary bonus roll.
+  // Boss rewards are fixed, not eligible for the ordinary bonus roll: the King himself, standing in his ring.
   for (const luck of [0, .045, .055]) {
-    const ms = await load(); ms.warp(88, 60); ms.G.mods.luck = luck;
+    const ms = await load(), g = ms.G;
+    Object.assign(ms.META.story, {morrel: true, bossLead: true, rescue: true});
+    ms.toStone(); ms.tick(2);
+    assert.equal(g.arena?.kind, 'ring');
+    g.arena.left = 0; ms.tick(1);   // the summoning is over
+    for (let i = 0; i < 600 && g.bossIntro; i++) ms.tick(1);
+    const e = g.enemies.find(q => q.boss);
+    assert.equal(e?.type, 'king_shroomp');
+    assert.equal(g.reg.meadow.bossesLeft, 1);
+    g.pickups = [];
+    g.mods.luck = luck;   // after the arena has taken its kit
     ms.sandbox.Math.random = () => 0;
-    const e = ms.spawnEnemy('king_shroomp', ms.G.player.x + 100, ms.G.player.y);
-    e.boss = true; e.region = 'meadow'; ms.G.reg.meadow.bossesLeft = 1;
     ms.damageEnemy(e, 100000);
+    assert(e.dead);
     assert.equal(ms.G.pickups.filter(p => p.kind === 'gem_red' && p.v === 10).length, 6);
     assert.equal(ms.G.pickups.filter(p => p.kind === 'acorn').length, 8);
     assert.equal(ms.G.pickups.length, 14, 'Boss loot receives no ordinary bonus');
   }
-  console.log('PASS: 48,000 sweep kills plus exact adjacent-double boundaries for all 24 shrine/Clover combinations; ordered positive widths, monotonic per-reward probabilities, current/legacy maximum Luck, unchanged XP/boss loot and duplicate-kill protection.');
+  console.log('PASS: 48,000 sweep kills plus exact adjacent-double boundaries for all 24 shrine/Clover combinations; ordered positive widths, monotonic per-reward probabilities, current/legacy maximum Luck, the XP gem with every arena kill and none in the field, fixed boss loot in the ring and duplicate-kill protection.');
 })().catch(e => { console.error(e); process.exitCode = 1; });
