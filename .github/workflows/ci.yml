@@ -1,0 +1,31 @@
+# Every push to main and every pull request: the same gate as `npm run check` on a developer machine.
+# The bundle must parse, the tooling tests and every headless runtime suite must pass, including the
+# goldens in tests/golden/ that the refactor is held to (docs/proposals/REFACTOR_PLAN.md).
+# Browser suites are not run here yet; nothing is deployed yet.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: npm run check

@@ -49,7 +49,8 @@ function regionKeys() {
 async function loadGame(opts = {}) {
   if(!opts.storage&&!opts.onboarding)opts={...opts,storage:new Map([['meadow_file_1',JSON.stringify({book:{version:1}})]])};
   const seed = opts.seed === undefined ? defaultSeed : opts.seed;
-  const math = Object.assign(Object.create(Math), { random: createRandom(seed) });
+  const random = createRandom(seed); let rngCalls = 0;   // counted for tests/golden: a changed count means changed behaviour
+  const math = Object.assign(Object.create(Math), { random: () => { rngCalls++; return random(); } });
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'export', 'manifest.json'), 'utf8'));
   const noop = () => {};
   const ctx = new Proxy({ measureText: s => ({ width: s.length * 5 }) },
@@ -97,6 +98,7 @@ async function loadGame(opts = {}) {
   if (!ms) throw new Error('window.__MS missing: the game only exposes it with ?dbg=1 in location.search');
   for (const [k, v] of Object.entries({ sandbox, storage, els, events, seed }))
     Object.defineProperty(ms, k, { value: v, enumerable: false });
+  Object.defineProperty(ms, 'rngCalls', { get: () => rngCalls, enumerable: false });
   if (opts.start !== false) {
     ms.start(opts.start || 'ward');
     if (opts.dismissTutorial !== false && ms.G && ms.G.waypointTutorial) ms.press('Enter');

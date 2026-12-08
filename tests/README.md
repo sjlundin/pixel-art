@@ -37,6 +37,35 @@ builds, logs and screenshot directories. Standalone suites (`node tests/browser/
 privately through the helper; use the runner for the combined report. Always use `shotDir(name)` for
 new screenshot paths instead of writing directly to a fixed `scratch/<name>` directory.
 
+## Goldens
+
+`tests/golden/` records what the game does today, so a restructure can prove it changed nothing
+(`docs/proposals/REFACTOR_PLAN.md`). Two runtime suites compare the tree against it on every `npm test`:
+
+| Golden | Holds | Suite |
+|---|---|---|
+| `sim.json` | ten seeded runs (both fields, the ring, ritual, camp, lodge and crypt arenas, a boss kill, a fall in an arena, a death in the field), a snapshot every 120 ticks: hero, kills, counts, the random-call count and digests of enemies, shots, pickups, build, world and save | `runtime/golden_sim` |
+| `art.json` | per sprite: frame size, a hash of each frame's pixels, a hash of its manifest entry | `runtime/golden_assets` |
+| `regions/*.json` | a copy of every composed region | `runtime/golden_assets` |
+
+A failure names the scenario, the first tick that differs and which part differs. What to do about it:
+
+* **Restructuring, moving or deleting code, changing a build tool:** the golden is right and the change is
+  wrong. Fix the change. Never record to make a refactor pass.
+* **Behaviour, art or a region was meant to change** (a fix, a balance change, a new sprite, an edited
+  map): record again and say why in the commit.
+
+```
+node tests/golden/record.cjs              all three
+node tests/golden/record.cjs art regions  only those
+node tests/golden/record.cjs sim woods    only scenarios whose name contains a word
+```
+
+The scenarios are in `tests/golden/lib.cjs`. They use only the debug API object the harness returns and a
+fixed seed (`golden`, not `--seed`), so a replacement harness can replay them against the same files. The
+goldens are a net under the suites, not a substitute: they catch any change along the paths they walk,
+and say nothing about paths they do not (menus, the atlas, the journal, rendering).
+
 ## Writing a runtime suite
 
 `combat_stats` (runtime/browser) verifies explicit weapon/hero/pickup attribution, actual utility,
